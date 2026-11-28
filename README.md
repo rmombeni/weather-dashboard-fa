@@ -1,79 +1,92 @@
-# آب و هوا 🌤️ (Persian Weather Dashboard)
+# آب و هوا 🌤️ | Persian Weather App
 
-داشبورد آب‌وهوای فارسی با رابط کاربری راست‌به‌چپ (RTL)، تم روشن/تاریک، تاریخ شمسی و پیش‌بینی چندروزه — بدون هیچ فریم‌ورکی، فقط با PHP و JavaScript خالص.
+اپلیکیشن اندروید آب‌وهوای دوزبانه (فارسی/انگلیسی) با طراحی شیشه‌ای الهام‌گرفته از Figma، تم روشن/تاریک، تاریخ شمسی و پیش‌بینی ۷ روزه.
 
-![نمای اپ](docs/screenshot.png)
-
-A Persian (Farsi) RTL weather dashboard with dark/light theme, Jalali calendar, and multi-day forecasts — framework-free, just PHP and vanilla JavaScript.
+A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR support, Jalali dates, light/dark themes, and 7-day Open-Meteo forecasts.
 
 [![Android APK](https://img.shields.io/badge/Android-APK%20Download-0e7c7b?logo=android&logoColor=white)](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)
 
 ## 📱 دانلود اپلیکیشن اندروید | Android APK
 
-آخرین نسخه: **[v1.0.0](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)**
+آخرین نسخه: **[v2.0.0](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)**
 
 | معماری | مناسب برای | حجم | دانلود |
 |---|---|---|---|
-| `arm64-v8a` | اکثر گوشی‌های اندرویدی | ۱۷ MB | [دانلود APK](https://github.com/rmombeni/weather-dashboard-fa/releases/download/v1.0.0/app-arm64-v8a-release.apk) |
-| `armeabi-v7a` | گوشی‌های ۳۲ بیتی قدیمی‌تر | ۱۴ MB | [دانلود APK](https://github.com/rmombeni/weather-dashboard-fa/releases/download/v1.0.0/app-armeabi-v7a-release.apk) |
-| `x86_64` | شبیه‌سازها | ۱۸ MB | [دانلود APK](https://github.com/rmombeni/weather-dashboard-fa/releases/download/v1.0.0/app-x86_64-release.apk) |
+| `arm64-v8a` | اکثر گوشی‌های اندرویدی | ۱۸ MB | [دانلود APK](https://github.com/rmombeni/weather-dashboard-fa/releases/download/v2.0.0/app-arm64-v8a-release.apk) |
+| `armeabi-v7a` | گوشی‌های ۳۲ بیتی قدیمی‌تر | ۱۵ MB | [دانلود APK](https://github.com/rmombeni/weather-dashboard-fa/releases/download/v2.0.0/app-armeabi-v7a-release.apk) |
+| `x86_64` | شبیه‌سازها | ۱۹ MB | [دانلود APK](https://github.com/rmombeni/weather-dashboard-fa/releases/download/v2.0.0/app-x86_64-release.apk) |
 
 [مشاهده همه نسخه‌ها در صفحه Releases](https://github.com/rmombeni/weather-dashboard-fa/releases)
 
-> نسخه اندروید با Flutter ساخته شده؛ سورس آن در پوشه [`app/`](app/) است.
+> نسخه اندروید با Flutter ساخته شده و سورس آن در پوشه [`app/`](app/) قرار دارد.
 
 ## ✨ امکانات | Features
 
-- 🌐 رابط کاملاً فارسی و راست‌به‌چپ با فونت **وزیرمتن**
-- 🌗 تم روشن/تاریک — تشخیص خودکار از سیستم + ذخیره انتخاب کاربر
-- 📅 تاریخ **شمسی (جلالی)** و اعداد فارسی
-- 🌡️ وضعیت لحظه‌ای: دما، دمای محسوس، رطوبت، باد، فشار، دید، UV
-- 📆 پیش‌بینی چندروزه به‌همراه جزئیات **ساعتی** هر روز
-- 🌙 اطلاعات نجومی: طلوع/غروب خورشید و ماه، فاز ماه
-- 📍 پشتیبانی از **موقعیت مکانی کاربر** (Geolocation)
-- ⚡ **کش سمت سرور** (۱۰ دقیقه) برای کاهش درخواست‌ها و سرعت بیشتر
-- 🗺️ آدرس کامل فارسی با واژه‌نامه‌خوانی معکوس (Nominatim / OpenStreetMap)
-- ♿ دسترس‌پذیری: ARIA، ناوبری با کیبورد، skip link
+- 🎨 رابط شیشه‌ای بنفش با پس‌زمینه متحرک، کارت‌های گرد و ناوبری شناور
+- 🌐 دوزبانه فارسی/انگلیسی با چیدمان خودکار RTL/LTR و فونت **وزیرمتن**
+- 🌗 تم روشن، تاریک و همگام با سیستم + ذخیره انتخاب کاربر
+- 📅 تاریخ شمسی/میلادی، اعداد فارسی/لاتین و ساعت ۲۴/۱۲ ساعته
+- 🌡️ وضعیت لحظه‌ای: دما، دمای محسوس، رطوبت، باد، فشار، دید و UV
+- ⏱️ پیش‌بینی ساعتی ۲۴ ساعت آینده و نمودار دما/بارش
+- 📆 پیش‌بینی ۷ روزه با جزئیات کامل هر روز
+- 🌫️ شاخص کیفیت هوا (AQI اروپایی/آمریکایی) و آلاینده‌ها
+- 🌙 طلوع/غروب خورشید، مدت روز، فاز و روشنایی ماه
+- 📍 جست‌وجوی دوزبانه شهرها، ذخیره شهرها و موقعیت مکانی فعلی
+- 📦 کش هوشمند داده‌ها، نمایش آخرین داده در حالت آفلاین و واحد متریک/امپریال
+- 🔐 بدون کلید API؛ داده‌ها از Open-Meteo دریافت می‌شوند
 
-## 🧱 معماری | Architecture
+## 🧱 ساختار پروژه | Architecture
 
-| فایل | نقش |
+| مسیر | نقش |
 |---|---|
-| `index.php` | فرانت‌اند تک‌فایلی: رابط کاربری، تم، تقویم شمسی، رندر پیش‌بینی |
-| `get_weather.php` | پراکسی سمت سرور برای [wttr.in](https://github.com/chubin/wttr.in) با کش فایل و خروجی JSON یکدست |
-| `app/` | نسخه اندروید (Flutter): رابط RTL، تم، تاریخ شمسی، پیش‌بینی و سرویس wttr.in |
+| `app/lib/main.dart` | راه‌اندازی اپ، بارگذاری تنظیمات و شروع دریافت داده |
+| `app/lib/app.dart` | `MaterialApp`، تم، زبان، ناوبری پایین و اسکلت اصلی |
+| `app/lib/state/` | `AppController`، تنظیمات و `InheritedNotifier` |
+| `app/lib/services/weather_api.dart` | Open-Meteo، Geocoding، Nominatim و کش |
+| `app/lib/models/models.dart` | مدل‌های مکان، آب‌وهوا، هوا و پیش‌بینی |
+| `app/lib/screens/` | خانه، پیش‌بینی ۷ روزه و شهرها |
+| `app/lib/widgets/` | کارت‌های شیشه‌ای، نمودارها، هنر آب‌وهوا و شیت‌ها |
+| `app/lib/l10n/strings.dart` | رشته‌های فارسی/انگلیسی |
+| `app/lib/theme/` | پالت رنگ و تم روشن/تاریک |
+| `app/lib/utils/` | تاریخ جلالی، فرمت اعداد/واحدها، کدهای WMO و ماه |
 
-فرانت‌اند هرگز مستقیم با سرویس‌های خارجی حرف نمی‌زند؛ همه درخواست‌ها از پراکسی PHP عبور می‌کنند (امنیت + کش + یکدست‌سازی داده).
+داده‌ها از این سرویس‌ها دریافت می‌شوند:
 
-## 🚀 اجرا | Getting Started
+- پیش‌بینی: `https://api.open-meteo.com/v1/forecast`
+- کیفیت هوا: `https://air-quality-api.open-meteo.com/v1/air-quality`
+- جست‌وجوی شهر: `https://geocoding-api.open-meteo.com/v1/search`
+- ژئوکدینگ معکوس: `https://nominatim.openstreetmap.org/reverse`
 
-نیازمندی: **PHP 8+** (افزونه cURL اختیاری ولی توصیه‌شده)
+تنظیمات و شهرهای ذخیره‌شده با `SharedPreferences` روی دستگاه نگهداری می‌شوند.
+
+## 🚀 اجرا و ساخت | Getting Started
+
+نیازمندی: Flutter SDK، Android SDK و JDK 17.
 
 ```bash
-# اجرای محلی با وب‌سرور داخلی PHP
-php -S localhost:8000
+cd app
+flutter pub get
+flutter run
 ```
 
-سپس مرورگر را روی `http://localhost:8000` باز کنید.
+ساخت APK انتشار:
 
-برای محیط production کافی است فایل‌ها را روی هر هاست PHP (cPanel، Apache، Nginx + PHP-FPM) کپی کنید. پوشه `cache/` به‌صورت خودکار ساخته می‌شود؛ مطمئن شوید قابل نوشتن است.
-
-## 🔌 API
-
-`GET get_weather.php?location=<شهر یا lat,lon>`
-
-```
-get_weather.php?location=Tehran
-get_weather.php?location=35.70,51.42
+```bash
+flutter build apk --release --split-per-abi
 ```
 
-خروجی همیشه JSON است؛ در صورت موفقیت `ok: true` به‌همراه وضعیت لحظه‌ای، پیش‌بینی روزانه/ساعتی و اطلاعات نجومی، و در صورت خطا `ok: false` با پیام فارسی.
+خروجی‌ها در `app/build/app/outputs/flutter-apk/` ساخته می‌شوند. گردش‌کار GitHub Actions نیز با هر push روی `main` و با تگ‌های `v*` به‌صورت خودکار APKها را می‌سازد و برای تگ‌ها Release منتشر می‌کند.
+
+## 🌐 نسخه وب قدیمی | Legacy Web Version
+
+نسخه وب PHP/JavaScript قبلی هنوز در ریشه مخزن (`index.php` و `get_weather.php`) باقی مانده است. تمرکز نسخه فعلی روی اپلیکیشن Flutter اندروید است.
 
 ## 🙏 Credits
 
-- داده آب‌وهوا: [wttr.in](https://github.com/chubin/wttr.in)
+- داده آب‌وهوا و کیفیت هوا: [Open-Meteo](https://open-meteo.com/)
 - ژئوکدینگ معکوس: [Nominatim](https://nominatim.org/) / OpenStreetMap
 - فونت: [Vazirmatn](https://github.com/rastikerdar/vazirmatn)
+- طراحی مرجع: [Weather App UI Design](https://www.figma.com/community/file/1163863467719656118/weather-app-ui-design)
 
 ## 🌐 سازنده | Made by
 

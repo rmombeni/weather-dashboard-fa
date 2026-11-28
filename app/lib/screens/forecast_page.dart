@@ -517,15 +517,15 @@ class _ForecastSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return const Column(
       children: [
-        const SkeletonBox(height: 102, radius: 22),
-        const SizedBox(height: 14),
-        const SkeletonBox(height: 220, radius: 30),
-        const SizedBox(height: 16),
-        const SkeletonBox(height: 210, radius: 28),
-        const SizedBox(height: 16),
-        const SkeletonBox(height: 300, radius: 28),
+        SkeletonBox(height: 102, radius: 22),
+        SizedBox(height: 14),
+        SkeletonBox(height: 220, radius: 30),
+        SizedBox(height: 16),
+        SkeletonBox(height: 210, radius: 28),
+        SizedBox(height: 16),
+        SkeletonBox(height: 300, radius: 28),
       ],
     );
   }

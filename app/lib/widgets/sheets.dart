@@ -762,7 +762,7 @@ class _HourRow extends StatelessWidget {
       child: Row(
         children: [
           _cell(
-            isHeader ? s.t('localTimeShort') : formatHour(h!.time, fa: fa),
+            isHeader ? s.t('localTimeShort') : formatHour(h.time, fa: fa),
             width: 58,
             style: isHeader ? bold : style,
           ),
@@ -770,47 +770,47 @@ class _HourRow extends StatelessWidget {
             width: 28,
             child: isHeader
                 ? Icon(Icons.wb_cloudy_rounded, size: 14, color: p.ink3)
-                : WeatherGlyph(code: h!.weatherCode, isDay: h!.isDay, size: 18),
+                : WeatherGlyph(code: h.weatherCode, isDay: h.isDay, size: 18),
           ),
           _cell(
-            isHeader ? s.t('temperature') : fmt.temp(h!.tempC, withUnit: false),
+            isHeader ? s.t('temperature') : fmt.temp(h.tempC, withUnit: false),
             width: 46,
             style: isHeader ? bold : style,
           ),
           _cell(
             isHeader
                 ? s.t('feelsLike')
-                : fmt.temp(h!.feelsLikeC, withUnit: false),
+                : fmt.temp(h.feelsLikeC, withUnit: false),
             width: 46,
             style: isHeader ? bold : style,
           ),
           _cell(
-            isHeader ? s.t('rainShort') : fmt.percent(h!.precipProbability),
+            isHeader ? s.t('rainShort') : fmt.percent(h.precipProbability),
             width: 46,
             style: isHeader ? bold : style,
           ),
           _cell(
-            isHeader ? s.t('precipShort') : fmt.precip(h!.precipMm),
+            isHeader ? s.t('precipShort') : fmt.precip(h.precipMm),
             width: 58,
             style: isHeader ? bold : style,
           ),
           _cell(
-            isHeader ? s.t('windShort') : fmt.wind(h!.windSpeedKmh),
+            isHeader ? s.t('windShort') : fmt.wind(h.windSpeedKmh),
             width: 82,
             style: isHeader ? bold : style,
           ),
           _cell(
-            isHeader ? s.t('humidityShort') : fmt.percent(h!.humidity),
+            isHeader ? s.t('humidityShort') : fmt.percent(h.humidity),
             width: 50,
             style: isHeader ? bold : style,
           ),
           _cell(
-            isHeader ? s.t('uvShort') : fmt.n(h!.uvIndex, decimals: 1),
+            isHeader ? s.t('uvShort') : fmt.n(h.uvIndex, decimals: 1),
             width: 42,
             style: isHeader ? bold : style,
           ),
           _cell(
-            isHeader ? s.t('cloudShort') : fmt.percent(h!.cloudCover),
+            isHeader ? s.t('cloudShort') : fmt.percent(h.cloudCover),
             width: 48,
             style: isHeader ? bold : style,
           ),

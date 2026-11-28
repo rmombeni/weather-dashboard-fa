@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/strings.dart';
-import '../state/app_controller.dart';
 import '../state/app_scope.dart';
 import '../theme/app_theme.dart';
 import '../utils/format_utils.dart';
@@ -296,16 +295,16 @@ class _HomeSkeleton extends StatelessWidget {
         const SizedBox(height: 20),
         const SkeletonBox(width: 140, height: 20, radius: 8),
         const SizedBox(height: 12),
-        Row(
-          children: const [
+        const Row(
+          children: [
             Expanded(child: SkeletonBox(height: 108, radius: 22)),
             SizedBox(width: 10),
             Expanded(child: SkeletonBox(height: 108, radius: 22)),
           ],
         ),
         const SizedBox(height: 10),
-        Row(
-          children: const [
+        const Row(
+          children: [
             Expanded(child: SkeletonBox(height: 108, radius: 22)),
             SizedBox(width: 10),
             Expanded(child: SkeletonBox(height: 108, radius: 22)),

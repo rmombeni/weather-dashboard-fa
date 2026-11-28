@@ -141,7 +141,7 @@ class _TempPainter extends CustomPainter {
       text: TextSpan(text: fmt.temp(max, withUnit: false), style: labelStyle),
       textDirection: TextDirection.ltr,
     )..layout();
-    maxLabel.paint(canvas, Offset(left, 2));
+    maxLabel.paint(canvas, const Offset(left, 2));
 
     final minLabel = TextPainter(
       text: TextSpan(text: fmt.temp(min, withUnit: false), style: labelStyle),

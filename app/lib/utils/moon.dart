@@ -48,7 +48,7 @@ MoonInfo moonInfo(DateTime date) {
   final reference = DateTime.utc(2000, 1, 6, 18, 14);
   final noonUtc = DateTime.utc(date.year, date.month, date.day, 12);
   final days = noonUtc.difference(reference).inSeconds / Duration.secondsPerDay;
-  final synodic = 29.530588853;
+  const synodic = 29.530588853;
   var phase = (days / synodic) % 1;
   if (phase < 0) phase += 1;
   final illumination = (1 - math.cos(2 * math.pi * phase)) / 2;

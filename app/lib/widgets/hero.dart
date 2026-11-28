@@ -134,7 +134,7 @@ class WeatherHero extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Transform.translate(
-                          offset: Offset(0, -6),
+                          offset: const Offset(0, -6),
                           child: WeatherArt(
                             code: current.weatherCode,
                             isDay: current.isDay,

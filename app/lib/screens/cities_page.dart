@@ -142,7 +142,7 @@ class _CitiesPageState extends State<CitiesPage> {
             title: s.t('savedCities'),
             subtitle: controller.saved.isEmpty
                 ? null
-                : '${formatNumber(controller.saved.length, fa: fa)}',
+                : formatNumber(controller.saved.length, fa: fa),
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
           ),
           if (controller.saved.isEmpty)
@@ -214,7 +214,7 @@ class _CitiesPageState extends State<CitiesPage> {
                     fa: fa,
                     selected: controller.location?.id == loc.id,
                     onTap: () {
-                      controller.setLocation(loc);
+                      unawaited(controller.setLocation(loc));
                       widget.onCitySelected();
                     },
                   ),
@@ -333,9 +333,9 @@ class _SearchResults extends StatelessWidget {
                 fmt: fmt,
                 fa: fa,
                 saved: controller.saved.any((item) => item.id == loc.id),
-                onTap: () async {
-                  await controller.setLocation(loc);
-                  if (context.mounted) onSelected();
+                onTap: () {
+                  unawaited(controller.setLocation(loc));
+                  onSelected();
                 },
               ),
             ),
