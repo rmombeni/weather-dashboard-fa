@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/models.dart';
+import '../models/weather_source.dart';
 import '../state/settings.dart';
 
 class StorageService {
@@ -14,6 +15,7 @@ class StorageService {
   static const _kLanguage = 'settings.language';
   static const _kTheme = 'settings.theme';
   static const _kUnits = 'settings.units';
+  static const _kSource = 'settings.source';
   static const _kSaved = 'saved.locations';
   static const _kLast = 'last.location';
 
@@ -27,7 +29,13 @@ class StorageService {
     final units = _prefs.getString(_kUnits) == 'imperial'
         ? UnitSystem.imperial
         : UnitSystem.metric;
-    return Settings(language: language, themeMode: theme, units: units);
+    final sourceId = weatherSourceById(_prefs.getString(_kSource)).id;
+    return Settings(
+      language: language,
+      themeMode: theme,
+      units: units,
+      sourceId: sourceId,
+    );
   }
 
   Future<void> saveSettings(Settings settings) async {
@@ -41,6 +49,7 @@ class StorageService {
       _kUnits,
       settings.units == UnitSystem.imperial ? 'imperial' : 'metric',
     );
+    await _prefs.setString(_kSource, settings.sourceId);
   }
 
   List<GeoLocation> loadSaved() {

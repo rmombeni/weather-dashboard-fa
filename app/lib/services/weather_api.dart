@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/models.dart';
+import '../models/weather_source.dart';
 
 class ApiException implements Exception {
   ApiException(this.key, {this.detail, this.statusCode});
@@ -33,15 +34,16 @@ class WeatherApi {
   final Map<String, _CacheEntry> _cache = {};
 
   static const Map<String, String> _headers = {
-    'User-Agent': 'WeatherDashboardFa/2.0 (+https://github.com/rmombeni/weather-dashboard-fa)',
+    'User-Agent': 'WeatherDashboardFa/2.1 (+https://timit.ir)',
     'Accept': 'application/json',
   };
 
   Future<WeatherBundle> fetchWeather(
     GeoLocation location, {
+    required WeatherSourceInfo source,
     bool force = false,
   }) async {
-    final key = 'weather:${location.id}';
+    final key = 'weather:${source.id}:${location.id}';
     final cached = _cache[key];
     if (!force &&
         cached != null &&
@@ -49,8 +51,20 @@ class WeatherApi {
       return cached.value as WeatherBundle;
     }
 
+    final bundle = switch (source.kind) {
+      WeatherSourceKind.openMeteo => await _fetchOpenMeteo(location, source),
+      WeatherSourceKind.wttr => await _fetchWttr(location),
+    };
+    _cache[key] = _CacheEntry(bundle, DateTime.now());
+    return bundle;
+  }
+
+  Future<WeatherBundle> _fetchOpenMeteo(
+    GeoLocation location,
+    WeatherSourceInfo source,
+  ) async {
     final forecastFuture = _getJson(
-      _forecastUri(location),
+      _forecastUri(location, source),
       timeout: const Duration(seconds: 25),
     );
     final airFuture = _getJson(
@@ -62,31 +76,62 @@ class WeatherApi {
       forecastFuture,
       airFuture,
     ]);
-    final bundle = WeatherBundle.fromOpenMeteo(
+    return WeatherBundle.fromOpenMeteo(
       results[0],
       results[1].isEmpty ? null : results[1],
       location,
     );
-    _cache[key] = _CacheEntry(bundle, DateTime.now());
-    return bundle;
+  }
+
+  Future<WeatherBundle> _fetchWttr(GeoLocation location) async {
+    final weatherFuture = _getJson(
+      _wttrUri(location),
+      timeout: const Duration(seconds: 25),
+    );
+    final airFuture = _getJson(
+      _airUri(location),
+      timeout: const Duration(seconds: 20),
+    ).catchError((_) => <String, dynamic>{});
+
+    final results = await Future.wait<Map<String, dynamic>>([
+      weatherFuture,
+      airFuture,
+    ]);
+    if (results[0]['current_condition'] is! List ||
+        results[0]['weather'] is! List) {
+      throw ApiException('invalidData');
+    }
+    return WeatherBundle.fromWttr(
+      results[0],
+      results[1].isEmpty ? null : results[1],
+      location,
+    );
   }
 
   Future<CitySummary> fetchSummary(
     GeoLocation location, {
+    required WeatherSourceInfo source,
     bool force = false,
   }) async {
-    final key = 'summary:${location.id}';
+    final key = 'summary:${source.id}:${location.id}';
     final cached = _cache[key];
     if (!force &&
         cached != null &&
         DateTime.now().difference(cached.createdAt) < _cacheTtl) {
       return cached.value as CitySummary;
     }
-    final json = await _getJson(
-      _summaryUri(location),
-      timeout: const Duration(seconds: 15),
-    );
-    final summary = CitySummary.fromForecast(json, location);
+
+    final CitySummary summary;
+    if (source.kind == WeatherSourceKind.openMeteo) {
+      final json = await _getJson(
+        _summaryUri(location, source),
+        timeout: const Duration(seconds: 15),
+      );
+      summary = CitySummary.fromForecast(json, location);
+    } else {
+      final bundle = await fetchWeather(location, source: source, force: force);
+      summary = CitySummary.fromBundle(bundle);
+    }
     _cache[key] = _CacheEntry(summary, DateTime.now());
     return summary;
   }
@@ -222,7 +267,7 @@ class WeatherApi {
 
   void dispose() => _client.close();
 
-  Uri _forecastUri(GeoLocation location) =>
+  Uri _forecastUri(GeoLocation location, WeatherSourceInfo source) =>
       Uri.https('api.open-meteo.com', '/v1/forecast', {
         'latitude': location.latitude.toString(),
         'longitude': location.longitude.toString(),
@@ -292,12 +337,14 @@ class WeatherApi {
         ].join(','),
         'timezone': 'auto',
         'forecast_days': '7',
+        if (source.model != null && source.model != 'best_match')
+          'models': source.model!,
         'temperature_unit': 'celsius',
         'wind_speed_unit': 'kmh',
         'precipitation_unit': 'mm',
       });
 
-  Uri _summaryUri(GeoLocation location) =>
+  Uri _summaryUri(GeoLocation location, WeatherSourceInfo source) =>
       Uri.https('api.open-meteo.com', '/v1/forecast', {
         'latitude': location.latitude.toString(),
         'longitude': location.longitude.toString(),
@@ -316,7 +363,15 @@ class WeatherApi {
         ].join(','),
         'timezone': 'auto',
         'forecast_days': '1',
+        if (source.model != null && source.model != 'best_match')
+          'models': source.model!,
       });
+
+  Uri _wttrUri(GeoLocation location) => Uri.https(
+    'wttr.in',
+    '/${location.latitude.toStringAsFixed(4)},${location.longitude.toStringAsFixed(4)}',
+    {'format': 'j1'},
+  );
 
   Uri _airUri(GeoLocation location) =>
       Uri.https('air-quality-api.open-meteo.com', '/v1/air-quality', {

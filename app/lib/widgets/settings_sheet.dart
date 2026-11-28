@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/strings.dart';
+import '../models/weather_source.dart';
 import '../state/app_controller.dart';
 import '../state/app_scope.dart';
 import '../state/settings.dart';
 import '../theme/app_theme.dart';
+import '../utils/format_utils.dart';
 import 'common.dart';
 import 'forecast_widgets.dart';
 import 'glass.dart';
@@ -109,6 +110,20 @@ class _SettingsSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   _SettingsSection(
+                    icon: Icons.cloud_queue_rounded,
+                    title: s.t('weatherSource'),
+                    subtitle: s.t('weatherSourceHint'),
+                  ),
+                  const SizedBox(height: 8),
+                  _SourceSelector(controller: controller),
+                  const SizedBox(height: 6),
+                  Text(
+                    s.t('sourceChangeHint'),
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: p.ink3),
+                  ),
+                  const SizedBox(height: 24),
+                  _SettingsSection(
                     icon: Icons.storage_rounded,
                     title: s.t('settingsData'),
                   ),
@@ -148,12 +163,12 @@ class _SettingsSheet extends StatelessWidget {
                       children: [
                         InfoRow(
                           label: s.t('settingsVersion'),
-                          value: '2.0.0 (2)',
+                          value: '2.1.0 (3)',
                           icon: Icons.tag_rounded,
                         ),
                         InfoRow(
                           label: s.t('settingsSource'),
-                          value: 'Open-Meteo',
+                          value: controller.source.name(controller.fa),
                           icon: Icons.cloud_rounded,
                         ),
                         InfoRow(
@@ -165,29 +180,12 @@ class _SettingsSheet extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  _ActionTile(
-                    icon: Icons.code_rounded,
-                    title: s.t('settingsGithub'),
-                    subtitle: 'rmombeni/weather-dashboard-fa',
-                    trailing: Icons.open_in_new_rounded,
-                    onTap: () async {
-                      try {
-                        await launchUrl(
-                          Uri.parse(
-                            'https://github.com/rmombeni/weather-dashboard-fa',
-                          ),
-                          mode: LaunchMode.externalApplication,
-                        );
-                      } catch (_) {}
-                    },
-                  ),
                   const SizedBox(height: 18),
                   const AttributionText(),
                   const SizedBox(height: 6),
                   Center(
                     child: Text(
-                      '${s.t('madeWith')} · ${s.t('openSource')}',
+                      s.t('madeWith'),
                       style: Theme.of(context).textTheme.labelSmall
                           ?.copyWith(color: p.ink3),
                     ),
@@ -198,6 +196,196 @@ class _SettingsSheet extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _SourceSelector extends StatelessWidget {
+  const _SourceSelector({required this.controller});
+
+  final AppController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    final fa = controller.fa;
+    final selected = controller.settings.sourceId;
+    return GlassCard(
+      blur: 0,
+      shadow: false,
+      radius: 22,
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        children: [
+          for (var i = 0; i < weatherSources.length; i++) ...[
+            _SourceTile(
+              source: weatherSources[i],
+              selected: weatherSources[i].id == selected,
+              fa: fa,
+              enabled: !controller.loading,
+              onTap: () => controller.setSource(weatherSources[i].id),
+            ),
+            if (i != weatherSources.length - 1) const SizedBox(height: 6),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SourceTile extends StatelessWidget {
+  const _SourceTile({
+    required this.source,
+    required this.selected,
+    required this.fa,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final WeatherSourceInfo source;
+  final bool selected;
+  final bool fa;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.colors;
+    final s = context.s;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: enabled ? onTap : null,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.fromLTRB(12, 11, 10, 11),
+        decoration: BoxDecoration(
+          color: selected ? p.accentSoft : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? p.accent.withAlpha(130) : p.line,
+          ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: selected ? p.accent.withAlpha(30) : p.line,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.cloud_rounded,
+                size: 16,
+                color: selected ? p.accent : p.ink3,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          source.name(fa),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: selected ? p.accent : p.ink,
+                              ),
+                        ),
+                      ),
+                      if (source.recommended) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: p.accent.withAlpha(28),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            s.t('sourceRecommended'),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: p.accent,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    source.description(fa),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: p.ink3, height: 1.45),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      _SourceChip(
+                        text:
+                            '${formatNumber(source.maxDays, fa: fa)} ${s.t('day')}',
+                      ),
+                      if (source.hasAirQuality)
+                        _SourceChip(text: s.t('airQuality')),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Icon(
+                selected
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                size: 20,
+                color: selected ? p.accent : p.ink3,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SourceChip extends StatelessWidget {
+  const _SourceChip({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: p.line,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: p.ink2, fontSize: 9),
+      ),
     );
   }
 }

@@ -48,7 +48,7 @@ class _CurrentDetailsSheet extends StatelessWidget {
         SheetHeader(
           title: bundle.location.name(fa),
           subtitle:
-              '${formatDate(current.time, fa: fa, withWeekday: true, withYear: true)} · ${bundle.timezoneAbbreviation}',
+              '${formatDate(today?.date ?? current.time, fa: fa, withWeekday: true, withYear: true)} · ${bundle.timezoneAbbreviation}',
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),

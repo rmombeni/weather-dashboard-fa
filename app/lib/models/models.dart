@@ -60,6 +60,133 @@ int? _closestHourIndex(List<HourlyWeather> hours, DateTime time) {
   return best;
 }
 
+List<Map<String, dynamic>> _asMaps(dynamic value) {
+  if (value is! List) return const [];
+  return value
+      .whereType<Map>()
+      .map((item) => Map<String, dynamic>.from(item))
+      .toList();
+}
+
+Map<String, dynamic> _firstMap(dynamic value) {
+  if (value is List) {
+    for (final item in value) {
+      if (item is Map) return Map<String, dynamic>.from(item);
+    }
+  }
+  if (value is Map) return Map<String, dynamic>.from(value);
+  return <String, dynamic>{};
+}
+
+double? _maxDouble(Iterable<double?> values) {
+  double? out;
+  for (final value in values) {
+    if (value == null) continue;
+    if (out == null || value > out) out = value;
+  }
+  return out;
+}
+
+double? _minDouble(Iterable<double?> values) {
+  double? out;
+  for (final value in values) {
+    if (value == null) continue;
+    if (out == null || value < out) out = value;
+  }
+  return out;
+}
+
+double? _sumDouble(Iterable<double?> values) {
+  double? out;
+  for (final value in values) {
+    if (value == null) continue;
+    out = (out ?? 0) + value;
+  }
+  return out;
+}
+
+int? _maxInt(Iterable<int?> values) {
+  int? out;
+  for (final value in values) {
+    if (value == null) continue;
+    if (out == null || value > out) out = value;
+  }
+  return out;
+}
+
+DateTime? _wttrDate(dynamic value) {
+  final text = _str(value);
+  if (text == null) return null;
+  final parts = text.split('-');
+  if (parts.length == 3) {
+    final year = int.tryParse(parts[0]);
+    final month = int.tryParse(parts[1]);
+    final day = int.tryParse(parts[2]);
+    if (year != null && month != null && day != null) {
+      return DateTime(year, month, day);
+    }
+  }
+  return DateTime.tryParse(text);
+}
+
+DateTime? _wttrClock(DateTime date, dynamic value) {
+  final text = _str(value);
+  if (text == null) return null;
+  final match = RegExp(r'^(\d{1,2}):(\d{2})\s*([AaPp][Mm])?$')
+      .firstMatch(text.trim());
+  if (match == null) return null;
+  var hour = int.parse(match.group(1)!);
+  final minute = int.parse(match.group(2)!);
+  final suffix = match.group(3)?.toUpperCase();
+  if (suffix == 'PM' && hour != 12) hour += 12;
+  if (suffix == 'AM' && hour == 12) hour = 0;
+  return DateTime(date.year, date.month, date.day, hour, minute);
+}
+
+DateTime? _wttrHourlyTime(DateTime date, dynamic value) {
+  final raw = _int(value);
+  if (raw == null) return null;
+  final hour = (raw ~/ 100).clamp(0, 23);
+  return DateTime(date.year, date.month, date.day, hour);
+}
+
+AirQuality? _airQualityFromOpenMeteo(
+  Map<String, dynamic>? air,
+  DateTime fallbackTime,
+) {
+  if (air == null || air['current'] is! Map) return null;
+  final airCurrent = Map<String, dynamic>.from(air['current'] as Map);
+  final airHourly = air['hourly'] is Map
+      ? Map<String, dynamic>.from(air['hourly'] as Map)
+      : <String, dynamic>{};
+  final airHours = <AirQualityHour>[];
+  final airTimes = (airHourly['time'] as List?) ?? const [];
+  for (var i = 0; i < airTimes.length; i++) {
+    final time = _arrDate(airHourly['time'], i);
+    if (time == null) continue;
+    airHours.add(
+      AirQualityHour(
+        time: time,
+        pm25: _arrDouble(airHourly['pm2_5'], i),
+        pm10: _arrDouble(airHourly['pm10'], i),
+        aqi: _arrInt(airHourly['european_aqi'], i),
+      ),
+    );
+  }
+  return AirQuality(
+    time: _date(airCurrent['time']) ?? fallbackTime,
+    europeanAqi: _int(airCurrent['european_aqi']),
+    usAqi: _int(airCurrent['us_aqi']),
+    pm10: _double(airCurrent['pm10']),
+    pm25: _double(airCurrent['pm2_5']),
+    co: _double(airCurrent['carbon_monoxide']),
+    no2: _double(airCurrent['nitrogen_dioxide']),
+    so2: _double(airCurrent['sulphur_dioxide']),
+    o3: _double(airCurrent['ozone']),
+    hours: airHours,
+  );
+}
+
 class GeoLocation {
   const GeoLocation({
     required this.id,
@@ -359,6 +486,17 @@ class CitySummary {
 
   WeatherCodeInfo get info => weatherInfo(weatherCode);
 
+  factory CitySummary.fromBundle(WeatherBundle bundle) => CitySummary(
+    location: bundle.location,
+    fetchedAt: bundle.fetchedAt,
+    isDay: bundle.current.isDay,
+    tempC: bundle.current.tempC,
+    maxC: bundle.today?.tempMaxC,
+    minC: bundle.today?.tempMinC,
+    weatherCode: bundle.current.weatherCode,
+    precipProbability: bundle.today?.precipProbabilityMax,
+  );
+
   factory CitySummary.fromForecast(
     Map<String, dynamic> json,
     GeoLocation location,
@@ -428,11 +566,10 @@ class WeatherBundle {
       current.time.day,
       current.time.hour,
     );
-    var index = hourly.indexWhere((h) => !h.time.isBefore(start));
-    if (index < 0) index = hourly.length - 24;
-    if (index < 0) index = 0;
-    final end = (index + 24).clamp(0, hourly.length);
-    return hourly.sublist(index, end);
+    final limit = start.add(const Duration(hours: 24));
+    return hourly
+        .where((h) => !h.time.isBefore(start) && h.time.isBefore(limit))
+        .toList();
   }
 
   List<HourlyWeather> hoursForDate(DateTime date) => hourly
@@ -559,39 +696,7 @@ class WeatherBundle {
       );
     }
 
-    AirQuality? airQuality;
-    if (air != null && air['current'] is Map) {
-      final airCurrent = Map<String, dynamic>.from(air['current'] as Map);
-      final airHourly = air['hourly'] is Map
-          ? Map<String, dynamic>.from(air['hourly'] as Map)
-          : <String, dynamic>{};
-      final airHours = <AirQualityHour>[];
-      final airTimes = (airHourly['time'] as List?) ?? const [];
-      for (var i = 0; i < airTimes.length; i++) {
-        final time = _arrDate(airHourly['time'], i);
-        if (time == null) continue;
-        airHours.add(
-          AirQualityHour(
-            time: time,
-            pm25: _arrDouble(airHourly['pm2_5'], i),
-            pm10: _arrDouble(airHourly['pm10'], i),
-            aqi: _arrInt(airHourly['european_aqi'], i),
-          ),
-        );
-      }
-      airQuality = AirQuality(
-        time: _date(airCurrent['time']) ?? currentTime,
-        europeanAqi: _int(airCurrent['european_aqi']),
-        usAqi: _int(airCurrent['us_aqi']),
-        pm10: _double(airCurrent['pm10']),
-        pm25: _double(airCurrent['pm2_5']),
-        co: _double(airCurrent['carbon_monoxide']),
-        no2: _double(airCurrent['nitrogen_dioxide']),
-        so2: _double(airCurrent['sulphur_dioxide']),
-        o3: _double(airCurrent['ozone']),
-        hours: airHours,
-      );
-    }
+    final airQuality = _airQualityFromOpenMeteo(air, currentTime);
 
     return WeatherBundle(
       location: location,
@@ -605,6 +710,158 @@ class WeatherBundle {
       utcOffsetSeconds: _int(json['utc_offset_seconds']) ?? 0,
       elevation: _double(json['elevation']) ?? location.elevation,
       airQuality: airQuality,
+    );
+  }
+
+  static WeatherBundle fromWttr(
+    Map<String, dynamic> json,
+    Map<String, dynamic>? air,
+    GeoLocation location,
+  ) {
+    final currentMap = _firstMap(json['current_condition']);
+    final rawDays = _asMaps(json['weather']);
+    final hourly = <HourlyWeather>[];
+    final daily = <DailyWeather>[];
+
+    for (final dayMap in rawDays) {
+      final date = _wttrDate(dayMap['date']);
+      if (date == null) continue;
+      final astronomy = _firstMap(dayMap['astronomy']);
+      final sunrise = _wttrClock(date, astronomy['sunrise']);
+      final sunset = _wttrClock(date, astronomy['sunset']);
+      final dayHours = <HourlyWeather>[];
+      for (final h in _asMaps(dayMap['hourly'])) {
+        final time = _wttrHourlyTime(date, h['time']);
+        if (time == null) continue;
+        final isDay = sunrise != null && sunset != null
+            ? !time.isBefore(sunrise) && time.isBefore(sunset)
+            : time.hour >= 6 && time.hour < 18;
+        final precip = _double(h['precipMM']);
+        dayHours.add(
+          HourlyWeather(
+            time: time,
+            isDay: isDay,
+            tempC: _double(h['tempC']),
+            feelsLikeC: _double(h['FeelsLikeC']),
+            humidity: _int(h['humidity']),
+            dewPointC: _double(h['DewPointC']),
+            precipProbability: _int(h['chanceofrain']),
+            precipMm: precip,
+            rainMm: precip,
+            weatherCode: wmoFromWwo(_int(h['weatherCode'])),
+            pressureHpa: _double(h['pressure']),
+            cloudCover: _int(h['cloudcover']),
+            visibilityKm: _double(h['visibility']),
+            windSpeedKmh: _double(h['windspeedKmph']),
+            windDirectionDeg: _double(h['winddirDegree']),
+            windGustKmh: _double(h['WindGustKmph']),
+            uvIndex: _double(h['uvIndex']),
+            shortwaveRadiation: _double(h['shortRad']),
+          ),
+        );
+      }
+      hourly.addAll(dayHours);
+
+      HourlyWeather? noon;
+      for (final h in dayHours) {
+        if (h.time.hour == 12) {
+          noon = h;
+          break;
+        }
+      }
+      noon ??= dayHours.isEmpty ? null : dayHours[dayHours.length ~/ 2];
+      final sunHour = _double(dayMap['sunHour']);
+      final daylight = sunrise != null && sunset != null
+          ? sunset.difference(sunrise).inSeconds.toDouble()
+          : null;
+
+      daily.add(
+        DailyWeather(
+          date: date,
+          moon: moonInfo(date),
+          weatherCode: noon?.weatherCode,
+          tempMaxC:
+              _double(dayMap['maxtempC']) ??
+              _maxDouble(dayHours.map((h) => h.tempC)),
+          tempMinC:
+              _double(dayMap['mintempC']) ??
+              _minDouble(dayHours.map((h) => h.tempC)),
+          feelsMaxC: _maxDouble(dayHours.map((h) => h.feelsLikeC)),
+          feelsMinC: _minDouble(dayHours.map((h) => h.feelsLikeC)),
+          sunrise: sunrise,
+          sunset: sunset,
+          daylightSeconds: daylight,
+          sunshineSeconds: sunHour == null ? null : sunHour * 3600,
+          uvMax: _double(dayMap['uvIndex']),
+          precipSumMm: _sumDouble(dayHours.map((h) => h.precipMm)),
+          rainSumMm: _sumDouble(dayHours.map((h) => h.rainMm)),
+          snowfallSumCm: _double(dayMap['totalSnow_cm']),
+          precipHours: dayHours
+              .where((h) => (h.precipMm ?? 0) > 0)
+              .length
+              .toDouble(),
+          precipProbabilityMax: _maxInt(
+            dayHours.map((h) => h.precipProbability),
+          ),
+          windMaxKmh: _maxDouble(dayHours.map((h) => h.windSpeedKmh)),
+          windGustMaxKmh: _maxDouble(dayHours.map((h) => h.windGustKmh)),
+          windDirectionDeg: noon?.windDirectionDeg,
+        ),
+      );
+    }
+
+    final todayDate = daily.isNotEmpty ? daily.first.date : DateTime.now();
+    final todayAstronomy = rawDays.isNotEmpty
+        ? _firstMap(rawDays.first['astronomy'])
+        : <String, dynamic>{};
+    final todaySunrise = _wttrClock(todayDate, todayAstronomy['sunrise']);
+    final todaySunset = _wttrClock(todayDate, todayAstronomy['sunset']);
+    final referenceTime =
+        _date(_firstMap(air?['current'])['time']) ?? DateTime.now();
+    var currentTime =
+        _wttrClock(referenceTime, currentMap['observation_time']) ??
+        referenceTime;
+    if (currentTime.isAfter(referenceTime.add(const Duration(hours: 3)))) {
+      currentTime = currentTime.subtract(const Duration(days: 1));
+    }
+    final currentIsDay = todaySunrise != null && todaySunset != null
+        ? !currentTime.isBefore(todaySunrise) &&
+              currentTime.isBefore(todaySunset)
+        : currentTime.hour >= 6 && currentTime.hour < 18;
+    final currentIndex = _closestHourIndex(hourly, currentTime);
+    final currentHour = currentIndex == null ? null : hourly[currentIndex];
+    final current = CurrentWeather(
+      time: currentTime,
+      isDay: currentIsDay,
+      tempC: _double(currentMap['temp_C']),
+      feelsLikeC: _double(currentMap['FeelsLikeC']),
+      humidity: _int(currentMap['humidity']),
+      dewPointC: currentHour?.dewPointC,
+      visibilityKm:
+          _double(currentMap['visibility']) ?? currentHour?.visibilityKm,
+      uvIndex: _double(currentMap['uvIndex']) ?? currentHour?.uvIndex,
+      precipitationMm: _double(currentMap['precipMM']),
+      rainMm: _double(currentMap['precipMM']),
+      weatherCode: wmoFromWwo(_int(currentMap['weatherCode'])),
+      cloudCover: _int(currentMap['cloudcover']),
+      pressureHpa: _double(currentMap['pressure']),
+      windSpeedKmh: _double(currentMap['windspeedKmph']),
+      windDirectionDeg: _double(currentMap['winddirDegree']),
+      windGustKmh: currentHour?.windGustKmh,
+    );
+
+    return WeatherBundle(
+      location: location,
+      current: current,
+      hourly: hourly,
+      daily: daily,
+      fetchedAt: DateTime.now(),
+      timezone: _str(air?['timezone']) ?? location.timezone ?? 'UTC',
+      timezoneAbbreviation:
+          _str(air?['timezone_abbreviation']) ?? location.timezone ?? 'UTC',
+      utcOffsetSeconds: _int(air?['utc_offset_seconds']) ?? 0,
+      elevation: location.elevation,
+      airQuality: _airQualityFromOpenMeteo(air, currentTime),
     );
   }
 }

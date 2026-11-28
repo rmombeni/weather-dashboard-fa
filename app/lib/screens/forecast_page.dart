@@ -317,7 +317,7 @@ class _ForecastHeader extends StatelessWidget {
               ),
               if (data != null)
                 Text(
-                  '${data.location.name(fa)} · ${formatDate(data.current.time, fa: fa, withWeekday: true)}',
+                  '${data.location.name(fa)} · ${formatDate(data.today?.date ?? data.current.time, fa: fa, withWeekday: true)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelSmall

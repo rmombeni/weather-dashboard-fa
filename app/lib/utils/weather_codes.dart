@@ -199,6 +199,83 @@ const WeatherCodeInfo _unknown = WeatherCodeInfo(
   visual: WeatherVisual.cloudy,
 );
 
+int wmoFromWwo(int? code) {
+  switch (code) {
+    case 113:
+      return 0;
+    case 116:
+      return 2;
+    case 119:
+    case 122:
+      return 3;
+    case 143:
+    case 248:
+      return 45;
+    case 260:
+      return 48;
+    case 176:
+    case 263:
+    case 266:
+      return 51;
+    case 293:
+    case 296:
+      return 61;
+    case 299:
+    case 302:
+      return 63;
+    case 305:
+    case 308:
+      return 65;
+    case 185:
+    case 281:
+    case 311:
+    case 317:
+      return 66;
+    case 284:
+    case 314:
+    case 320:
+      return 67;
+    case 179:
+    case 323:
+    case 326:
+      return 71;
+    case 329:
+    case 332:
+      return 73;
+    case 227:
+    case 230:
+    case 335:
+    case 338:
+      return 75;
+    case 350:
+    case 374:
+    case 377:
+      return 77;
+    case 353:
+      return 80;
+    case 356:
+      return 81;
+    case 359:
+      return 82;
+    case 362:
+    case 365:
+      return 66;
+    case 368:
+      return 85;
+    case 371:
+      return 86;
+    case 200:
+    case 386:
+    case 392:
+      return 95;
+    case 389:
+    case 395:
+      return 96;
+    default:
+      return 3;
+  }
+}
+
 WeatherCodeInfo weatherInfo(int? code) => _codes[code] ?? _unknown;
 
 String weatherDescription(int? code, bool fa) =>

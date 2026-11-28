@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../l10n/strings.dart';
 import '../models/models.dart';
+import '../models/weather_source.dart';
+import '../state/app_scope.dart';
 import '../theme/app_theme.dart';
 import '../utils/format_utils.dart';
 import '../utils/jalali.dart';
@@ -800,10 +802,16 @@ class AttributionText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.colors;
+    final controller = AppScope.of(context);
+    final s = context.s;
+    final source = controller.source.name(controller.fa);
+    final airBy = controller.source.kind == WeatherSourceKind.wttr
+        ? ' · ${s.t('airQualityBy')}'
+        : '';
     return Padding(
       padding: padding,
       child: Text(
-        context.s.t('dataAttribution'),
+        '${s.t('dataBy')} $source$airBy · ${s.t('geocodingBy')}',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.labelSmall
             ?.copyWith(color: p.ink3, height: 1.6),

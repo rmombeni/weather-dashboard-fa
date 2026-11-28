@@ -122,7 +122,7 @@ class WeatherHero extends StatelessWidget {
                               const SizedBox(height: 6),
                               Text(
                                 formatDate(
-                                  current.time,
+                                  bundle.today?.date ?? current.time,
                                   fa: fa,
                                   withWeekday: true,
                                 ),

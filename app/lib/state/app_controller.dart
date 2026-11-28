@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../models/models.dart';
+import '../models/weather_source.dart';
 import '../services/storage_service.dart';
 import '../services/weather_api.dart';
 import 'settings.dart';
@@ -39,10 +40,13 @@ class AppController extends ChangeNotifier {
 
   int _requestId = 0;
   int _searchId = 0;
+  int _sourceVersion = 0;
 
   bool get fa => settings.fa;
 
   bool get metric => settings.metric;
+
+  WeatherSourceInfo get source => settings.source;
 
   Future<void> init() async {
     settings = storage.loadSettings();
@@ -63,7 +67,11 @@ class AppController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final bundle = await api.fetchWeather(loc, force: force);
+      final bundle = await api.fetchWeather(
+        loc,
+        source: settings.source,
+        force: force,
+      );
       if (requestId != _requestId) return;
       data = bundle;
       loading = false;
@@ -119,17 +127,25 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> loadSummary(GeoLocation loc, {bool force = false}) async {
-    if (summaryLoading.contains(loc.id)) return;
+    final sourceId = settings.sourceId;
+    final version = _sourceVersion;
+    final loadingKey = '$sourceId:${loc.id}';
+    if (summaryLoading.contains(loadingKey)) return;
     if (!force && summaries.containsKey(loc.id)) return;
-    summaryLoading.add(loc.id);
+    summaryLoading.add(loadingKey);
     notifyListeners();
     try {
-      final summary = await api.fetchSummary(loc, force: force);
+      final summary = await api.fetchSummary(
+        loc,
+        source: settings.source,
+        force: force,
+      );
+      if (version != _sourceVersion) return;
       summaries[loc.id] = summary;
     } catch (_) {
       // Keep any previous summary; the card can show placeholders.
     } finally {
-      summaryLoading.remove(loc.id);
+      summaryLoading.remove(loadingKey);
       notifyListeners();
     }
   }
@@ -259,9 +275,28 @@ class AppController extends ChangeNotifier {
   Future<void> toggleTheme(bool isDark) =>
       setThemeMode(isDark ? ThemeMode.light : ThemeMode.dark);
 
+  Future<void> setSource(String id) async {
+    final next = weatherSourceById(id);
+    if (settings.sourceId == next.id) return;
+    settings = settings.copyWith(sourceId: next.id);
+    await storage.saveSettings(settings);
+    _sourceVersion++;
+    data = null;
+    failure = null;
+    loading = true;
+    refreshing = false;
+    summaries.clear();
+    summaryLoading.clear();
+    notifyListeners();
+    await refresh();
+    unawaited(ensureSummaries(force: true));
+  }
+
   Future<void> clearCache() async {
     api.clearCache();
+    _sourceVersion++;
     summaries.clear();
+    summaryLoading.clear();
     notifyListeners();
     await refresh(force: true);
     unawaited(ensureSummaries(force: true));
