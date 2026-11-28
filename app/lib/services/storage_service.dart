@@ -1,0 +1,90 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/models.dart';
+import '../state/settings.dart';
+
+class StorageService {
+  StorageService(this._prefs);
+
+  final SharedPreferences _prefs;
+
+  static const _kLanguage = 'settings.language';
+  static const _kTheme = 'settings.theme';
+  static const _kUnits = 'settings.units';
+  static const _kSaved = 'saved.locations';
+  static const _kLast = 'last.location';
+
+  Settings loadSettings() {
+    final language = _prefs.getString(_kLanguage) == 'en' ? 'en' : 'fa';
+    final theme = switch (_prefs.getString(_kTheme)) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+    final units = _prefs.getString(_kUnits) == 'imperial'
+        ? UnitSystem.imperial
+        : UnitSystem.metric;
+    return Settings(language: language, themeMode: theme, units: units);
+  }
+
+  Future<void> saveSettings(Settings settings) async {
+    await _prefs.setString(_kLanguage, settings.language);
+    await _prefs.setString(_kTheme, switch (settings.themeMode) {
+      ThemeMode.light => 'light',
+      ThemeMode.dark => 'dark',
+      ThemeMode.system => 'system',
+    });
+    await _prefs.setString(
+      _kUnits,
+      settings.units == UnitSystem.imperial ? 'imperial' : 'metric',
+    );
+  }
+
+  List<GeoLocation> loadSaved() {
+    final raw = _prefs.getString(_kSaved);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      final out = <GeoLocation>[];
+      for (final item in decoded) {
+        if (item is Map) {
+          out.add(GeoLocation.fromJson(Map<String, dynamic>.from(item)));
+        }
+      }
+      return out;
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveSaved(List<GeoLocation> locations) async {
+    final raw = jsonEncode(locations.map((e) => e.toJson()).toList());
+    await _prefs.setString(_kSaved, raw);
+  }
+
+  GeoLocation? loadLastLocation() {
+    final raw = _prefs.getString(_kLast);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return GeoLocation.fromJson(Map<String, dynamic>.from(decoded));
+      }
+    } catch (_) {
+      return null;
+    }
+    return null;
+  }
+
+  Future<void> saveLastLocation(GeoLocation? location) async {
+    if (location == null) {
+      await _prefs.remove(_kLast);
+    } else {
+      await _prefs.setString(_kLast, jsonEncode(location.toJson()));
+    }
+  }
+}

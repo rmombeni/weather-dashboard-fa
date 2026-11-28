@@ -1,0 +1,539 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../models/models.dart';
+
+class ApiException implements Exception {
+  ApiException(this.key, {this.detail, this.statusCode});
+
+  final String key;
+  final String? detail;
+  final int? statusCode;
+
+  @override
+  String toString() => 'ApiException($key${detail == null ? '' : ': $detail'})';
+}
+
+class _CacheEntry {
+  _CacheEntry(this.value, this.createdAt);
+
+  final dynamic value;
+  final DateTime createdAt;
+}
+
+class WeatherApi {
+  WeatherApi({http.Client? client}) : _client = client ?? http.Client();
+
+  static const Duration _cacheTtl = Duration(minutes: 10);
+  static const Duration _searchTtl = Duration(minutes: 5);
+
+  final http.Client _client;
+  final Map<String, _CacheEntry> _cache = {};
+
+  static const Map<String, String> _headers = {
+    'User-Agent': 'WeatherDashboardFa/2.0 (+https://github.com/rmombeni/weather-dashboard-fa)',
+    'Accept': 'application/json',
+  };
+
+  Future<WeatherBundle> fetchWeather(
+    GeoLocation location, {
+    bool force = false,
+  }) async {
+    final key = 'weather:${location.id}';
+    final cached = _cache[key];
+    if (!force &&
+        cached != null &&
+        DateTime.now().difference(cached.createdAt) < _cacheTtl) {
+      return cached.value as WeatherBundle;
+    }
+
+    final forecastFuture = _getJson(
+      _forecastUri(location),
+      timeout: const Duration(seconds: 25),
+    );
+    final airFuture = _getJson(
+      _airUri(location),
+      timeout: const Duration(seconds: 20),
+    ).catchError((_) => <String, dynamic>{});
+
+    final results = await Future.wait<Map<String, dynamic>>([
+      forecastFuture,
+      airFuture,
+    ]);
+    final bundle = WeatherBundle.fromOpenMeteo(
+      results[0],
+      results[1].isEmpty ? null : results[1],
+      location,
+    );
+    _cache[key] = _CacheEntry(bundle, DateTime.now());
+    return bundle;
+  }
+
+  Future<CitySummary> fetchSummary(
+    GeoLocation location, {
+    bool force = false,
+  }) async {
+    final key = 'summary:${location.id}';
+    final cached = _cache[key];
+    if (!force &&
+        cached != null &&
+        DateTime.now().difference(cached.createdAt) < _cacheTtl) {
+      return cached.value as CitySummary;
+    }
+    final json = await _getJson(
+      _summaryUri(location),
+      timeout: const Duration(seconds: 15),
+    );
+    final summary = CitySummary.fromForecast(json, location);
+    _cache[key] = _CacheEntry(summary, DateTime.now());
+    return summary;
+  }
+
+  Future<List<GeoLocation>> search(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.length < 2) return const [];
+    final key = 'search:${trimmed.toLowerCase()}';
+    final cached = _cache[key];
+    if (cached != null &&
+        DateTime.now().difference(cached.createdAt) < _searchTtl) {
+      return cached.value as List<GeoLocation>;
+    }
+
+    List<Map<String, dynamic>> faResults = const [];
+    List<Map<String, dynamic>> enResults = const [];
+    Object? firstError;
+    try {
+      faResults = await _searchLang(trimmed, 'fa');
+    } catch (error) {
+      firstError ??= error;
+    }
+    try {
+      enResults = await _searchLang(trimmed, 'en');
+    } catch (error) {
+      firstError ??= error;
+    }
+    if (faResults.isEmpty && enResults.isEmpty) {
+      if (firstError is ApiException) throw firstError;
+      throw ApiException('notFound');
+    }
+
+    final merged = _mergeSearch(faResults, enResults);
+    _cache[key] = _CacheEntry(merged, DateTime.now());
+    return merged;
+  }
+
+  Future<GeoLocation> reverse(double latitude, double longitude) async {
+    final key =
+        'reverse:${latitude.toStringAsFixed(3)},${longitude.toStringAsFixed(3)}';
+    final cached = _cache[key];
+    if (cached != null &&
+        DateTime.now().difference(cached.createdAt) < _cacheTtl) {
+      return cached.value as GeoLocation;
+    }
+
+    Map<String, dynamic>? fa;
+    Map<String, dynamic>? en;
+    Object? firstError;
+    try {
+      fa = await _reverseLang(latitude, longitude, 'fa');
+    } catch (error) {
+      firstError ??= error;
+    }
+    try {
+      en = await _reverseLang(latitude, longitude, 'en');
+    } catch (error) {
+      firstError ??= error;
+    }
+    if (fa == null && en == null) {
+      if (firstError is ApiException) throw firstError;
+      throw ApiException('network');
+    }
+
+    final faAddress = _asMap(fa?['address']);
+    final enAddress = _asMap(en?['address']);
+    const nameKeys = [
+      'city',
+      'town',
+      'village',
+      'municipality',
+      'hamlet',
+      'suburb',
+      'county',
+      'state',
+      'name',
+    ];
+    final faName = _firstNonEmpty([
+      _pick(faAddress, nameKeys),
+      _string(fa?['name']),
+      _pick(enAddress, nameKeys),
+      _string(en?['name']),
+      _firstPart(fa?['display_name']),
+      _firstPart(en?['display_name']),
+      '—',
+    ]);
+    final enName = _firstNonEmpty([
+      _pick(enAddress, nameKeys),
+      _string(en?['name']),
+      _pick(faAddress, nameKeys),
+      _string(fa?['name']),
+      _firstPart(en?['display_name']),
+      _firstPart(fa?['display_name']),
+      faName,
+    ]);
+    final faCountry = _firstNonEmpty([
+      _pick(faAddress, const ['country']),
+      _pick(enAddress, const ['country']),
+      '',
+    ]);
+    final enCountry = _firstNonEmpty([
+      _pick(enAddress, const ['country']),
+      _pick(faAddress, const ['country']),
+      faCountry,
+    ]);
+    final faAdmin = _firstNonEmpty([
+      _pick(faAddress, const ['state', 'county', 'region', 'municipality']),
+      _pick(enAddress, const ['state', 'county', 'region', 'municipality']),
+      '',
+    ]);
+    final enAdmin = _firstNonEmpty([
+      _pick(enAddress, const ['state', 'county', 'region', 'municipality']),
+      _pick(faAddress, const ['state', 'county', 'region', 'municipality']),
+      faAdmin,
+    ]);
+
+    final location = GeoLocation(
+      id: 'gps:${latitude.toStringAsFixed(4)},${longitude.toStringAsFixed(4)}',
+      nameFa: faName,
+      nameEn: enName,
+      countryFa: faCountry,
+      countryEn: enCountry,
+      adminFa: faAdmin,
+      adminEn: enAdmin,
+      latitude: latitude,
+      longitude: longitude,
+    );
+    _cache[key] = _CacheEntry(location, DateTime.now());
+    return location;
+  }
+
+  void clearCache() => _cache.clear();
+
+  void dispose() => _client.close();
+
+  Uri _forecastUri(GeoLocation location) =>
+      Uri.https('api.open-meteo.com', '/v1/forecast', {
+        'latitude': location.latitude.toString(),
+        'longitude': location.longitude.toString(),
+        'current': [
+          'temperature_2m',
+          'relative_humidity_2m',
+          'apparent_temperature',
+          'is_day',
+          'precipitation',
+          'rain',
+          'showers',
+          'snowfall',
+          'weather_code',
+          'cloud_cover',
+          'pressure_msl',
+          'surface_pressure',
+          'wind_speed_10m',
+          'wind_direction_10m',
+          'wind_gusts_10m',
+        ].join(','),
+        'hourly': [
+          'temperature_2m',
+          'relative_humidity_2m',
+          'dew_point_2m',
+          'apparent_temperature',
+          'precipitation_probability',
+          'precipitation',
+          'rain',
+          'showers',
+          'snowfall',
+          'snow_depth',
+          'weather_code',
+          'pressure_msl',
+          'surface_pressure',
+          'cloud_cover',
+          'visibility',
+          'wind_speed_10m',
+          'wind_direction_10m',
+          'wind_gusts_10m',
+          'uv_index',
+          'is_day',
+          'shortwave_radiation',
+        ].join(','),
+        'daily': [
+          'weather_code',
+          'temperature_2m_max',
+          'temperature_2m_min',
+          'apparent_temperature_max',
+          'apparent_temperature_min',
+          'sunrise',
+          'sunset',
+          'daylight_duration',
+          'sunshine_duration',
+          'uv_index_max',
+          'uv_index_clear_sky_max',
+          'precipitation_sum',
+          'rain_sum',
+          'showers_sum',
+          'snowfall_sum',
+          'precipitation_hours',
+          'precipitation_probability_max',
+          'wind_speed_10m_max',
+          'wind_gusts_10m_max',
+          'wind_direction_10m_dominant',
+          'shortwave_radiation_sum',
+          'et0_fao_evapotranspiration',
+        ].join(','),
+        'timezone': 'auto',
+        'forecast_days': '7',
+        'temperature_unit': 'celsius',
+        'wind_speed_unit': 'kmh',
+        'precipitation_unit': 'mm',
+      });
+
+  Uri _summaryUri(GeoLocation location) =>
+      Uri.https('api.open-meteo.com', '/v1/forecast', {
+        'latitude': location.latitude.toString(),
+        'longitude': location.longitude.toString(),
+        'current': [
+          'temperature_2m',
+          'relative_humidity_2m',
+          'apparent_temperature',
+          'is_day',
+          'weather_code',
+        ].join(','),
+        'daily': [
+          'weather_code',
+          'temperature_2m_max',
+          'temperature_2m_min',
+          'precipitation_probability_max',
+        ].join(','),
+        'timezone': 'auto',
+        'forecast_days': '1',
+      });
+
+  Uri _airUri(GeoLocation location) =>
+      Uri.https('air-quality-api.open-meteo.com', '/v1/air-quality', {
+        'latitude': location.latitude.toString(),
+        'longitude': location.longitude.toString(),
+        'current': [
+          'european_aqi',
+          'us_aqi',
+          'pm10',
+          'pm2_5',
+          'carbon_monoxide',
+          'nitrogen_dioxide',
+          'sulphur_dioxide',
+          'ozone',
+        ].join(','),
+        'hourly': ['pm10', 'pm2_5', 'european_aqi'].join(','),
+        'timezone': 'auto',
+        'forecast_days': '2',
+      });
+
+  Future<List<Map<String, dynamic>>> _searchLang(
+    String query,
+    String language,
+  ) async {
+    final uri = Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
+      'name': query,
+      'count': '10',
+      'language': language,
+      'format': 'json',
+    });
+    final json = await _getJson(uri, timeout: const Duration(seconds: 15));
+    final results = json['results'];
+    if (results is! List) return const [];
+    return results
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+  }
+
+  Future<Map<String, dynamic>> _reverseLang(
+    double latitude,
+    double longitude,
+    String language,
+  ) async {
+    final uri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
+      'format': 'jsonv2',
+      'lat': latitude.toString(),
+      'lon': longitude.toString(),
+      'accept-language': language,
+      'zoom': '10',
+      'addressdetails': '1',
+    });
+    final json = await _getJson(uri, timeout: const Duration(seconds: 12));
+    if (json['error'] != null) throw ApiException('notFound');
+    return json;
+  }
+
+  Future<Map<String, dynamic>> _getJson(
+    Uri uri, {
+    Duration timeout = const Duration(seconds: 20),
+  }) async {
+    http.Response response;
+    try {
+      response = await _client.get(uri, headers: _headers).timeout(timeout);
+    } on TimeoutException {
+      throw ApiException('timeout');
+    } catch (_) {
+      throw ApiException('network');
+    }
+    if (response.statusCode == 404) {
+      throw ApiException('notFound', statusCode: 404);
+    }
+    if (response.statusCode != 200) {
+      throw ApiException(
+        'server',
+        statusCode: response.statusCode,
+        detail: 'HTTP ${response.statusCode}',
+      );
+    }
+    dynamic decoded;
+    try {
+      decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    } catch (_) {
+      throw ApiException('invalidData');
+    }
+    if (decoded is! Map) throw ApiException('invalidData');
+    return Map<String, dynamic>.from(decoded);
+  }
+
+  List<GeoLocation> _mergeSearch(
+    List<Map<String, dynamic>> faResults,
+    List<Map<String, dynamic>> enResults,
+  ) {
+    final merged = <String, Map<String, Map<String, dynamic>>>{};
+    String keyOf(Map<String, dynamic> item) {
+      final lat = _number(item['latitude']);
+      final lon = _number(item['longitude']);
+      if (lat != null && lon != null) {
+        return '${lat.toStringAsFixed(3)},${lon.toStringAsFixed(3)}';
+      }
+      return 'id:${_string(item['id']) ?? item.hashCode}';
+    }
+
+    for (final item in faResults) {
+      merged.putIfAbsent(keyOf(item), () => {})['fa'] = item;
+    }
+    for (final item in enResults) {
+      merged.putIfAbsent(keyOf(item), () => {})['en'] = item;
+    }
+
+    final out = <GeoLocation>[];
+    for (final entry in merged.entries) {
+      final fa = entry.value['fa'];
+      final en = entry.value['en'];
+      final base = en ?? fa;
+      if (base == null) continue;
+      final latitude = _number(base['latitude']);
+      final longitude = _number(base['longitude']);
+      if (latitude == null || longitude == null) continue;
+      final nameFa = _firstNonEmpty([
+        _string(fa?['name']),
+        _string(en?['name']),
+        '—',
+      ]);
+      final nameEn = _firstNonEmpty([
+        _string(en?['name']),
+        _string(fa?['name']),
+        nameFa,
+      ]);
+      final countryFa = _firstNonEmpty([
+        _string(fa?['country']),
+        _string(en?['country']),
+        '',
+      ]);
+      final countryEn = _firstNonEmpty([
+        _string(en?['country']),
+        _string(fa?['country']),
+        countryFa,
+      ]);
+      final adminFa = _firstNonEmpty([
+        _string(fa?['admin1']),
+        _string(en?['admin1']),
+        '',
+      ]);
+      final adminEn = _firstNonEmpty([
+        _string(en?['admin1']),
+        _string(fa?['admin1']),
+        adminFa,
+      ]);
+      out.add(
+        GeoLocation(
+          id: 'om:${_string(base['id']) ?? entry.key}',
+          nameFa: nameFa,
+          nameEn: nameEn,
+          countryFa: countryFa,
+          countryEn: countryEn,
+          adminFa: adminFa,
+          adminEn: adminEn,
+          latitude: latitude,
+          longitude: longitude,
+          timezone: _string(base['timezone']),
+          population: _integer(base['population']),
+          elevation: _number(base['elevation']),
+        ),
+      );
+    }
+    out.sort((a, b) {
+      final byPopulation = (b.population ?? 0).compareTo(a.population ?? 0);
+      if (byPopulation != 0) return byPopulation;
+      return a.nameEn.toLowerCase().compareTo(b.nameEn.toLowerCase());
+    });
+    return out;
+  }
+}
+
+num? _number(dynamic value) {
+  if (value == null) return null;
+  if (value is num) return value;
+  final text = value.toString().trim();
+  if (text.isEmpty || text == 'null') return null;
+  return num.tryParse(text);
+}
+
+int? _integer(dynamic value) => _number(value)?.round();
+
+String? _string(dynamic value) {
+  if (value == null) return null;
+  final text = value.toString().trim();
+  return text.isEmpty || text == 'null' ? null : text;
+}
+
+Map<String, dynamic> _asMap(dynamic value) {
+  if (value is Map) return Map<String, dynamic>.from(value);
+  return <String, dynamic>{};
+}
+
+String _pick(Map<String, dynamic> map, List<String> keys) {
+  for (final key in keys) {
+    final value = _string(map[key]);
+    if (value != null && value.isNotEmpty) return value;
+  }
+  return '';
+}
+
+String _firstNonEmpty(List<String?> values) {
+  for (final value in values) {
+    if (value != null && value.isNotEmpty) return value;
+  }
+  return '';
+}
+
+String _firstPart(dynamic value) {
+  final text = _string(value);
+  if (text == null) return '';
+  for (final part in text.split(',')) {
+    final trimmed = part.trim();
+    if (trimmed.isNotEmpty) return trimmed;
+  }
+  return '';
+}

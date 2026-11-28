@@ -1,0 +1,299 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+
+import '../models/models.dart';
+import '../services/storage_service.dart';
+import '../services/weather_api.dart';
+import 'settings.dart';
+
+class AppFailure {
+  const AppFailure(this.key, {this.detail});
+
+  final String key;
+  final String? detail;
+}
+
+class AppController extends ChangeNotifier {
+  AppController({required this.storage, WeatherApi? api})
+    : api = api ?? WeatherApi();
+
+  final StorageService storage;
+  final WeatherApi api;
+
+  Settings settings = const Settings();
+  GeoLocation? location;
+  WeatherBundle? data;
+  List<GeoLocation> saved = [];
+  List<GeoLocation> searchResults = [];
+  final Map<String, CitySummary> summaries = {};
+  final Set<String> summaryLoading = {};
+
+  bool loading = false;
+  bool refreshing = false;
+  bool searching = false;
+  bool locating = false;
+  AppFailure? failure;
+  AppFailure? searchFailure;
+
+  int _requestId = 0;
+  int _searchId = 0;
+
+  bool get fa => settings.fa;
+
+  bool get metric => settings.metric;
+
+  Future<void> init() async {
+    settings = storage.loadSettings();
+    saved = storage.loadSaved();
+    location = storage.loadLastLocation() ?? GeoLocation.tehran;
+  }
+
+  Future<void> refresh({bool force = false}) async {
+    final loc = location;
+    if (loc == null) return;
+    final requestId = ++_requestId;
+    if (data == null) {
+      loading = true;
+    } else {
+      refreshing = true;
+    }
+    failure = null;
+    notifyListeners();
+
+    try {
+      final bundle = await api.fetchWeather(loc, force: force);
+      if (requestId != _requestId) return;
+      data = bundle;
+      loading = false;
+      refreshing = false;
+      failure = null;
+      notifyListeners();
+      _updateSummaryFromBundle(bundle);
+    } on ApiException catch (error) {
+      if (requestId != _requestId) return;
+      loading = false;
+      refreshing = false;
+      failure = AppFailure(_mapApiKey(error.key), detail: error.detail);
+      notifyListeners();
+    } catch (_) {
+      if (requestId != _requestId) return;
+      loading = false;
+      refreshing = false;
+      failure = const AppFailure('errorUnknown');
+      notifyListeners();
+    }
+  }
+
+  Future<void> setLocation(GeoLocation newLocation, {bool save = true}) async {
+    location = newLocation;
+    data = null;
+    failure = null;
+    loading = true;
+    notifyListeners();
+
+    await storage.saveLastLocation(newLocation);
+    if (save && !saved.any((item) => item.id == newLocation.id)) {
+      saved = [...saved, newLocation];
+      await storage.saveSaved(saved);
+    }
+    notifyListeners();
+    await refresh();
+    if (save) unawaited(loadSummary(newLocation));
+  }
+
+  Future<void> addSaved(GeoLocation loc) async {
+    if (saved.any((item) => item.id == loc.id)) return;
+    saved = [...saved, loc];
+    await storage.saveSaved(saved);
+    notifyListeners();
+    unawaited(loadSummary(loc));
+  }
+
+  Future<void> removeSaved(GeoLocation loc) async {
+    saved = saved.where((item) => item.id != loc.id).toList();
+    summaries.remove(loc.id);
+    await storage.saveSaved(saved);
+    notifyListeners();
+  }
+
+  Future<void> loadSummary(GeoLocation loc, {bool force = false}) async {
+    if (summaryLoading.contains(loc.id)) return;
+    if (!force && summaries.containsKey(loc.id)) return;
+    summaryLoading.add(loc.id);
+    notifyListeners();
+    try {
+      final summary = await api.fetchSummary(loc, force: force);
+      summaries[loc.id] = summary;
+    } catch (_) {
+      // Keep any previous summary; the card can show placeholders.
+    } finally {
+      summaryLoading.remove(loc.id);
+      notifyListeners();
+    }
+  }
+
+  Future<void> ensureSummaries({bool force = false}) async {
+    final pending = saved
+        .where((loc) => force || !summaries.containsKey(loc.id))
+        .toList();
+    await Future.wait(pending.map((loc) => loadSummary(loc, force: force)));
+  }
+
+  Future<bool> useCurrentLocation() async {
+    locating = true;
+    failure = null;
+    notifyListeners();
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        failure = const AppFailure('errorLocationDisabled');
+        return false;
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied) {
+        failure = const AppFailure('errorLocationDenied');
+        return false;
+      }
+      if (permission == LocationPermission.deniedForever) {
+        failure = const AppFailure('errorLocationDeniedForever');
+        return false;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.low,
+          timeLimit: Duration(seconds: 15),
+        ),
+      );
+      final loc = await api.reverse(position.latitude, position.longitude);
+      location = loc;
+      data = null;
+      loading = true;
+      notifyListeners();
+      await storage.saveLastLocation(loc);
+      if (!saved.any((item) => item.id == loc.id)) {
+        saved = [...saved, loc];
+        await storage.saveSaved(saved);
+      }
+      await refresh();
+      unawaited(loadSummary(loc));
+      return true;
+    } on ApiException catch (error) {
+      failure = AppFailure(_mapApiKey(error.key), detail: error.detail);
+      return false;
+    } catch (_) {
+      failure = const AppFailure('errorLocationUnknown');
+      return false;
+    } finally {
+      locating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> search(String query) async {
+    final trimmed = query.trim();
+    final searchId = ++_searchId;
+    if (trimmed.length < 2) {
+      searchResults = [];
+      searchFailure = null;
+      searching = false;
+      notifyListeners();
+      return;
+    }
+    searching = true;
+    searchFailure = null;
+    notifyListeners();
+    try {
+      final results = await api.search(trimmed);
+      if (searchId != _searchId) return;
+      searchResults = results;
+      searching = false;
+      if (results.isEmpty) {
+        searchFailure = const AppFailure('errorNoResults');
+      }
+    } on ApiException catch (error) {
+      if (searchId != _searchId) return;
+      searching = false;
+      searchFailure = AppFailure(_mapApiKey(error.key), detail: error.detail);
+    } catch (_) {
+      if (searchId != _searchId) return;
+      searching = false;
+      searchFailure = const AppFailure('errorSearch');
+    }
+    notifyListeners();
+  }
+
+  void clearSearch() {
+    _searchId++;
+    searchResults = [];
+    searchFailure = null;
+    searching = false;
+    notifyListeners();
+  }
+
+  Future<void> setLanguage(String code) async {
+    if (settings.language == code) return;
+    settings = settings.copyWith(language: code);
+    await storage.saveSettings(settings);
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    if (settings.themeMode == mode) return;
+    settings = settings.copyWith(themeMode: mode);
+    await storage.saveSettings(settings);
+    notifyListeners();
+  }
+
+  Future<void> setUnits(UnitSystem units) async {
+    if (settings.units == units) return;
+    settings = settings.copyWith(units: units);
+    await storage.saveSettings(settings);
+    notifyListeners();
+  }
+
+  Future<void> toggleTheme(bool isDark) =>
+      setThemeMode(isDark ? ThemeMode.light : ThemeMode.dark);
+
+  Future<void> clearCache() async {
+    api.clearCache();
+    summaries.clear();
+    notifyListeners();
+    await refresh(force: true);
+    unawaited(ensureSummaries(force: true));
+  }
+
+  void _updateSummaryFromBundle(WeatherBundle bundle) {
+    if (!saved.any((item) => item.id == bundle.location.id)) return;
+    summaries[bundle.location.id] = CitySummary(
+      location: bundle.location,
+      fetchedAt: bundle.fetchedAt,
+      isDay: bundle.current.isDay,
+      tempC: bundle.current.tempC,
+      weatherCode: bundle.current.weatherCode,
+      maxC: bundle.today?.tempMaxC,
+      minC: bundle.today?.tempMinC,
+      precipProbability: bundle.today?.precipProbabilityMax,
+    );
+    notifyListeners();
+  }
+
+  String _mapApiKey(String key) => switch (key) {
+    'timeout' => 'errorTimeout',
+    'network' => 'errorNetwork',
+    'server' => 'errorServer',
+    'invalidData' => 'errorInvalidData',
+    'notFound' => 'errorNotFound',
+    _ => 'errorUnknown',
+  };
+
+  @override
+  void dispose() {
+    api.dispose();
+    super.dispose();
+  }
+}
