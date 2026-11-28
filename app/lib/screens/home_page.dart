@@ -292,28 +292,28 @@ class _HomeSkeleton extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SkeletonBox(height: 310, radius: 34),
-        const SizedBox(height: 20),
-        const SkeletonBox(width: 140, height: 20, radius: 8),
-        const SizedBox(height: 12),
-        const Row(
+        SizedBox(height: 20),
+        SkeletonBox(width: 140, height: 20, radius: 8),
+        SizedBox(height: 12),
+        Row(
           children: [
             Expanded(child: SkeletonBox(height: 108, radius: 22)),
             SizedBox(width: 10),
             Expanded(child: SkeletonBox(height: 108, radius: 22)),
           ],
         ),
-        const SizedBox(height: 10),
-        const Row(
+        SizedBox(height: 10),
+        Row(
           children: [
             Expanded(child: SkeletonBox(height: 108, radius: 22)),
             SizedBox(width: 10),
             Expanded(child: SkeletonBox(height: 108, radius: 22)),
           ],
         ),
-        const SizedBox(height: 20),
-        const SkeletonBox(height: 190, radius: 28),
-        const SizedBox(height: 16),
-        const SkeletonBox(height: 260, radius: 28),
+        SizedBox(height: 20),
+        SkeletonBox(height: 190, radius: 28),
+        SizedBox(height: 16),
+        SkeletonBox(height: 260, radius: 28),
       ],
     );
   }
