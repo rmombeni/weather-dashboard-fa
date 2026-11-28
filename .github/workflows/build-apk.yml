@@ -3,13 +3,14 @@ name: Build Android APK
 on:
   push:
     branches: [main, master]
+    tags: ["v*"]
     paths:
       - "app/**"
       - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -68,3 +69,20 @@ jobs:
           name: weather-dashboard-fa-symbols
           path: app/build/symbols
           if-no-files-found: ignore
+
+      - name: Publish GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" build/app/outputs/flutter-apk/*.apk \
+              --repo "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" build/app/outputs/flutter-apk/*.apk \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "Android ${GITHUB_REF_NAME}" \
+              --generate-notes \
+              --latest
+          fi

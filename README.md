@@ -6,6 +6,22 @@
 
 A Persian (Farsi) RTL weather dashboard with dark/light theme, Jalali calendar, and multi-day forecasts — framework-free, just PHP and vanilla JavaScript.
 
+[![Android APK](https://img.shields.io/badge/Android-APK%20Download-0e7c7b?logo=android&logoColor=white)](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)
+
+## 📱 دانلود اپلیکیشن اندروید | Android APK
+
+آخرین نسخه: **[v1.0.0](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)**
+
+| معماری | مناسب برای | حجم | دانلود |
+|---|---|---|---|
+| `arm64-v8a` | اکثر گوشی‌های اندرویدی | ۱۷ MB | [دانلود APK](https://github.com/rmombeni/weather-dashboard-fa/releases/download/v1.0.0/app-arm64-v8a-release.apk) |
+| `armeabi-v7a` | گوشی‌های ۳۲ بیتی قدیمی‌تر | ۱۴ MB | [دانلود APK](https://github.com/rmombeni/weather-dashboard-fa/releases/download/v1.0.0/app-armeabi-v7a-release.apk) |
+| `x86_64` | شبیه‌سازها | ۱۸ MB | [دانلود APK](https://github.com/rmombeni/weather-dashboard-fa/releases/download/v1.0.0/app-x86_64-release.apk) |
+
+[مشاهده همه نسخه‌ها در صفحه Releases](https://github.com/rmombeni/weather-dashboard-fa/releases)
+
+> نسخه اندروید با Flutter ساخته شده؛ سورس آن در پوشه [`app/`](app/) است.
+
 ## ✨ امکانات | Features
 
 - 🌐 رابط کاملاً فارسی و راست‌به‌چپ با فونت **وزیرمتن**
@@ -25,6 +41,7 @@ A Persian (Farsi) RTL weather dashboard with dark/light theme, Jalali calendar, 
 |---|---|
 | `index.php` | فرانت‌اند تک‌فایلی: رابط کاربری، تم، تقویم شمسی، رندر پیش‌بینی |
 | `get_weather.php` | پراکسی سمت سرور برای [wttr.in](https://github.com/chubin/wttr.in) با کش فایل و خروجی JSON یکدست |
+| `app/` | نسخه اندروید (Flutter): رابط RTL، تم، تاریخ شمسی، پیش‌بینی و سرویس wttr.in |
 
 فرانت‌اند هرگز مستقیم با سرویس‌های خارجی حرف نمی‌زند؛ همه درخواست‌ها از پراکسی PHP عبور می‌کنند (امنیت + کش + یکدست‌سازی داده).
 
