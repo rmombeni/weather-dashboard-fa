@@ -1,0 +1,63 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "app/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Scaffold Android platform files
+        run: |
+          flutter create --platforms=android --org ir.timit --project-name weather_dashboard_fa /tmp/gen
+          rm -rf app/android
+          cp -R /tmp/gen/android app/android
+          cp /tmp/gen/.metadata app/.metadata
+          cp app/android_overrides/AndroidManifest.xml app/android/app/src/main/AndroidManifest.xml
+
+      - name: Install dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Analyze (non-blocking)
+        working-directory: app
+        continue-on-error: true
+        run: flutter analyze
+
+      - name: Build release APKs (split per ABI)
+        working-directory: app
+        run: flutter build apk --release --split-per-abi
+
+      - name: Show APK sizes
+        working-directory: app
+        run: ls -lh build/app/outputs/flutter-apk/*.apk
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: weather-dashboard-fa-apk
+          path: app/build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
