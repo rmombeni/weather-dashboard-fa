@@ -72,7 +72,7 @@ class Masthead extends StatelessWidget {
                     ),
                     cursorColor: palette.accent,
                     decoration: InputDecoration(
-                      hintText: 'نام شهر را وارد کنید… مثلاً Isfahan',
+                      hintText: 'نام شهر… مثلاً Isfahan',
                       hintStyle: TextStyle(
                         fontSize: 14,
                         color: palette.headerPlaceholder,
@@ -84,7 +84,7 @@ class Masthead extends StatelessWidget {
                       ),
                       border: InputBorder.none,
                       isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                   ),
                 ),

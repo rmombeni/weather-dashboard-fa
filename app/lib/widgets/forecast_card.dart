@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/weather_data.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
+import '../utils/jalali.dart';
 import 'common.dart';
 
 class ForecastCard extends StatefulWidget {
