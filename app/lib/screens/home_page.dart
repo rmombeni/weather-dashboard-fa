@@ -288,10 +288,10 @@ class _HomeSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SkeletonBox(height: 310, radius: 34),
+        SkeletonBox(height: 310, radius: 34),
         const SizedBox(height: 20),
         const SkeletonBox(width: 140, height: 20, radius: 8),
         const SizedBox(height: 12),

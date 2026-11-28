@@ -207,7 +207,6 @@ class _SourceSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.s;
     final fa = controller.fa;
     final selected = controller.settings.sourceId;
     return GlassCard(
@@ -444,14 +443,12 @@ class _ActionTile extends StatelessWidget {
     required this.icon,
     required this.title,
     this.subtitle,
-    this.trailing,
     this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String? subtitle;
-  final IconData? trailing;
   final VoidCallback? onTap;
 
   @override
@@ -487,11 +484,7 @@ class _ActionTile extends StatelessWidget {
               ],
             ),
           ),
-          Icon(
-            trailing ?? Icons.chevron_right_rounded,
-            size: 20,
-            color: p.ink3,
-          ),
+          Icon(Icons.chevron_right_rounded, size: 20, color: p.ink3),
         ],
       ),
     );
