@@ -433,8 +433,8 @@ class WeatherApi {
       final en = entry.value['en'];
       final base = en ?? fa;
       if (base == null) continue;
-      final latitude = _number(base['latitude']);
-      final longitude = _number(base['longitude']);
+      final latitude = _number(base['latitude'])?.toDouble();
+      final longitude = _number(base['longitude'])?.toDouble();
       if (latitude == null || longitude == null) continue;
       final nameFa = _firstNonEmpty([
         _string(fa?['name']),
@@ -479,7 +479,7 @@ class WeatherApi {
           longitude: longitude,
           timezone: _string(base['timezone']),
           population: _integer(base['population']),
-          elevation: _number(base['elevation']),
+          elevation: _number(base['elevation'])?.toDouble(),
         ),
       );
     }

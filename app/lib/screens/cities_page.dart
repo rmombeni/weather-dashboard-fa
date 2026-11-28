@@ -306,11 +306,12 @@ class _SearchResults extends StatelessWidget {
         child: Center(child: CircularProgressIndicator(color: p.accent)),
       );
     }
-    if (controller.searchFailure != null) {
+    final failure = controller.searchFailure;
+    if (failure != null) {
       return ErrorView(
         title: s.t('errorTitle'),
-        message: s.t(controller.searchFailure.key),
-        detail: controller.searchFailure.detail,
+        message: s.t(failure.key),
+        detail: failure.detail,
         retryLabel: s.t('retry'),
         onRetry: () => controller.search(query),
       );
