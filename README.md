@@ -18,7 +18,7 @@ A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR
 | `armeabi-v7a` | گوشی‌های ۳۲ بیتی قدیمی‌تر | [`app-armeabi-v7a-release.apk`](https://github.com/rmombeni/weather-dashboard-fa/releases/latest/download/app-armeabi-v7a-release.apk) |
 | `x86_64` | شبیه‌سازها | [`app-x86_64-release.apk`](https://github.com/rmombeni/weather-dashboard-fa/releases/latest/download/app-x86_64-release.apk) |
 
-> برای نصب روی گوشی، فایل `arm64-v8a` را انتخاب کنید. حداقل اندروید ۶ (API 23) و هدف API 35 است.
+> برای نصب روی گوشی، فایل `arm64-v8a` را انتخاب کنید. حداقل اندروید ۷.۰ (API 24) و هدف API 35 است.
 
 ## ✨ امکانات | Features
 
@@ -144,7 +144,7 @@ storeFile=../release.jks
 - دسته: آب و هوا
 - سیاست حریم خصوصی: <https://rmombeni.github.io/weather-dashboard-fa/privacy.html>
 - پشتیبانی: <info@timit.ir>
-- حداقل اندروید: ۶ (API 23) — هدف: API 35
+- حداقل اندروید: ۷.۰ (API 24) — هدف: API 35
 - مجوزها: اینترنت + موقعیت تقریبی (اختیاری)
 - بدون تبلیغات، بدون خرید درون‌برنامه‌ای، بدون حساب کاربری
 

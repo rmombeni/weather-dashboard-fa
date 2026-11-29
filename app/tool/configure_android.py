@@ -57,7 +57,7 @@ def main() -> None:
     )
     source = source.replace(
         "minSdk = flutter.minSdkVersion",
-        "minSdk = 23",
+        "minSdk = 24",
     )
     source = source.replace(
         "targetSdk = flutter.targetSdkVersion",

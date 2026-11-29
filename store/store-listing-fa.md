@@ -10,10 +10,10 @@
 | نام انگلیسی | HavaShenasab |
 | شناسه بسته | `ir.timit.weather_dashboard_fa` |
 | نسخه | `2.2.0` |
-| versionCode | `4` |
+| versionCode | `2004` (خروجی Flutter) |
 | دسته‌بندی | آب و هوا (Weather) |
 | زبان | فارسی (اصلی)، انگلیسی |
-| حداقل اندروید | ۶.۰ (API 23) |
+| حداقل اندروید | ۷.۰ (API 24) |
 | هدف اندروید | API 35 (Android 15) |
 | معماری‌ها | arm64-v8a، armeabi-v7a، x86_64 |
 | امضا | کلید انتشار ثابت (RSA 2048) |
