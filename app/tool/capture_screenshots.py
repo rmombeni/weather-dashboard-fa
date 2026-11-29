@@ -18,7 +18,7 @@ OUT = ROOT / "store" / "screenshots"
 URL = os.environ.get("SCREENSHOT_URL", "http://127.0.0.1:8080/")
 VIEWPORT = {"width": 360, "height": 800}
 NAV_Y = 760
-HOME_X, FORECAST_X, CITIES_X = 70, 180, 290
+HOME_X, FORECAST_X, CITIES_X = 290, 180, 70
 SETTINGS = (33, 33)
 
 
@@ -43,15 +43,20 @@ def main() -> None:
         page.wait_for_timeout(1_500)
         page.screenshot(path=str(OUT / "02-forecast.png"))
 
+        page.mouse.move(180, 420)
+        page.mouse.wheel(0, 900)
+        page.wait_for_timeout(1_200)
+        page.screenshot(path=str(OUT / "03-daily.png"))
+
         page.mouse.click(CITIES_X, NAV_Y)
         page.wait_for_timeout(1_500)
-        page.screenshot(path=str(OUT / "03-cities.png"))
+        page.screenshot(path=str(OUT / "04-cities.png"))
 
         page.mouse.click(HOME_X, NAV_Y)
         page.wait_for_timeout(1_200)
         page.mouse.click(*SETTINGS)
         page.wait_for_timeout(1_200)
-        page.screenshot(path=str(OUT / "04-settings.png"))
+        page.screenshot(path=str(OUT / "05-settings.png"))
 
         browser.close()
 
