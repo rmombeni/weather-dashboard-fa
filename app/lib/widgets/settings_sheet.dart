@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../app_info.dart';
 import '../l10n/strings.dart';
+import '../screens/about_page.dart';
+import '../screens/privacy_page.dart';
+import '../services/links.dart';
 import '../models/weather_source.dart';
 import '../state/app_controller.dart';
 import '../state/app_scope.dart';
@@ -163,7 +167,7 @@ class _SettingsSheet extends StatelessWidget {
                       children: [
                         InfoRow(
                           label: s.t('settingsVersion'),
-                          value: '2.1.0 (3)',
+                          value: AppInfo.versionLabel,
                           icon: Icons.tag_rounded,
                         ),
                         InfoRow(
@@ -180,12 +184,41 @@ class _SettingsSheet extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  _ActionTile(
+                    icon: Icons.info_outline_rounded,
+                    title: s.t('aboutTitle'),
+                    subtitle: s.t('aboutSubtitle'),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AboutPage(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _ActionTile(
+                    icon: Icons.privacy_tip_outlined,
+                    title: s.t('privacy'),
+                    subtitle: s.t('privacyNoAds'),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const PrivacyPage(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _ActionTile(
+                    icon: Icons.bug_report_outlined,
+                    title: s.t('supportTitle'),
+                    subtitle: s.t('supportBody'),
+                    onTap: () => openExternal(context, AppInfo.issues),
+                  ),
                   const SizedBox(height: 18),
                   const AttributionText(),
                   const SizedBox(height: 6),
                   Center(
                     child: Text(
-                      s.t('madeWith'),
+                      '${s.t('madeBy')} · ${s.t('madeWith')}',
                       style: Theme.of(context).textTheme.labelSmall
                           ?.copyWith(color: p.ink3),
                     ),

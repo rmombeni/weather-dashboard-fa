@@ -126,6 +126,9 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool isSummaryLoading(GeoLocation loc) =>
+      summaryLoading.contains('${settings.sourceId}:${loc.id}');
+
   Future<void> loadSummary(GeoLocation loc, {bool force = false}) async {
     final sourceId = settings.sourceId;
     final version = _sourceVersion;
@@ -156,6 +159,13 @@ class AppController extends ChangeNotifier {
         .toList();
     await Future.wait(pending.map((loc) => loadSummary(loc, force: force)));
   }
+
+  Future<LocationPermission> checkLocationPermission() =>
+      Geolocator.checkPermission();
+
+  Future<bool> openLocationSettings() => Geolocator.openLocationSettings();
+
+  Future<bool> openAppSettings() => Geolocator.openAppSettings();
 
   Future<bool> useCurrentLocation() async {
     locating = true;

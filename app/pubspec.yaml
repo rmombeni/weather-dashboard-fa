@@ -1,7 +1,7 @@
 name: weather_dashboard_fa
-description: Bilingual Persian/English weather dashboard with selectable weather sources, up to 7-day forecasts, RTL/LTR, glass UI and rich animations.
+description: HavaShenasab — a bilingual Persian/English weather app with a modern glass UI, Jalali dates, selectable sources, 7-day forecasts and offline cache.
 publish_to: "none"
-version: 2.1.0+3
+version: 2.2.0+4
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -14,6 +14,7 @@ dependencies:
   http: ^1.2.2
   shared_preferences: ^2.3.2
   geolocator: ^14.0.0
+  url_launcher: ^6.3.0
 
 dev_dependencies:
   flutter_test:
@@ -22,6 +23,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/branding/
   fonts:
     - family: Vazirmatn
       fonts:

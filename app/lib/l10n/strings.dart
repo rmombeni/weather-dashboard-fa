@@ -18,10 +18,10 @@ extension SContext on BuildContext {
 }
 
 const Map<String, Map<String, String>> _strings = {
-  'appName': {'en': 'Weather', 'fa': 'آب و هوا'},
+  'appName': {'en': 'HavaShenasab', 'fa': 'هواشناسب'},
   'appTagline': {
-    'en': '7-day forecast · bilingual',
-    'fa': 'پیش‌بینی ۷ روزه · دوزبانه',
+    'en': 'Accurate forecasts, right on time',
+    'fa': 'پیش‌بینی دقیق، هوای مناسب',
   },
   'home': {'en': 'Home', 'fa': 'خانه'},
   'forecast': {'en': 'Forecast', 'fa': 'پیش‌بینی'},
@@ -129,7 +129,7 @@ const Map<String, Map<String, String>> _strings = {
   'currentDetails': {'en': 'Current details', 'fa': 'جزئیات فعلی'},
   'sunAndMoon': {'en': 'Sun & moon', 'fa': 'خورشید و ماه'},
   'location': {'en': 'Location', 'fa': 'موقعیت'},
-  'about': {'en': 'About', 'fa': 'درباره برنامه'},
+  'about': {'en': 'About', 'fa': 'درباره هواشناسب'},
   'dataSource': {'en': 'Data source', 'fa': 'منبع داده'},
   'dataBy': {'en': 'Data by', 'fa': 'داده‌ها از'},
   'airQualityBy': {
@@ -421,4 +421,137 @@ const Map<String, Map<String, String>> _strings = {
   'sunriseSunset': {'en': 'Sunrise / sunset', 'fa': 'طلوع / غروب'},
   'daylightValue': {'en': 'Daylight', 'fa': 'مدت روز'},
   'sunshineValue': {'en': 'Sunshine', 'fa': 'مدت آفتاب'},
+  'splashPreparing': {
+    'en': 'Getting things ready…',
+    'fa': 'در حال آماده‌سازی…',
+  },
+  'splashData': {'en': 'Data by Open-Meteo', 'fa': 'داده‌ها از Open-Meteo'},
+  'aboutTitle': {'en': 'About HavaShenasab', 'fa': 'درباره هواشناسب'},
+  'aboutSubtitle': {
+    'en': 'Version, data sources and support',
+    'fa': 'نسخه، منابع داده و پشتیبانی',
+  },
+  'aboutBody': {
+    'en': 'HavaShenasab is a bilingual Persian/English weather app with a modern glass interface, Jalali dates, hourly and 7-day forecasts, air quality, and an offline cache. No account, no ads, no tracking.',
+    'fa': 'هواشناسب یک اپلیکیشن دوزبانه آب‌وهوا با رابط شیشه‌ای مدرن، تاریخ شمسی، پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا و کش آفلاین است. بدون حساب کاربری، بدون تبلیغات و بدون ردیابی.',
+  },
+  'aboutFeaturesTitle': {'en': 'What you get', 'fa': 'چه چیزی در اختیار دارید'},
+  'aboutFeature1': {
+    'en': 'Accurate current conditions and a 7-day forecast',
+    'fa': 'وضعیت لحظه‌ای دقیق و پیش‌بینی ۷ روزه',
+  },
+  'aboutFeature2': {
+    'en': '24-hour temperature and precipitation charts',
+    'fa': 'نمودار دما و بارش ۲۴ ساعته',
+  },
+  'aboutFeature3': {
+    'en': 'Air quality, UV, sun and moon details',
+    'fa': 'کیفیت هوا، فرابنفش، خورشید و ماه',
+  },
+  'aboutFeature4': {
+    'en': 'Persian/English, Jalali dates and light/dark themes',
+    'fa': 'فارسی/انگلیسی، تاریخ شمسی و تم روشن/تیره',
+  },
+  'aboutFeature5': {
+    'en': 'Saved cities, offline cache and no API key',
+    'fa': 'شهرهای ذخیره‌شده، کش آفلاین و بدون کلید API',
+  },
+  'dataSourcesTitle': {'en': 'Data sources', 'fa': 'منابع داده'},
+  'dataSourcesBody': {
+    'en': 'Weather and air quality from Open-Meteo and wttr.in. City search by Open-Meteo and Nominatim (OpenStreetMap).',
+    'fa': 'آب‌وهوا و کیفیت هوا از Open-Meteo و wttr.in. جست‌وجوی شهر از Open-Meteo و Nominatim (OpenStreetMap).',
+  },
+  'privacy': {'en': 'Privacy policy', 'fa': 'حریم خصوصی'},
+  'privacyTitle': {'en': 'Privacy policy', 'fa': 'سیاست حریم خصوصی'},
+  'privacyIntro': {
+    'en': 'HavaShenasab respects your privacy. This policy explains what the app does with your data.',
+    'fa': 'هواشناسب به حریم خصوصی شما احترام می‌گذارد. این سیاست توضیح می‌دهد برنامه با داده‌های شما چه می‌کند.',
+  },
+  'privacyUpdated': {
+    'en': 'Last updated: November 2026',
+    'fa': 'آخرین به‌روزرسانی: آذر ۱۴۰۵',
+  },
+  'privacyLocationTitle': {'en': 'Location', 'fa': 'موقعیت مکانی'},
+  'privacyLocationBody': {
+    'en': 'Location is used only when you tap “Use my location”, to show the weather for your current area. The app asks for permission first and never tracks you in the background. You can use the app without granting location access by searching for a city.',
+    'fa': 'موقعیت مکانی فقط زمانی استفاده می‌شود که روی «موقعیت من» بزنید تا آب‌وهوای محل فعلی شما نمایش داده شود. برنامه ابتدا اجازه می‌گیرد و هرگز شما را در پس‌زمینه ردیابی نمی‌کند. بدون اجازه موقعیت هم می‌توانید با جست‌وجوی شهر از برنامه استفاده کنید.',
+  },
+  'privacyDataTitle': {
+    'en': 'What is stored on your device',
+    'fa': 'چه چیزی روی دستگاه شما ذخیره می‌شود',
+  },
+  'privacyDataBody': {
+    'en': 'Your language, theme, units, selected source, last location and saved cities are stored locally on your device. They are not uploaded to us. Weather responses are cached temporarily on the device for offline use.',
+    'fa': 'زبان، تم، واحدها، منبع انتخاب‌شده، آخرین موقعیت و شهرهای ذخیره‌شده فقط روی دستگاه شما ذخیره می‌شوند و برای ما ارسال نمی‌شوند. پاسخ‌های آب‌وهوا برای استفاده آفلاین به‌صورت موقت روی دستگاه کش می‌شوند.',
+  },
+  'privacyThirdPartyTitle': {
+    'en': 'Third-party services',
+    'fa': 'سرویس‌های شخص ثالث',
+  },
+  'privacyThirdPartyBody': {
+    'en': 'To provide the forecast, the app sends the selected coordinates or city name to Open-Meteo, wttr.in and Nominatim over HTTPS. These services have their own privacy policies. The app contains no advertising, analytics or tracking SDKs.',
+    'fa': 'برای ارائه پیش‌بینی، برنامه مختصات یا نام شهر انتخاب‌شده را از طریق HTTPS به Open-Meteo، wttr.in و Nominatim می‌فرستد. این سرویس‌ها سیاست حریم خصوصی خود را دارند. برنامه هیچ SDK تبلیغاتی، تحلیلی یا ردیابی ندارد.',
+  },
+  'privacyPermissionsTitle': {'en': 'Permissions', 'fa': 'دسترسی‌ها'},
+  'privacyPermissionsBody': {
+    'en': 'Internet: to download weather data. Coarse location: only when you choose “Use my location”. No other sensitive permissions are requested.',
+    'fa': 'اینترنت: برای دریافت داده‌های آب‌وهوا. موقعیت مکانی تقریبی: فقط وقتی «موقعیت من» را انتخاب کنید. هیچ دسترسی حساس دیگری درخواست نمی‌شود.',
+  },
+  'privacySecurityTitle': {'en': 'Security', 'fa': 'امنیت'},
+  'privacySecurityBody': {
+    'en': 'All network requests use HTTPS. The app does not collect names, emails, phone numbers, contacts, photos or device identifiers.',
+    'fa': 'همه ارتباطات شبکه از HTTPS استفاده می‌کنند. برنامه نام، ایمیل، شماره تلفن، مخاطبین، تصاویر یا شناسه دستگاه را جمع‌آوری نمی‌کند.',
+  },
+  'privacyChildrenTitle': {'en': 'Children', 'fa': 'کودکان'},
+  'privacyChildrenBody': {
+    'en': 'The app is suitable for all ages and does not knowingly collect personal information from children.',
+    'fa': 'برنامه برای همه سنین مناسب است و آگاهانه اطلاعات شخصی کودکان را جمع‌آوری نمی‌کند.',
+  },
+  'privacyChangesTitle': {'en': 'Changes', 'fa': 'تغییرات'},
+  'privacyChangesBody': {
+    'en': 'If this policy changes, the updated text will be published in the app and at the online address below.',
+    'fa': 'در صورت تغییر این سیاست، متن به‌روزشده در برنامه و در نشانی آنلاین زیر منتشر می‌شود.',
+  },
+  'privacyContactTitle': {'en': 'Contact', 'fa': 'تماس'},
+  'privacyContactBody': {
+    'en': 'Questions about privacy? Email us or open an issue on GitHub.',
+    'fa': 'سؤالی درباره حریم خصوصی دارید؟ به ما ایمیل بزنید یا در گیت‌هاب Issue ثبت کنید.',
+  },
+  'privacyNoAds': {
+    'en': 'No ads. No tracking. No account.',
+    'fa': 'بدون تبلیغات. بدون ردیابی. بدون حساب کاربری.',
+  },
+  'privacyOnline': {'en': 'Open online version', 'fa': 'مشاهده نسخه آنلاین'},
+  'supportTitle': {'en': 'Support & feedback', 'fa': 'پشتیبانی و بازخورد'},
+  'supportBody': {
+    'en': 'Found a bug or have a suggestion? We would love to hear from you.',
+    'fa': 'باگ پیدا کردید یا پیشنهادی دارید؟ خوشحال می‌شویم بشنویم.',
+  },
+  'emailUs': {'en': 'Email us', 'fa': 'ارسال ایمیل'},
+  'openIssues': {'en': 'Open GitHub issues', 'fa': 'مشاهده Issues در گیت‌هاب'},
+  'openSource': {'en': 'Open-source licenses', 'fa': 'کتابخانه‌های متن‌باز'},
+  'website': {'en': 'Website', 'fa': 'وب‌سایت'},
+  'github': {'en': 'GitHub repository', 'fa': 'مخزن گیت‌هاب'},
+  'madeBy': {'en': 'Made by Timit', 'fa': 'ساخته‌شده توسط تایمیت'},
+  'linkError': {
+    'en': 'Could not open the link.',
+    'fa': 'باز کردن لینک ممکن نشد.',
+  },
+  'permissionTitle': {'en': 'Location access', 'fa': 'دسترسی به موقعیت مکانی'},
+  'permissionBody': {
+    'en': 'To show the weather where you are, the app needs temporary access to your approximate location. You can also search for a city instead.',
+    'fa': 'برای نمایش آب‌وهوای محل شما، برنامه به موقعیت تقریبی شما نیاز دارد. می‌توانید به‌جای آن نام شهر را جست‌وجو کنید.',
+  },
+  'allowLocation': {'en': 'Allow access', 'fa': 'اجازه می‌دهم'},
+  'notNow': {'en': 'Not now', 'fa': 'فعلاً نه'},
+  'chooseCity': {'en': 'Choose a city', 'fa': 'انتخاب شهر'},
+  'copySummary': {'en': 'Copy summary', 'fa': 'کپی خلاصه'},
+  'copied': {'en': 'Copied to clipboard', 'fa': 'در حافظه کپی شد'},
+  'shareSummary': {'en': 'Share weather', 'fa': 'اشتراک‌گذاری آب‌وهوا'},
+  'weatherSummary': {
+    'en': 'Weather in {city}: {temp}, {desc}.',
+    'fa': 'آب‌وهوای {city}: {temp}، {desc}.',
+  },
+  'lastUpdatedNow': {'en': 'Just now', 'fa': 'همین حالا'},
+  'openMaps': {'en': 'Open in maps', 'fa': 'نمایش روی نقشه'},
 };

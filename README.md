@@ -1,24 +1,24 @@
-# آب و هوا 🌤️ | Persian Weather App
+# هواشناسب 🌤️ | HavaShenasab
 
-اپلیکیشن اندروید آب‌وهوای دوزبانه (فارسی/انگلیسی) با طراحی شیشه‌ای الهام‌گرفته از Figma، تم روشن/تیره، تاریخ شمسی، انتخاب منبع داده و پیش‌بینی تا ۷ روزه.
+اپلیکیشن اندروید هواشناسی دوزبانه (فارسی/انگلیسی) با رابط شیشه‌ای، تاریخ شمسی، پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا و پشتیبانی آفلاین.
 
-A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR support, Jalali dates, light/dark themes, selectable weather sources, and up to 7-day forecasts.
+A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR support, Jalali dates, hourly and 7-day forecasts, air quality, and offline caching.
 
 [![Android APK](https://img.shields.io/badge/Android-APK%20Download-0e7c7b?logo=android&logoColor=white)](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![License: MIT](https://img.shields.io/badge/License-MIT-8a7bff.svg)](LICENSE)
 
-## 📱 دانلود اپلیکیشن اندروید | Android APK
+## 📱 دانلود | Download
 
-آخرین نسخه: **[v2.1.0](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)**
+آخرین نسخه: **[صفحه Releases](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)**
 
-| معماری | مناسب برای | حجم | دانلود |
-|---|---|---|---|
-| `arm64-v8a` | اکثر گوشی‌های اندرویدی | ۱۸ MB | [دانلود APK](https://github.com/rmombeni/weather-dashboard-fa/releases/download/v2.1.0/app-arm64-v8a-release.apk) |
-| `armeabi-v7a` | گوشی‌های ۳۲ بیتی قدیمی‌تر | ۱۵ MB | [دانلود APK](https://github.com/rmombeni/weather-dashboard-fa/releases/download/v2.1.0/app-armeabi-v7a-release.apk) |
-| `x86_64` | شبیه‌سازها | ۱۹ MB | [دانلود APK](https://github.com/rmombeni/weather-dashboard-fa/releases/download/v2.1.0/app-x86_64-release.apk) |
+| معماری | مناسب برای | فایل |
+|---|---|---|
+| `arm64-v8a` | اکثر گوشی‌های اندرویدی (۶۴ بیتی) | [`app-arm64-v8a-release.apk`](https://github.com/rmombeni/weather-dashboard-fa/releases/latest/download/app-arm64-v8a-release.apk) |
+| `armeabi-v7a` | گوشی‌های ۳۲ بیتی قدیمی‌تر | [`app-armeabi-v7a-release.apk`](https://github.com/rmombeni/weather-dashboard-fa/releases/latest/download/app-armeabi-v7a-release.apk) |
+| `x86_64` | شبیه‌سازها | [`app-x86_64-release.apk`](https://github.com/rmombeni/weather-dashboard-fa/releases/latest/download/app-x86_64-release.apk) |
 
-[مشاهده همه نسخه‌ها در صفحه Releases](https://github.com/rmombeni/weather-dashboard-fa/releases)
-
-> نسخه اندروید با Flutter ساخته شده و سورس آن در پوشه [`app/`](app/) قرار دارد.
+> برای نصب روی گوشی، فایل `arm64-v8a` را انتخاب کنید. حداقل اندروید ۶ (API 23) و هدف API 35 است.
 
 ## ✨ امکانات | Features
 
@@ -34,22 +34,34 @@ A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR
 - 📍 جست‌وجوی دوزبانه شهرها، ذخیره شهرها و موقعیت مکانی فعلی
 - 📦 کش هوشمند داده‌ها، نمایش آخرین داده در حالت آفلاین و واحد متریک/امپریال
 - 🔄 انتخاب منبع داده: Open-Meteo (ترکیبی، ECMWF، ICON) یا wttr.in
-- 🔐 بدون کلید API؛ داده‌ها از Open-Meteo و wttr.in دریافت می‌شوند
+- 🔐 بدون کلید API، بدون حساب کاربری، بدون تبلیغات و بدون ردیابی
+- ♿ پشتیبانی از کاهش انیمیشن، اندازه‌های بزرگ‌تر صفحه و صفحه‌های درباره/حریم خصوصی
+
+## 🖼 تصاویر | Screenshots
+
+تصاویر آماده فروشگاه در [`store/screenshots/`](store/screenshots/) قرار می‌گیرند. صفحه معرفی وب: [rmombeni.github.io/weather-dashboard-fa](https://rmombeni.github.io/weather-dashboard-fa/).
 
 ## 🧱 ساختار پروژه | Architecture
 
 | مسیر | نقش |
 |---|---|
-| `app/lib/main.dart` | راه‌اندازی اپ، بارگذاری تنظیمات و شروع دریافت داده |
-| `app/lib/app.dart` | `MaterialApp`، تم، زبان، ناوبری پایین و اسکلت اصلی |
+| `app/lib/main.dart` | راه‌اندازی اپ و بارگذاری تنظیمات |
+| `app/lib/app.dart` | `MaterialApp`، اسپلش، تم، زبان، ناوبری و چیدمان تبلت |
+| `app/lib/app_info.dart` | نام، نسخه، نشانی‌ها و ایمیل پشتیبانی |
 | `app/lib/state/` | `AppController`، تنظیمات و `InheritedNotifier` |
 | `app/lib/services/weather_api.dart` | Open-Meteo، wttr.in، Geocoding، Nominatim و کش |
+| `app/lib/services/links.dart` | بازکردن پیوندها و ایمیل |
 | `app/lib/models/` | مدل‌های مکان، آب‌وهوا، هوا، پیش‌بینی و منابع داده |
-| `app/lib/screens/` | خانه، پیش‌بینی ۷ روزه و شهرها |
-| `app/lib/widgets/` | کارت‌های شیشه‌ای، نمودارها، هنر آب‌وهوا و شیت‌ها |
+| `app/lib/screens/` | خانه، پیش‌بینی، شهرها، اسپلش، درباره و حریم خصوصی |
+| `app/lib/widgets/` | کارت‌های شیشه‌ای، نمودارها، هنر آب‌وهوا و شیت تنظیمات |
 | `app/lib/l10n/strings.dart` | رشته‌های فارسی/انگلیسی |
 | `app/lib/theme/` | پالت رنگ و تم روشن/تیره |
 | `app/lib/utils/` | تاریخ جلالی، فرمت اعداد/واحدها، کدهای WMO و ماه |
+| `app/android_overrides/` | مانیفست، آیکون‌ها، اسپلش و منابع اندروید |
+| `app/tool/configure_android.py` | اعمال min/target SDK و امضای انتشار روی پروژه ساخته‌شده |
+| `branding/` | مولد لوگو و دارایی‌های برند |
+| `store/` | گرافیک و متن فروشگاه |
+| `docs/` | صفحه معرفی و سیاست حریم خصوصی (GitHub Pages) |
 
 داده‌ها از این سرویس‌ها دریافت می‌شوند:
 
@@ -63,7 +75,7 @@ A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR
 
 ## 🚀 اجرا و ساخت | Getting Started
 
-نیازمندی: Flutter SDK، Android SDK و JDK 17.
+نیازمندی: Flutter SDK (stable)، Android SDK و JDK 17.
 
 ```bash
 cd app
@@ -74,14 +86,71 @@ flutter run
 ساخت APK انتشار:
 
 ```bash
-flutter build apk --release --split-per-abi
+flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols
 ```
 
-خروجی‌ها در `app/build/app/outputs/flutter-apk/` ساخته می‌شوند. گردش‌کار GitHub Actions نیز با هر push روی `main` و با تگ‌های `v*` به‌صورت خودکار APKها را می‌سازد و برای تگ‌ها Release منتشر می‌کند.
+خروجی‌ها در `app/build/app/outputs/flutter-apk/` ساخته می‌شوند.
+
+### ساخت اندروید از صفر
+
+پوشه `app/android/` عمداً در مخزن نگهداری نمی‌شود. برای ساخت محلی:
+
+```bash
+flutter create --platforms=android --org ir.timit --project-name weather_dashboard_fa /tmp/gen
+cp -R /tmp/gen/android app/android
+cp /tmp/gen/.metadata app/.metadata
+cp -R app/android_overrides/. app/android/app/src/main/
+python3 app/tool/configure_android.py
+```
+
+سپس برای امضای انتشار، فایل `app/android/key.properties` و کی‌استور را مطابق [`docs/SIGNING.md`](docs/SIGNING.md) قرار دهید.
+
+## 🔐 امضای نسخه انتشار | Release Signing
+
+نسخه‌های فروشگاه باید با یک کلید ثابت امضا شوند تا به‌روزرسانی‌ها پذیرفته شوند. راهنمای کامل در [`docs/SIGNING.md`](docs/SIGNING.md) است. خلاصه:
+
+```properties
+# app/android/key.properties
+storePassword=...
+keyPassword=...
+keyAlias=release
+storeFile=../release.jks
+```
+
+کلید و رمزها هرگز نباید در مخزن commit شوند. گردش‌کار GitHub Actions آن‌ها را از Secrets می‌خواند:
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+## 🤖 CI / CD
+
+گردش‌کار [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) با هر push روی `main` و تگ‌های `v*`:
+
+1. پروژه اندروید را با Flutter scaffold می‌کند.
+2. منابع سفارشی، آیکون‌ها و اسپلش را جایگذاری می‌کند.
+3. `minSdk 23` و `targetSdk 35` را تنظیم و امضای انتشار را فعال می‌کند.
+4. `flutter analyze` و APKهای split-per-ABI را می‌سازد.
+5. امضا و targetSdk را بررسی و artifactها را آپلود می‌کند.
+6. برای تگ‌ها، Release گیت‌هاب را با APKها و `SHA256SUMS.txt` منتشر می‌کند.
+
+## 🏪 انتشار در بازار و مایکت | Store Publishing
+
+متن کامل فارسی، دسته‌بندی، کلمات کلیدی، مجوزها و چک‌لیست در [`store/store-listing-fa.md`](store/store-listing-fa.md) آمده است.
+
+- نام: **هواشناسب**
+- بسته: `ir.timit.weather_dashboard_fa`
+- دسته: آب و هوا
+- سیاست حریم خصوصی: <https://rmombeni.github.io/weather-dashboard-fa/privacy.html>
+- پشتیبانی: <info@timit.ir>
+- حداقل اندروید: ۶ (API 23) — هدف: API 35
+- مجوزها: اینترنت + موقعیت تقریبی (اختیاری)
+- بدون تبلیغات، بدون خرید درون‌برنامه‌ای، بدون حساب کاربری
 
 ## 🌐 نسخه وب قدیمی | Legacy Web Version
 
-نسخه وب PHP/JavaScript قبلی هنوز در ریشه مخزن (`index.php` و `get_weather.php`) باقی مانده است. تمرکز نسخه فعلی روی اپلیکیشن Flutter اندروید است.
+نسخه وب PHP/JavaScript قبلی هنوز در ریشه مخزن (`index.php` و `get_weather.php`) باقی مانده است. تمرکز نسخه فعلی روی اپلیکیشن Flutter اندروید است. صفحه معرفی جدید در `docs/index.html` قرار دارد.
 
 ## 🙏 Credits
 

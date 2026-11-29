@@ -228,7 +228,6 @@ class _HomeHeader extends StatelessWidget {
           width: 46,
           height: 46,
           decoration: BoxDecoration(
-            gradient: AppGradients.accent(p),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
@@ -238,7 +237,12 @@ class _HomeHeader extends StatelessWidget {
               ),
             ],
           ),
-          child: Icon(Icons.cloud_rounded, color: p.buttonInk, size: 24),
+          clipBehavior: Clip.antiAlias,
+          child: Image.asset(
+            'assets/branding/logo.png',
+            filterQuality: FilterQuality.high,
+            semanticLabel: s.t('appName'),
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(
