@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سیاست حریم خصوصی — هواشناسب</title>
+<meta name="description" content="سیاست حریم خصوصی برنامه هواشناسب: بدون حساب کاربری، بدون تبلیغات، بدون ردیابی.">
+<meta name="theme-color" content="#1b1236">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0a1e;
+    --bg-2: #1b1236;
+    --card: rgba(255, 255, 255, 0.055);
+    --line: rgba(255, 255, 255, 0.12);
+    --text: #f4f1ff;
+    --muted: #b8b0d0;
+    --accent: #b9a6ff;
+    --accent-2: #7ee0d0;
+    --radius: 22px;
+    --max: 820px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 520px at 85% -8%, rgba(126, 224, 208, 0.16), transparent 60%),
+      radial-gradient(1000px 600px at 5% 0%, rgba(150, 110, 255, 0.24), transparent 55%),
+      linear-gradient(160deg, var(--bg) 0%, var(--bg-2) 55%, #120c26 100%);
+    color: var(--text);
+    font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.9;
+    font-size: 16px;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { width: min(100% - 32px, var(--max)); margin: 0 auto; padding: 28px 0 64px; }
+  header.top {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 14px 0 26px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; color: var(--text); font-weight: 800; font-size: 1.15rem; }
+  .brand img { width: 44px; height: 44px; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .back {
+    font-size: .9rem; color: var(--muted); border: 1px solid var(--line);
+    padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.04);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: clamp(22px, 4vw, 40px);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 24px 70px rgba(0,0,0,.28);
+  }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.35rem); line-height: 1.35; margin: 0 0 6px; letter-spacing: -.02em; }
+  .updated { color: var(--muted); font-size: .9rem; margin: 0 0 22px; }
+  .lead { color: #ddd7f2; font-size: 1.03rem; margin: 0 0 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; font-size: .82rem;
+    color: var(--accent-2); background: rgba(126,224,208,.1);
+    border: 1px solid rgba(126,224,208,.25); border-radius: 999px;
+    padding: 5px 12px; margin: 0 0 20px;
+  }
+  h2 {
+    font-size: 1.18rem; margin: 30px 0 10px; padding-top: 22px;
+    border-top: 1px solid var(--line); letter-spacing: -.01em;
+  }
+  h2:first-of-type { border-top: 0; padding-top: 0; }
+  p, li { color: #d9d4ea; }
+  ul { padding-right: 20px; margin: 8px 0; }
+  li { margin: 7px 0; }
+  .note {
+    background: rgba(150, 110, 255, .1);
+    border: 1px solid rgba(150, 110, 255, .22);
+    border-radius: 16px; padding: 16px 18px; margin: 18px 0;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+  .mini { background: rgba(255,255,255,.045); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .mini strong { display: block; color: var(--text); margin-bottom: 2px; }
+  .mini span { color: var(--muted); font-size: .9rem; }
+  .en { direction: ltr; text-align: left; font-size: .93rem; color: var(--muted); }
+  .en h2 { text-align: left; }
+  footer { margin-top: 26px; color: var(--muted); font-size: .88rem; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; }
+  code { background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 6px; font-size: .88em; }
+  @media (max-width: 520px) {
+    .wrap { padding-top: 16px; }
+    header.top { padding-bottom: 18px; }
+    .back span { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="نشان هواشناسب">
+      <span>هواشناسب</span>
+    </a>
+    <a class="back" href="index.html">بازگشت به صفحه اصلی</a>
+  </header>
+
+  <main class="card">
+    <div class="pill">بدون حساب کاربری · بدون تبلیغات · بدون ردیابی</div>
+    <h1>سیاست حریم خصوصی هواشناسب</h1>
+    <p class="updated">آخرین به‌روزرسانی: ۸ آذر ۱۴۰۵ — ۲۹ نوامبر ۲۰۲۶</p>
+
+    <p class="lead">
+      هواشناسب یک برنامه هواشناسی رایگان است که با احترام به حریم خصوصی شما طراحی شده است.
+      ما هیچ حساب کاربری، ابزار تحلیلی، تبلیغات یا کد ردیابی در برنامه قرار نداده‌ایم.
+      این صفحه توضیح می‌دهد چه اطلاعاتی برای نمایش پیش‌بینی هوا پردازش می‌شود و چگونه از آن محافظت می‌کنیم.
+    </p>
+
+    <h2>۱. اطلاعاتی که پردازش می‌شود</h2>
+    <div class="grid">
+      <div class="mini"><strong>موقعیت مکانی</strong><span>فقط با اجازه شما و فقط برای شهر فعلی</span></div>
+      <div class="mini"><strong>جست‌وجوی شهر</strong><span>نام شهری که تایپ می‌کنید</span></div>
+      <div class="mini"><strong>تنظیمات</strong><span>فقط روی دستگاه شما ذخیره می‌شود</span></div>
+    </div>
+    <ul>
+      <li><strong>موقعیت مکانی (اختیاری):</strong> اگر دکمه «موقعیت من» را بزنید و به برنامه اجازه دهید، مختصات تقریبی دستگاه شما برای دریافت پیش‌بینی همان محل استفاده می‌شود. این کار کاملاً اختیاری است و می‌توانید هر زمان از تنظیمات اندروید آن را لغو کنید. برنامه به موقعیت دقیق (GPS) دسترسی ندارد و فقط مجوز موقعیت تقریبی را درخواست می‌کند.</li>
+      <li><strong>جست‌وجوی شهر:</strong> متنی که در کادر جست‌وجو وارد می‌کنید برای یافتن مختصات شهر به سرویس جست‌وجوی Open-Meteo و در صورت نیاز Nominatim فرستاده می‌شود.</li>
+      <li><strong>تنظیمات و حافظه نهان:</strong> شهرهای منتخب، واحد دما، زبان و آخرین پیش‌بینی‌ها فقط در حافظه محلی دستگاه شما ذخیره می‌شوند تا برنامه در حالت آفلاین هم قابل استفاده باشد.</li>
+    </ul>
+    <div class="note">
+      ما هیچ‌گاه اطلاعاتی مانند نام، شماره تلفن، ایمیل، مخاطبین، عکس‌ها، شناسه تبلیغاتی یا داده‌های سلامت را جمع‌آوری نمی‌کنیم.
+    </div>
+
+    <h2>۲. چگونه از اطلاعات استفاده می‌کنیم</h2>
+    <p>اطلاعات تنها برای یک هدف استفاده می‌شود: نمایش وضعیت فعلی هوا، پیش‌بینی ساعتی و روزانه، نمودار دما، کیفیت هوا و زمان طلوع و غروب برای مکانی که انتخاب کرده‌اید. هیچ پروفایل کاربری ساخته نمی‌شود و هیچ داده‌ای برای بازاریابی یا تبلیغات پردازش نمی‌شود.</p>
+
+    <h2>۳. سرویس‌های شخص ثالث</h2>
+    <p>برای دریافت داده‌های هواشناسی، برنامه درخواست‌هایی را از طریق اتصال امن HTTPS به سرویس‌های زیر می‌فرستد. این درخواست‌ها شامل مختصات یا نام شهر انتخاب‌شده است و تابع سیاست حریم خصوصی خود سرویس‌هاست:</p>
+    <ul>
+      <li><a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Open-Meteo</a> — پیش‌بینی هوا، کیفیت هوا و جست‌وجوی شهر</li>
+      <li><a href="https://wttr.in/:help" target="_blank" rel="noopener">wttr.in</a> — منبع جایگزین پیش‌بینی هوا</li>
+      <li><a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">Nominatim / OpenStreetMap</a> — تبدیل مختصات به نام شهر</li>
+    </ul>
+    <p>هواشناسب هیچ سرور واسط یا پایگاه داده‌ای برای جمع‌آوری اطلاعات کاربران ندارد. ارتباط مستقیم بین برنامه و این سرویس‌ها برقرار می‌شود.</p>
+
+    <h2>۴. ذخیره‌سازی و امنیت</h2>
+    <p>تمام داده‌های محلی روی دستگاه شما نگهداری می‌شوند و با حذف برنامه پاک می‌شوند. ارتباط با سرویس‌های هواشناسی فقط از طریق HTTPS انجام می‌شود و برنامه اجازه اتصال غیرامن (HTTP) را نمی‌دهد. ما از اطلاعات شما نسخه پشتیبان ابری نمی‌گیریم و امکان همگام‌سازی بین دستگاه‌ها وجود ندارد.</p>
+
+    <h2>۵. مجوزهای برنامه</h2>
+    <ul>
+      <li><strong>اینترنت:</strong> برای دریافت داده‌های هواشناسی، لازم و اجباری است.</li>
+      <li><strong>موقعیت مکانی تقریبی:</strong> اختیاری؛ فقط زمانی که شما دکمه «موقعیت من» را انتخاب کنید.</li>
+    </ul>
+    <p>برنامه به دوربین، میکروفون، مخاطبین، پیامک، حافظه خارجی یا سایر مجوزهای حساس دسترسی ندارد.</p>
+
+    <h2>۶. حقوق شما</h2>
+    <ul>
+      <li>می‌توانید مجوز موقعیت مکانی را از تنظیمات اندروید لغو کنید؛ سایر امکانات برنامه همچنان کار می‌کند.</li>
+      <li>می‌توانید با پاک کردن داده‌های برنامه، شهرها و تنظیمات ذخیره‌شده را حذف کنید.</li>
+      <li>با حذف برنامه، تمام داده‌های محلی پاک می‌شوند.</li>
+      <li>برای هر پرسش یا درخواست مربوط به حریم خصوصی با ما تماس بگیرید.</li>
+    </ul>
+
+    <h2>۷. کودکان</h2>
+    <p>هواشناسب برای عموم کاربران طراحی شده و به‌طور آگاهانه هیچ اطلاعات شخصی از کودکان جمع‌آوری نمی‌کند. چون هیچ حساب کاربری یا فرم ثبت‌نامی وجود ندارد، امکان ارسال اطلاعات شخصی از سوی کودک نیز فراهم نیست.</p>
+
+    <h2>۸. تغییرات این سیاست</h2>
+    <p>اگر در آینده تغییری در نحوه پردازش داده‌ها ایجاد شود، این صفحه به‌روزرسانی می‌شود و تاریخ بالای صفحه تغییر می‌کند. نسخه جدید برنامه نیز در صورت نیاز اطلاع‌رسانی خواهد کرد.</p>
+
+    <h2>۹. تماس با ما</h2>
+    <p>
+      برای پرسش، پیشنهاد یا گزارش مشکل حریم خصوصی:
+      <a href="mailto:info@timit.ir">info@timit.ir</a><br>
+      وب‌سایت: <a href="https://timit.ir" target="_blank" rel="noopener">timit.ir</a><br>
+      گزارش فنی: <a href="https://github.com/rmombeni/weather-dashboard-fa/issues" target="_blank" rel="noopener">GitHub Issues</a>
+    </p>
+
+    <section class="en" lang="en" dir="ltr">
+      <h2>English summary</h2>
+      <p>
+        HavaShenasab is a free weather app with no accounts, no ads, no analytics and no tracking.
+        The optional coarse location permission is used only to fetch the forecast for your current city.
+        City names and coordinates are sent over HTTPS to Open-Meteo, wttr.in and Nominatim, which have their own privacy policies.
+        Settings and cached forecasts stay on your device and are removed when you uninstall the app.
+        The app requests only the Internet and optional approximate location permissions.
+        Contact: <a href="mailto:info@timit.ir">info@timit.ir</a>.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <span>© ۱۴۰۵ هواشناسب — Timit</span>
+    <span><a href="index.html">صفحه اصلی</a> · <a href="https://github.com/rmombeni/weather-dashboard-fa" target="_blank" rel="noopener">GitHub</a> · <a href="mailto:info@timit.ir">تماس</a></span>
+  </footer>
+</div>
+</body>
+</html>

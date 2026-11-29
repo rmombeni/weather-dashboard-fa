@@ -7,3 +7,17 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Flutter generated platform files
+app/android/
+app/web/
+app/.metadata
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/build/
+
+# Signing material (never commit)
+*.jks
+*.keystore
+key.properties

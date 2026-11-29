@@ -34,7 +34,7 @@ class WeatherApi {
   final Map<String, _CacheEntry> _cache = {};
 
   static const Map<String, String> _headers = {
-    'User-Agent': 'WeatherDashboardFa/2.1 (+https://timit.ir)',
+    'User-Agent': 'HavaShenasab/2.2 (+https://github.com/rmombeni/weather-dashboard-fa; info@timit.ir)',
     'Accept': 'application/json',
   };
 

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,5 +16,4 @@ Future<void> main() async {
   await controller.init();
 
   runApp(WeatherApp(controller: controller));
-  unawaited(controller.refresh());
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -6,6 +8,7 @@ import 'l10n/strings.dart';
 import 'screens/cities_page.dart';
 import 'screens/forecast_page.dart';
 import 'screens/home_page.dart';
+import 'screens/splash_screen.dart';
 import 'state/app_controller.dart';
 import 'state/app_scope.dart';
 import 'theme/app_theme.dart';
@@ -13,9 +16,14 @@ import 'widgets/glass.dart';
 import 'widgets/settings_sheet.dart';
 
 class WeatherApp extends StatelessWidget {
-  const WeatherApp({super.key, required this.controller});
+  const WeatherApp({
+    super.key,
+    required this.controller,
+    this.skipSplash = false,
+  });
 
   final AppController controller;
+  final bool skipSplash;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +33,7 @@ class WeatherApp extends StatelessWidget {
         animation: controller,
         builder: (context, _) {
           return MaterialApp(
-            title: 'آب و هوا',
+            onGenerateTitle: (context) => context.s.t('appName'),
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
@@ -37,10 +45,80 @@ class WeatherApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            home: const RootShell(),
+            home: skipSplash
+                ? const RootShell()
+                : _Bootstrap(controller: controller),
           );
         },
       ),
+    );
+  }
+}
+
+class _Bootstrap extends StatefulWidget {
+  const _Bootstrap({required this.controller});
+
+  final AppController controller;
+
+  @override
+  State<_Bootstrap> createState() => _BootstrapState();
+}
+
+class _BootstrapState extends State<_Bootstrap> {
+  static const _minimumSplash = Duration(milliseconds: 1500);
+  static const _maximumSplash = Duration(seconds: 14);
+
+  bool _ready = false;
+  bool _minimumElapsed = false;
+  Timer? _minimumTimer;
+  Timer? _maximumTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_maybeFinish);
+    _minimumTimer = Timer(_minimumSplash, () {
+      _minimumElapsed = true;
+      _maybeFinish();
+    });
+    _maximumTimer = Timer(_maximumSplash, _finish);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(widget.controller.refresh());
+    });
+  }
+
+  void _maybeFinish() {
+    if (_ready || !_minimumElapsed) return;
+    if (widget.controller.loading) return;
+    _finish();
+  }
+
+  void _finish() {
+    if (_ready || !mounted) return;
+    setState(() => _ready = true);
+    _minimumTimer?.cancel();
+    _maximumTimer?.cancel();
+    widget.controller.removeListener(_maybeFinish);
+  }
+
+  @override
+  void dispose() {
+    _minimumTimer?.cancel();
+    _maximumTimer?.cancel();
+    widget.controller.removeListener(_maybeFinish);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 520),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      child: _ready
+          ? const RootShell(key: ValueKey('root'))
+          : const SplashScreen(key: ValueKey('splash')),
     );
   }
 }
@@ -52,18 +130,47 @@ class RootShell extends StatefulWidget {
   State<RootShell> createState() => _RootShellState();
 }
 
-class _RootShellState extends State<RootShell> {
+class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
   final _pageController = PageController();
+  AppController? _controller;
   int _index = 0;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller = AppScope.of(context);
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _pageController.dispose();
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final controller = _controller;
+    if (controller == null) return;
+    final data = controller.data;
+    final stale =
+        data == null ||
+        DateTime.now().difference(data.fetchedAt) > const Duration(minutes: 15);
+    if (stale && !controller.loading && !controller.refreshing) {
+      unawaited(controller.refresh());
+    }
+  }
+
   void _go(int index) {
     if (index == _index) return;
+    HapticFeedback.selectionClick();
     setState(() => _index = index);
     if (_pageController.hasClients) {
       _pageController.animateToPage(
@@ -103,14 +210,43 @@ class _RootShellState extends State<RootShell> {
               physics: const NeverScrollableScrollPhysics(),
               onPageChanged: (index) => setState(() => _index = index),
               children: [
-                HomePage(onOpenSettings: () => showSettingsSheet(context)),
-                ForecastPage(onOpenSettings: () => showSettingsSheet(context)),
-                CitiesPage(onCitySelected: () => _go(0)),
+                _PageFrame(
+                  child: HomePage(
+                    onOpenSettings: () => showSettingsSheet(context),
+                  ),
+                ),
+                _PageFrame(
+                  child: ForecastPage(
+                    onOpenSettings: () => showSettingsSheet(context),
+                  ),
+                ),
+                _PageFrame(child: CitiesPage(onCitySelected: () => _go(0))),
               ],
             ),
           ),
         ),
-        bottomNavigationBar: _BottomNav(index: _index, onTap: _go),
+        bottomNavigationBar: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: _BottomNav(index: _index, onTap: _go),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PageFrame extends StatelessWidget {
+  const _PageFrame({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: child,
       ),
     );
   }
@@ -144,44 +280,49 @@ class _BottomNav extends StatelessWidget {
             final selected = i == index;
             final item = items[i];
             return Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onTap(i),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 260),
-                  curve: Curves.easeOutCubic,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 11,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: selected ? AppGradients.accent(p) : null,
-                    borderRadius: BorderRadius.circular(19),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        item.$1,
-                        size: 22,
-                        color: selected ? p.buttonInk : p.ink3,
-                      ),
-                      if (selected) ...[
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            item.$2,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(
-                                  color: p.buttonInk,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
+              child: Semantics(
+                selected: selected,
+                button: true,
+                label: item.$2,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onTap(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 11,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: selected ? AppGradients.accent(p) : null,
+                      borderRadius: BorderRadius.circular(19),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          item.$1,
+                          size: 22,
+                          color: selected ? p.buttonInk : p.ink3,
                         ),
+                        if (selected) ...[
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              item.$2,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: p.buttonInk,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../l10n/strings.dart';
 import '../models/models.dart';
@@ -67,14 +68,82 @@ class _CitiesPageState extends State<CitiesPage> {
 
   Future<void> _useLocation() async {
     final controller = AppScope.of(context);
+    final s = context.s;
+    final permission = await controller.checkLocationPermission();
+    if (!mounted) return;
+    if (permission == LocationPermission.denied) {
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          icon: const Icon(Icons.my_location_rounded),
+          title: Text(s.t('permissionTitle')),
+          content: Text(s.t('permissionBody')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(s.t('notNow')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(s.t('allowLocation')),
+            ),
+          ],
+        ),
+      );
+      if (proceed != true) return;
+    }
+
     final ok = await controller.useCurrentLocation();
     if (!mounted) return;
     if (ok) {
       widget.onCitySelected();
-    } else if (controller.failure != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.s.t(controller.failure!.key))),
+      return;
+    }
+    final failure = controller.failure;
+    if (failure == null) return;
+    if (failure.key == 'errorLocationDeniedForever') {
+      final open = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          icon: const Icon(Icons.location_off_rounded),
+          title: Text(s.t('permissionTitle')),
+          content: Text(s.t(failure.key)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(s.t('notNow')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(s.t('openSettings')),
+            ),
+          ],
+        ),
       );
+      if (open == true) await controller.openAppSettings();
+    } else if (failure.key == 'errorLocationDisabled') {
+      final open = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          icon: const Icon(Icons.location_off_rounded),
+          title: Text(s.t('permissionTitle')),
+          content: Text(s.t(failure.key)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(s.t('notNow')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(s.t('openSettings')),
+            ),
+          ],
+        ),
+      );
+      if (open == true) await controller.openLocationSettings();
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.t(failure.key))));
     }
   }
 
@@ -87,142 +156,146 @@ class _CitiesPageState extends State<CitiesPage> {
     final p = context.colors;
     final searching = _query.length >= 2;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
-      children: [
-        _CitiesHeader(
-          onAdd: () {
-            _focusNode.requestFocus();
-          },
-          onRefresh: () => controller.ensureSummaries(force: true),
-        ),
-        const SizedBox(height: 14),
-        TextField(
-          controller: _searchController,
-          focusNode: _focusNode,
-          textInputAction: TextInputAction.search,
-          onChanged: _onQueryChanged,
-          onSubmitted: (value) {
-            _debounce?.cancel();
-            controller.search(value);
-          },
-          decoration: InputDecoration(
-            hintText: s.t('searchHint'),
-            prefixIcon: const Icon(Icons.search_rounded),
-            suffixIcon: _query.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: s.t('close'),
-                    onPressed: _clearSearch,
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-          ),
-        ),
-        const SizedBox(height: 18),
-        if (searching)
-          _SearchResults(
-            controller: controller,
-            fmt: fmt,
-            fa: fa,
-            query: _query,
-            onSelected: () {
-              _clearSearch();
-              widget.onCitySelected();
+    return RefreshIndicator(
+      onRefresh: () => controller.ensureSummaries(force: true),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
+        children: [
+          _CitiesHeader(
+            onAdd: () {
+              _focusNode.requestFocus();
             },
-          )
-        else ...[
-          _CurrentLocationCard(
-            controller: controller,
-            fa: fa,
-            fmt: fmt,
-            onUse: _useLocation,
+            onRefresh: () => controller.ensureSummaries(force: true),
           ),
-          const SizedBox(height: 20),
-          SectionHeader(
-            title: s.t('savedCities'),
-            subtitle: controller.saved.isEmpty
-                ? null
-                : formatNumber(controller.saved.length, fa: fa),
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _searchController,
+            focusNode: _focusNode,
+            textInputAction: TextInputAction.search,
+            onChanged: _onQueryChanged,
+            onSubmitted: (value) {
+              _debounce?.cancel();
+              controller.search(value);
+            },
+            decoration: InputDecoration(
+              hintText: s.t('searchHint'),
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: s.t('close'),
+                      onPressed: _clearSearch,
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+            ),
           ),
-          if (controller.saved.isEmpty)
-            EmptyView(
-              icon: Icons.location_city_rounded,
-              title: s.t('noSavedCities'),
-              message: s.t('noSavedHint'),
-              action: GradientButton(
-                label: s.t('addCity'),
-                icon: Icons.search_rounded,
-                expand: false,
-                onPressed: () => _focusNode.requestFocus(),
-              ),
+          const SizedBox(height: 18),
+          if (searching)
+            _SearchResults(
+              controller: controller,
+              fmt: fmt,
+              fa: fa,
+              query: _query,
+              onSelected: () {
+                _clearSearch();
+                widget.onCitySelected();
+              },
             )
-          else
-            ...controller.saved.map(
-              (loc) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Dismissible(
-                  key: ValueKey(loc.id),
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.symmetric(horizontal: 22),
-                    decoration: BoxDecoration(
-                      color: p.bad.withAlpha(35),
-                      borderRadius: BorderRadius.circular(26),
-                      border: Border.all(color: p.bad.withAlpha(90)),
-                    ),
-                    child: Icon(Icons.delete_outline_rounded, color: p.bad),
-                  ),
-                  confirmDismiss: (_) => showDialog<bool>(
-                    context: context,
-                    builder: (dialogContext) => AlertDialog(
-                      title: Text(s.t('removeCityTitle')),
-                      content: Text(s.t('removeCityBody')),
-                      actions: [
-                        TextButton(
-                          onPressed: () =>
-                              Navigator.of(dialogContext).pop(false),
-                          child: Text(s.t('cancel')),
-                        ),
-                        FilledButton(
-                          onPressed: () =>
-                              Navigator.of(dialogContext).pop(true),
-                          child: Text(s.t('remove')),
-                        ),
-                      ],
-                    ),
-                  ),
-                  onDismissed: (_) async {
-                    await controller.removeSaved(loc);
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(s.t('removedFromSaved')),
-                        action: SnackBarAction(
-                          label: s.t('undo'),
-                          onPressed: () => controller.addSaved(loc),
-                        ),
+          else ...[
+            _CurrentLocationCard(
+              controller: controller,
+              fa: fa,
+              fmt: fmt,
+              onUse: _useLocation,
+            ),
+            const SizedBox(height: 20),
+            SectionHeader(
+              title: s.t('savedCities'),
+              subtitle: controller.saved.isEmpty
+                  ? null
+                  : formatNumber(controller.saved.length, fa: fa),
+              padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+            ),
+            if (controller.saved.isEmpty)
+              EmptyView(
+                icon: Icons.location_city_rounded,
+                title: s.t('noSavedCities'),
+                message: s.t('noSavedHint'),
+                action: GradientButton(
+                  label: s.t('addCity'),
+                  icon: Icons.search_rounded,
+                  expand: false,
+                  onPressed: () => _focusNode.requestFocus(),
+                ),
+              )
+            else
+              ...controller.saved.map(
+                (loc) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Dismissible(
+                    key: ValueKey(loc.id),
+                    direction: DismissDirection.endToStart,
+                    background: Container(
+                      alignment: Alignment.centerRight,
+                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      decoration: BoxDecoration(
+                        color: p.bad.withAlpha(35),
+                        borderRadius: BorderRadius.circular(26),
+                        border: Border.all(color: p.bad.withAlpha(90)),
                       ),
-                    );
-                  },
-                  child: _SavedCityCard(
-                    location: loc,
-                    summary: controller.summaries[loc.id],
-                    loading: controller.summaryLoading.contains(loc.id),
-                    fmt: fmt,
-                    fa: fa,
-                    selected: controller.location?.id == loc.id,
-                    onTap: () {
-                      unawaited(controller.setLocation(loc));
-                      widget.onCitySelected();
+                      child: Icon(Icons.delete_outline_rounded, color: p.bad),
+                    ),
+                    confirmDismiss: (_) => showDialog<bool>(
+                      context: context,
+                      builder: (dialogContext) => AlertDialog(
+                        title: Text(s.t('removeCityTitle')),
+                        content: Text(s.t('removeCityBody')),
+                        actions: [
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(false),
+                            child: Text(s.t('cancel')),
+                          ),
+                          FilledButton(
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(true),
+                            child: Text(s.t('remove')),
+                          ),
+                        ],
+                      ),
+                    ),
+                    onDismissed: (_) async {
+                      await controller.removeSaved(loc);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(s.t('removedFromSaved')),
+                          action: SnackBarAction(
+                            label: s.t('undo'),
+                            onPressed: () => controller.addSaved(loc),
+                          ),
+                        ),
+                      );
                     },
+                    child: _SavedCityCard(
+                      location: loc,
+                      summary: controller.summaries[loc.id],
+                      loading: controller.isSummaryLoading(loc),
+                      fmt: fmt,
+                      fa: fa,
+                      selected: controller.location?.id == loc.id,
+                      onTap: () {
+                        unawaited(controller.setLocation(loc));
+                        widget.onCitySelected();
+                      },
+                    ),
                   ),
                 ),
               ),
-            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
