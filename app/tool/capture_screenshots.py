@@ -43,20 +43,15 @@ def main() -> None:
         page.wait_for_timeout(1_500)
         page.screenshot(path=str(OUT / "02-forecast.png"))
 
-        page.mouse.move(180, 420)
-        page.mouse.wheel(0, 900)
-        page.wait_for_timeout(1_200)
-        page.screenshot(path=str(OUT / "03-daily.png"))
-
         page.mouse.click(CITIES_X, NAV_Y)
         page.wait_for_timeout(1_500)
-        page.screenshot(path=str(OUT / "04-cities.png"))
+        page.screenshot(path=str(OUT / "03-cities.png"))
 
         page.mouse.click(HOME_X, NAV_Y)
         page.wait_for_timeout(1_200)
         page.mouse.click(*SETTINGS)
         page.wait_for_timeout(1_200)
-        page.screenshot(path=str(OUT / "05-settings.png"))
+        page.screenshot(path=str(OUT / "04-settings.png"))
 
         browser.close()
 

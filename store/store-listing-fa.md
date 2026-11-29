@@ -95,10 +95,9 @@
 | فایل | نسبت/اندازه | توضیح |
 |---|---|---|
 | `store/screenshots/01-home.png` | ۱۰۸۰×۲۴۰۰ | صفحه اصلی — وضعیت لحظه‌ای تهران |
-| `store/screenshots/02-forecast.png` | ۱۰۸۰×۲۴۰۰ | پیش‌بینی ساعتی و نمودار دما |
-| `store/screenshots/03-daily.png` | ۱۰۸۰×۲۴۰۰ | پیش‌بینی روزانه و جزئیات |
-| `store/screenshots/04-cities.png` | ۱۰۸۰×۲۴۰۰ | شهرها و جست‌وجو |
-| `store/screenshots/05-settings.png` | ۱۰۸۰×۲۴۰۰ | تنظیمات، تم و زبان |
+| `store/screenshots/02-forecast.png` | ۱۰۸۰×۲۴۰۰ | پیش‌بینی ساعتی و روزانه |
+| `store/screenshots/03-cities.png` | ۱۰۸۰×۲۴۰۰ | شهرها و جست‌وجو |
+| `store/screenshots/04-settings.png` | ۱۰۸۰×۲۴۰۰ | تنظیمات، تم و زبان |
 
 > بازار: حداقل ۲ و حداکثر ۸ تصویر، عرض حداقل ۳۲۰ و حداکثر ۳۸۴۰ پیکسل. مایکت: تصاویر عمودی ۱۰۸۰×۱۹۲۰ یا ۱۰۸۰×۲۴۰۰.
 
