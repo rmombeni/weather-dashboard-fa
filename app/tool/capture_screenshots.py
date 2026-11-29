@@ -17,9 +17,9 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "store" / "screenshots"
 URL = os.environ.get("SCREENSHOT_URL", "http://127.0.0.1:8080/")
 VIEWPORT = {"width": 360, "height": 800}
-NAV_Y = 762
+NAV_Y = 760
 HOME_X, FORECAST_X, CITIES_X = 70, 180, 290
-SETTINGS = (320, 45)
+SETTINGS = (33, 33)
 
 
 def main() -> None:
@@ -36,6 +36,7 @@ def main() -> None:
         page = context.new_page()
         page.goto(URL, wait_until="domcontentloaded", timeout=60_000)
         page.wait_for_timeout(20_000)
+        print(page.evaluate("({innerWidth, innerHeight, dpr: devicePixelRatio, vv: visualViewport && visualViewport.height, body: document.body.getBoundingClientRect().toJSON()})"))
         page.screenshot(path=str(OUT / "01-home.png"))
 
         page.mouse.click(FORECAST_X, NAV_Y)

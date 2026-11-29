@@ -226,6 +226,7 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
           ),
         ),
         bottomNavigationBar: Center(
+          heightFactor: 1,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: _BottomNav(index: _index, onTap: _go),
