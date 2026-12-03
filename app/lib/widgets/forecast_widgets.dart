@@ -15,12 +15,16 @@ class HourlyForecastCard extends StatelessWidget {
     required this.hours,
     required this.fmt,
     required this.fa,
+    this.subtitle,
+    this.highlightFirst = true,
     this.onSeeAll,
   });
 
   final List<HourlyWeather> hours;
   final Fmt fmt;
   final bool fa;
+  final String? subtitle;
+  final bool highlightFirst;
   final VoidCallback? onSeeAll;
 
   @override
@@ -35,7 +39,7 @@ class HourlyForecastCard extends StatelessWidget {
         children: [
           SectionHeader(
             title: s.t('hourlyForecast'),
-            subtitle: s.t('next24Hours'),
+            subtitle: subtitle ?? s.t('next24Hours'),
             actionLabel: s.t('seeAll'),
             onAction: onSeeAll,
             dense: true,
@@ -53,7 +57,7 @@ class HourlyForecastCard extends StatelessWidget {
                   hour: hours[index],
                   fmt: fmt,
                   fa: fa,
-                  highlighted: index == 0,
+                  highlighted: highlightFirst && index == 0,
                 );
               },
             ),

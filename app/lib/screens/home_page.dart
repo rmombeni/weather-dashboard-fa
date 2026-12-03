@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../l10n/strings.dart';
@@ -13,6 +11,7 @@ import '../widgets/common.dart';
 import '../widgets/forecast_widgets.dart';
 import '../widgets/glass.dart';
 import '../widgets/hero.dart';
+import '../widgets/metric_cards.dart';
 import '../widgets/occasions.dart';
 import '../widgets/sheets.dart';
 
@@ -123,48 +122,48 @@ class HomePage extends StatelessWidget {
             dense: true,
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
           ),
-          _HomeDetailsGrid(
+          ModernMetricGrid(
             tiles: [
-              _HomeMetricCard(
+              ModernMetricCard(
                 label: s.t('humidity'),
                 value: fmt.percent(data.current.humidity),
                 subtitle: _humidityLabel(s, data.current.humidity),
                 icon: Icons.water_drop_rounded,
-                visual: _RingVisual(
+                visual: MetricRing(
                   value: ((data.current.humidity ?? 0) / 100).clamp(0.0, 1.0),
                   color: context.colors.accent,
                 ),
               ),
-              _HomeMetricCard(
+              ModernMetricCard(
                 label: s.t('wind'),
                 value: fmt.wind(data.current.windSpeedKmh),
                 subtitle: windDirection(data.current.windDirectionDeg, fa),
                 icon: Icons.air_rounded,
-                visual: _CompassVisual(degrees: data.current.windDirectionDeg),
+                visual: MetricCompass(degrees: data.current.windDirectionDeg),
               ),
-              _HomeMetricCard(
+              ModernMetricCard(
                 label: s.t('windGust'),
                 value: fmt.wind(data.current.windGustKmh),
                 subtitle: s.t('momentary'),
                 icon: Icons.storm_rounded,
               ),
-              _HomeMetricCard(
+              ModernMetricCard(
                 label: s.t('pressure'),
                 value: _pressureValue(fmt, data.current.pressureHpa),
                 subtitle: fmt.metric ? 'hPa' : 'inHg',
                 icon: Icons.compress_rounded,
               ),
-              _HomeMetricCard(
+              ModernMetricCard(
                 label: s.t('cloudCover'),
                 value: fmt.percent(data.current.cloudCover),
                 subtitle: _cloudLabel(s, data.current.cloudCover),
                 icon: Icons.cloud_rounded,
-                visual: _RingVisual(
+                visual: MetricRing(
                   value: ((data.current.cloudCover ?? 0) / 100).clamp(0.0, 1.0),
                   color: context.colors.cloud,
                 ),
               ),
-              _HomeMetricCard(
+              ModernMetricCard(
                 label: s.t('precipitation'),
                 value: fmt.precip(data.current.precipitationMm),
                 subtitle: (data.current.precipitationMm ?? 0) > 0
@@ -172,25 +171,36 @@ class HomePage extends StatelessWidget {
                     : s.t('noPrecipitationNow'),
                 icon: Icons.umbrella_rounded,
               ),
-              _HomeMetricCard(
+              ModernMetricCard(
                 label: s.t('dewPoint'),
                 value: fmt.temp(data.current.dewPointC),
                 subtitle: s.t('dewPoint'),
                 icon: Icons.grain_rounded,
               ),
-              _HomeMetricCard(
+              ModernMetricCard(
                 label: s.t('uvIndex'),
                 value: data.current.uvIndex == null
                     ? '—'
                     : fmt.n(data.current.uvIndex, decimals: 1),
                 subtitle: uvInfo(data.current.uvIndex, fa).label,
                 icon: Icons.wb_sunny_rounded,
+                visual: MetricRing(
+                  value: ((data.current.uvIndex ?? 0) / 11).clamp(0.0, 1.0),
+                  color: context.colors.sun,
+                ),
               ),
-              _HomeMetricCard(
+              ModernMetricCard(
                 label: s.t('visibility'),
                 value: fmt.visibility(data.current.visibilityKm),
                 subtitle: _visibilityLabel(s, data.current.visibilityKm),
                 icon: Icons.visibility_rounded,
+                visual: MetricRing(
+                  value: ((data.current.visibilityKm ?? 0) / 10).clamp(
+                    0.0,
+                    1.0,
+                  ),
+                  color: context.colors.good,
+                ),
               ),
             ],
           ),
@@ -434,7 +444,7 @@ class _WeatherTipsRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: _TipCard(
+            child: TipCard(
               icon: rainy ? Icons.umbrella_rounded : Icons.wb_sunny_rounded,
               title: rainy ? s.t('tipUmbrella') : s.t('tipNoRain'),
               subtitle: '${s.t('rainShort')} ${fmt.percent(precip)}',
@@ -443,7 +453,7 @@ class _WeatherTipsRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: _TipCard(
+            child: TipCard(
               icon: Icons.checkroom_rounded,
               title: clothing,
               subtitle: '${s.t('feelsLikeShort')} ${fmt.temp(feels)}',
@@ -452,242 +462,12 @@ class _WeatherTipsRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: _TipCard(
+            child: TipCard(
               icon: Icons.air_rounded,
               title: wind >= 25 ? s.t('tipWindStrong') : s.t('tipWind'),
               subtitle: fmt.wind(wind),
               color: p.good,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TipCard extends StatelessWidget {
-  const _TipCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.colors;
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: p.line),
-        boxShadow: [
-          BoxShadow(
-            color: p.shadow,
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            child: Icon(icon, size: 16, color: Colors.white),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: p.ink,
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: p.ink2, fontSize: 12),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HomeDetailsGrid extends StatelessWidget {
-  const _HomeDetailsGrid({required this.tiles});
-
-  final List<Widget> tiles;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const spacing = 8.0;
-        final width = (constraints.maxWidth - spacing * 2) / 3;
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
-          children: tiles
-              .map((tile) => SizedBox(width: width, height: 104, child: tile))
-              .toList(),
-        );
-      },
-    );
-  }
-}
-
-class _HomeMetricCard extends StatelessWidget {
-  const _HomeMetricCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-    this.subtitle,
-    this.visual,
-  });
-
-  final String label;
-  final String value;
-  final IconData icon;
-  final String? subtitle;
-  final Widget? visual;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.colors;
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: p.line),
-        boxShadow: [
-          BoxShadow(
-            color: p.shadow,
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(icon, size: 14, color: p.accent2),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: p.ink2, fontSize: 12),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: p.ink,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                ),
-              ),
-              if (subtitle != null) ...[
-                const SizedBox(height: 2),
-                Text(
-                  subtitle!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: p.ink3, fontSize: 11),
-                ),
-              ],
-            ],
-          ),
-          if (visual != null) Positioned(left: 0, top: 24, child: visual!),
-        ],
-      ),
-    );
-  }
-}
-
-class _RingVisual extends StatelessWidget {
-  const _RingVisual({required this.value, required this.color});
-
-  final num value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.colors;
-    return SizedBox(
-      width: 34,
-      height: 34,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CircularProgressIndicator(
-            value: 1,
-            strokeWidth: 5,
-            color: p.line,
-            strokeCap: StrokeCap.round,
-          ),
-          CircularProgressIndicator(
-            value: value.clamp(0.0, 1.0).toDouble(),
-            strokeWidth: 5,
-            color: color,
-            strokeCap: StrokeCap.round,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CompassVisual extends StatelessWidget {
-  const _CompassVisual({required this.degrees});
-
-  final double? degrees;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.colors;
-    return SizedBox(
-      width: 34,
-      height: 34,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: p.line, width: 2),
-            ),
-          ),
-          Transform.rotate(
-            angle: ((degrees ?? 0) * math.pi) / 180,
-            child: Icon(Icons.navigation_rounded, size: 18, color: p.accent2),
           ),
         ],
       ),

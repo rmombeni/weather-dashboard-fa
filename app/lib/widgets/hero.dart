@@ -47,14 +47,7 @@ class WeatherHero extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.hardEdge,
             children: [
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _HeroPatternPainter(
-                    color: Colors.white.withAlpha(18),
-                  ),
-                ),
-              ),
-              const Positioned.fill(child: _HeroSky()),
+              const Positioned.fill(child: HeroBackdrop()),
               Padding(
                 padding: EdgeInsets.fromLTRB(horizon, 20, horizon, 18),
                 child: Column(
@@ -91,7 +84,7 @@ class WeatherHero extends StatelessWidget {
                       children: [
                         if (today?.tempMaxC != null)
                           Expanded(
-                            child: _HeroPill(
+                            child: HeroPill(
                               icon: Icons.arrow_upward_rounded,
                               label:
                                   '${s.t('high')} ${fmt.temp(today!.tempMaxC)}',
@@ -103,7 +96,7 @@ class WeatherHero extends StatelessWidget {
                           const SizedBox(width: 8),
                         if (today?.tempMinC != null)
                           Expanded(
-                            child: _HeroPill(
+                            child: HeroPill(
                               icon: Icons.arrow_downward_rounded,
                               label:
                                   '${s.t('low')} ${fmt.temp(today!.tempMinC)}',
@@ -114,7 +107,7 @@ class WeatherHero extends StatelessWidget {
                           const SizedBox(width: 8),
                         if (today?.precipProbabilityMax != null)
                           Expanded(
-                            child: _HeroPill(
+                            child: HeroPill(
                               icon: Icons.water_drop_rounded,
                               tint: const Color(0xFF9BE7FF),
                               label:
@@ -124,7 +117,7 @@ class WeatherHero extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    _AdviceBox(text: _heroAdvice(s, current, today)),
+                    HeroAdviceBox(text: _heroAdvice(s, current, today)),
                     const SizedBox(height: 10),
                     Text(
                       '${s.t('updated')} ${relativeTime(bundle.fetchedAt, fa: fa)}',
@@ -169,8 +162,8 @@ String _heroAdvice(S s, CurrentWeather current, DailyWeather? today) {
   return s.t('adviceClear');
 }
 
-class _HeroPill extends StatelessWidget {
-  const _HeroPill({required this.icon, required this.label, this.tint});
+class HeroPill extends StatelessWidget {
+  const HeroPill({required this.icon, required this.label, this.tint});
 
   final IconData icon;
   final String label;
@@ -214,8 +207,8 @@ class _HeroPill extends StatelessWidget {
   }
 }
 
-class _AdviceBox extends StatelessWidget {
-  const _AdviceBox({required this.text});
+class HeroAdviceBox extends StatelessWidget {
+  const HeroAdviceBox({required this.text});
 
   final String text;
 

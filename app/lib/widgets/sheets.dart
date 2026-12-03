@@ -629,10 +629,20 @@ Future<void> showHourlyDetails(
   required WeatherBundle bundle,
   required Fmt fmt,
   required bool fa,
+  List<HourlyWeather>? hours,
+  String? title,
+  String? subtitle,
 }) {
   return showAppSheet<void>(
     context,
-    child: _HourlyDetailsSheet(bundle: bundle, fmt: fmt, fa: fa),
+    child: _HourlyDetailsSheet(
+      bundle: bundle,
+      fmt: fmt,
+      fa: fa,
+      hours: hours,
+      title: title,
+      subtitle: subtitle,
+    ),
   );
 }
 
@@ -641,31 +651,40 @@ class _HourlyDetailsSheet extends StatelessWidget {
     required this.bundle,
     required this.fmt,
     required this.fa,
+    this.hours,
+    this.title,
+    this.subtitle,
   });
 
   final WeatherBundle bundle;
   final Fmt fmt;
   final bool fa;
+  final List<HourlyWeather>? hours;
+  final String? title;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
     final s = context.s;
-    final hours = bundle.next24Hours;
+    final selectedHours = hours ?? bundle.next24Hours;
     return ListView(
       padding: const EdgeInsets.only(bottom: 28),
       children: [
-        SheetHeader(title: s.t('hourlyForecast'), subtitle: s.t('next24Hours')),
+        SheetHeader(
+          title: title ?? s.t('hourlyForecast'),
+          subtitle: subtitle ?? s.t('next24Hours'),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (hours.isNotEmpty) ...[
+              if (selectedHours.isNotEmpty) ...[
                 GlassCard(
                   blur: 0,
                   padding: const EdgeInsets.fromLTRB(8, 14, 8, 8),
                   child: TemperatureChart(
-                    hours: hours,
+                    hours: selectedHours,
                     fmt: fmt,
                     fa: fa,
                     height: 190,
@@ -675,11 +694,15 @@ class _HourlyDetailsSheet extends StatelessWidget {
                 GlassCard(
                   blur: 0,
                   padding: const EdgeInsets.fromLTRB(8, 12, 8, 6),
-                  child: PrecipitationChart(hours: hours, fa: fa, height: 150),
+                  child: PrecipitationChart(
+                    hours: selectedHours,
+                    fa: fa,
+                    height: 150,
+                  ),
                 ),
                 const SizedBox(height: 16),
               ],
-              HourlyDetailList(hours: hours, fmt: fmt, fa: fa),
+              HourlyDetailList(hours: selectedHours, fmt: fmt, fa: fa),
             ],
           ),
         ),
