@@ -73,7 +73,7 @@ class _OccasionsPageState extends State<OccasionsPage> {
                   SegmentedOption(
                     value: _OccasionsTab.upcoming,
                     label: s.t('occasionsTabUpcoming'),
-                    icon: Icons.event_upcoming_rounded,
+                    icon: Icons.event_available_rounded,
                   ),
                   SegmentedOption(
                     value: _OccasionsTab.past,
