@@ -409,9 +409,9 @@ class TempRangeBar extends StatelessWidget {
     }
     final start = ((minC! - globalMin) / span).clamp(0.0, 1.0);
     final end = ((maxC! - globalMin) / span).clamp(0.0, 1.0);
-    final width = (end - start).clamp(0.08, 1.0);
+    final barWidth = (end - start).clamp(0.08, 1.0);
     return SizedBox(
-      width: this.width,
+      width: width,
       height: 6,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -427,7 +427,7 @@ class TempRangeBar extends StatelessWidget {
               ),
               Positioned(
                 left: constraints.maxWidth * start,
-                width: constraints.maxWidth * width,
+                width: constraints.maxWidth * barWidth,
                 top: 0,
                 bottom: 0,
                 child: DecoratedBox(

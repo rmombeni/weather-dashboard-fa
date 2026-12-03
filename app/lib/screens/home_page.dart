@@ -274,11 +274,6 @@ class _HomeHeader extends StatelessWidget {
         location.country(fa),
       if (location != null && location.admin(fa).isNotEmpty) location.admin(fa),
     ].join(' · ');
-    final subtitle = [
-      if (meta.isNotEmpty) meta,
-      if (dateText != null) dateText,
-    ].join(' · ');
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -536,15 +531,15 @@ class _TipCard extends StatelessWidget {
 }
 
 class _HomeDetailsGrid extends StatelessWidget {
-  const _HomeDetailsGrid({required this.tiles, this.spacing = 8});
+  const _HomeDetailsGrid({required this.tiles});
 
   final List<Widget> tiles;
-  final double spacing;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        const spacing = 8.0;
         final width = (constraints.maxWidth - spacing * 2) / 3;
         return Wrap(
           spacing: spacing,
