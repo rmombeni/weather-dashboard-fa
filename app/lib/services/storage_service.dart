@@ -19,6 +19,7 @@ class StorageService {
   static const _kSaved = 'saved.locations';
   static const _kLast = 'last.location';
   static const _kOccasionsPrefix = 'occasions.';
+  static const _kWeatherPrefix = 'cache.weather.';
 
   Settings loadSettings() {
     final language = _prefs.getString(_kLanguage) == 'en' ? 'en' : 'fa';
@@ -113,5 +114,38 @@ class StorageService {
       '$_kOccasionsPrefix$year-$month.savedAt',
       DateTime.now().millisecondsSinceEpoch,
     );
+  }
+
+  Map<String, dynamic>? loadWeatherSnapshot(String key) {
+    final raw = _prefs.getString('$_kWeatherPrefix$key');
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      return null;
+    }
+    return null;
+  }
+
+  Future<void> saveWeatherSnapshot(
+    String key,
+    Map<String, dynamic> snapshot,
+  ) async {
+    try {
+      await _prefs.setString('$_kWeatherPrefix$key', jsonEncode(snapshot));
+    } catch (_) {
+      // If the snapshot is too large, keep the app working without it.
+    }
+  }
+
+  Future<void> clearWeatherSnapshots() async {
+    final keys = _prefs
+        .getKeys()
+        .where((key) => key.startsWith(_kWeatherPrefix))
+        .toList();
+    for (final key in keys) {
+      await _prefs.remove(key);
+    }
   }
 }

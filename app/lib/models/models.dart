@@ -586,8 +586,9 @@ class WeatherBundle {
   static WeatherBundle fromOpenMeteo(
     Map<String, dynamic> json,
     Map<String, dynamic>? air,
-    GeoLocation location,
-  ) {
+    GeoLocation location, {
+    DateTime? fetchedAt,
+  }) {
     final hourlyMap = json['hourly'] is Map
         ? Map<String, dynamic>.from(json['hourly'] as Map)
         : <String, dynamic>{};
@@ -703,7 +704,7 @@ class WeatherBundle {
       current: current,
       hourly: hourly,
       daily: daily,
-      fetchedAt: DateTime.now(),
+      fetchedAt: fetchedAt ?? DateTime.now(),
       timezone: _str(json['timezone']) ?? location.timezone ?? 'UTC',
       timezoneAbbreviation:
           _str(json['timezone_abbreviation']) ?? location.timezone ?? 'UTC',
@@ -716,8 +717,9 @@ class WeatherBundle {
   static WeatherBundle fromWttr(
     Map<String, dynamic> json,
     Map<String, dynamic>? air,
-    GeoLocation location,
-  ) {
+    GeoLocation location, {
+    DateTime? fetchedAt,
+  }) {
     final currentMap = _firstMap(json['current_condition']);
     final rawDays = _asMaps(json['weather']);
     final hourly = <HourlyWeather>[];
@@ -855,7 +857,7 @@ class WeatherBundle {
       current: current,
       hourly: hourly,
       daily: daily,
-      fetchedAt: DateTime.now(),
+      fetchedAt: fetchedAt ?? DateTime.now(),
       timezone: _str(air?['timezone']) ?? location.timezone ?? 'UTC',
       timezoneAbbreviation:
           _str(air?['timezone_abbreviation']) ?? location.timezone ?? 'UTC',

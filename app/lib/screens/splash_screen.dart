@@ -177,26 +177,6 @@ class _SplashScreenState extends State<SplashScreen>
                   const Spacer(flex: 3),
                   content,
                   const Spacer(flex: 2),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.cloud_outlined,
-                        size: 14,
-                        color: Colors.white.withAlpha(120),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        s.t('splashData'),
-                        style: TextStyle(
-                          color: Colors.white.withAlpha(120),
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
                   Text(
                     '${s.t('version')} ${AppInfo.versionLabel}',
                     textDirection: TextDirection.ltr,

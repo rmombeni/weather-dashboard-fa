@@ -22,7 +22,7 @@ class AppController extends ChangeNotifier {
     required this.storage,
     WeatherApi? api,
     OccasionsRepository? occasionsRepository,
-  }) : api = api ?? WeatherApi(),
+  }) : api = api ?? WeatherApi(storage: storage),
        occasions = occasionsRepository ?? OccasionsRepository(storage: storage);
 
   final StorageService storage;
@@ -58,6 +58,10 @@ class AppController extends ChangeNotifier {
     settings = storage.loadSettings();
     saved = storage.loadSaved();
     location = storage.loadLastLocation() ?? GeoLocation.tehran;
+    final loc = location;
+    if (loc != null) {
+      data = api.cachedWeather(loc, settings.source);
+    }
   }
 
   Future<void> refresh({bool force = false}) async {
@@ -102,9 +106,9 @@ class AppController extends ChangeNotifier {
 
   Future<void> setLocation(GeoLocation newLocation, {bool save = true}) async {
     location = newLocation;
-    data = null;
+    data = api.cachedWeather(newLocation, settings.source);
     failure = null;
-    loading = true;
+    loading = data == null;
     notifyListeners();
 
     await storage.saveLastLocation(newLocation);
@@ -203,8 +207,9 @@ class AppController extends ChangeNotifier {
       );
       final loc = await api.reverse(position.latitude, position.longitude);
       location = loc;
-      data = null;
-      loading = true;
+      data = api.cachedWeather(loc, settings.source);
+      failure = null;
+      loading = data == null;
       notifyListeners();
       await storage.saveLastLocation(loc);
       if (!saved.any((item) => item.id == loc.id)) {
@@ -297,9 +302,10 @@ class AppController extends ChangeNotifier {
     settings = settings.copyWith(sourceId: next.id);
     await storage.saveSettings(settings);
     _sourceVersion++;
-    data = null;
+    final loc = location;
+    data = loc == null ? null : api.cachedWeather(loc, settings.source);
     failure = null;
-    loading = true;
+    loading = data == null;
     refreshing = false;
     summaries.clear();
     summaryLoading.clear();
@@ -310,6 +316,7 @@ class AppController extends ChangeNotifier {
 
   Future<void> clearCache() async {
     api.clearCache();
+    await storage.clearWeatherSnapshots();
     _sourceVersion++;
     summaries.clear();
     summaryLoading.clear();

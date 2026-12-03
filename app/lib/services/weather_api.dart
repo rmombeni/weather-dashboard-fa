@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/models.dart';
 import '../models/weather_source.dart';
+import 'storage_service.dart';
 
 class ApiException implements Exception {
   ApiException(this.key, {this.detail, this.statusCode});
@@ -24,13 +25,23 @@ class _CacheEntry {
   final DateTime createdAt;
 }
 
+class _FetchedWeather {
+  _FetchedWeather(this.bundle, this.snapshot);
+
+  final WeatherBundle bundle;
+  final Map<String, dynamic> snapshot;
+}
+
 class WeatherApi {
-  WeatherApi({http.Client? client}) : _client = client ?? http.Client();
+  WeatherApi({http.Client? client, StorageService? storage})
+    : _client = client ?? http.Client(),
+      _storage = storage;
 
   static const Duration _cacheTtl = Duration(minutes: 10);
   static const Duration _searchTtl = Duration(minutes: 5);
 
   final http.Client _client;
+  final StorageService? _storage;
   final Map<String, _CacheEntry> _cache = {};
 
   static const Map<String, String> _headers = {
@@ -51,46 +62,74 @@ class WeatherApi {
       return cached.value as WeatherBundle;
     }
 
-    final bundle = switch (source.kind) {
+    final persisted = _loadPersisted(key, location);
+    if (!force &&
+        persisted != null &&
+        DateTime.now().difference(persisted.fetchedAt) < _cacheTtl) {
+      _cache[key] = _CacheEntry(persisted, DateTime.now());
+      return persisted;
+    }
+
+    final fetched = switch (source.kind) {
       WeatherSourceKind.openMeteo => await _fetchOpenMeteo(location, source),
       WeatherSourceKind.wttr => await _fetchWttr(location),
     };
-    _cache[key] = _CacheEntry(bundle, DateTime.now());
-    return bundle;
+    _cache[key] = _CacheEntry(fetched.bundle, DateTime.now());
+    unawaited(_persist(key, fetched));
+    return fetched.bundle;
   }
 
-  Future<WeatherBundle> _fetchOpenMeteo(
+  WeatherBundle? cachedWeather(
+    GeoLocation location,
+    WeatherSourceInfo source,
+  ) {
+    final key = 'weather:${source.id}:${location.id}';
+    final cached = _cache[key];
+    if (cached != null) return cached.value as WeatherBundle;
+    final persisted = _loadPersisted(key, location);
+    if (persisted != null) {
+      _cache[key] = _CacheEntry(persisted, DateTime.now());
+    }
+    return persisted;
+  }
+
+  Future<_FetchedWeather> _fetchOpenMeteo(
     GeoLocation location,
     WeatherSourceInfo source,
   ) async {
     final forecastFuture = _getJson(
       _forecastUri(location, source),
-      timeout: const Duration(seconds: 25),
+      timeout: const Duration(seconds: 15),
     );
     final airFuture = _getJson(
       _airUri(location),
-      timeout: const Duration(seconds: 20),
+      timeout: const Duration(seconds: 8),
     ).catchError((_) => <String, dynamic>{});
 
     final results = await Future.wait<Map<String, dynamic>>([
       forecastFuture,
       airFuture,
     ]);
-    return WeatherBundle.fromOpenMeteo(
+    final bundle = WeatherBundle.fromOpenMeteo(
       results[0],
       results[1].isEmpty ? null : results[1],
       location,
     );
+    return _FetchedWeather(bundle, {
+      'kind': 'openMeteo',
+      'forecast': results[0],
+      'air': results[1],
+    });
   }
 
-  Future<WeatherBundle> _fetchWttr(GeoLocation location) async {
+  Future<_FetchedWeather> _fetchWttr(GeoLocation location) async {
     final weatherFuture = _getJson(
       _wttrUri(location),
-      timeout: const Duration(seconds: 25),
+      timeout: const Duration(seconds: 15),
     );
     final airFuture = _getJson(
       _airUri(location),
-      timeout: const Duration(seconds: 20),
+      timeout: const Duration(seconds: 8),
     ).catchError((_) => <String, dynamic>{});
 
     final results = await Future.wait<Map<String, dynamic>>([
@@ -101,11 +140,60 @@ class WeatherApi {
         results[0]['weather'] is! List) {
       throw ApiException('invalidData');
     }
-    return WeatherBundle.fromWttr(
+    final bundle = WeatherBundle.fromWttr(
       results[0],
       results[1].isEmpty ? null : results[1],
       location,
     );
+    return _FetchedWeather(bundle, {
+      'kind': 'wttr',
+      'forecast': results[0],
+      'air': results[1],
+    });
+  }
+
+  WeatherBundle? _loadPersisted(String key, GeoLocation location) {
+    final storage = _storage;
+    if (storage == null) return null;
+    final snapshot = storage.loadWeatherSnapshot(key);
+    if (snapshot == null) return null;
+    try {
+      final forecast = snapshot['forecast'];
+      if (forecast is! Map) return null;
+      final forecastMap = Map<String, dynamic>.from(forecast);
+      final rawAir = snapshot['air'];
+      final airMap = rawAir is Map ? Map<String, dynamic>.from(rawAir) : null;
+      final savedAt = _millis(snapshot['savedAt']) ?? DateTime.now();
+      if (snapshot['kind'] == 'wttr') {
+        return WeatherBundle.fromWttr(
+          forecastMap,
+          airMap,
+          location,
+          fetchedAt: savedAt,
+        );
+      }
+      return WeatherBundle.fromOpenMeteo(
+        forecastMap,
+        airMap,
+        location,
+        fetchedAt: savedAt,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _persist(String key, _FetchedWeather fetched) async {
+    final storage = _storage;
+    if (storage == null) return;
+    try {
+      await storage.saveWeatherSnapshot(key, {
+        ...fetched.snapshot,
+        'savedAt': DateTime.now().millisecondsSinceEpoch,
+      });
+    } catch (_) {
+      // Caching is best-effort; never fail a successful fetch because of it.
+    }
   }
 
   Future<CitySummary> fetchSummary(
@@ -556,6 +644,12 @@ num? _number(dynamic value) {
 }
 
 int? _integer(dynamic value) => _number(value)?.round();
+
+DateTime? _millis(dynamic value) {
+  final number = _number(value);
+  if (number == null) return null;
+  return DateTime.fromMillisecondsSinceEpoch(number.toInt());
+}
 
 String? _string(dynamic value) {
   if (value == null) return null;

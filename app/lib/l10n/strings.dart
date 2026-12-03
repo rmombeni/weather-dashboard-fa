@@ -470,7 +470,6 @@ const Map<String, Map<String, String>> _strings = {
     'en': 'Getting things ready…',
     'fa': 'در حال آماده‌سازی…',
   },
-  'splashData': {'en': 'Data by Open-Meteo', 'fa': 'داده‌ها از Open-Meteo'},
   'aboutTitle': {'en': 'About HavaShenasi', 'fa': 'درباره هواشناسی'},
   'aboutSubtitle': {
     'en': 'Version, data sources and support',
@@ -503,8 +502,13 @@ const Map<String, Map<String, String>> _strings = {
   },
   'dataSourcesTitle': {'en': 'Data sources', 'fa': 'منابع داده'},
   'dataSourcesBody': {
-    'en': 'Weather and air quality from Open-Meteo and wttr.in. City search by Open-Meteo and Nominatim (OpenStreetMap).',
-    'fa': 'آب‌وهوا و کیفیت هوا از Open-Meteo و wttr.in. جست‌وجوی شهر از Open-Meteo و Nominatim (OpenStreetMap).',
+    'en': 'Weather and air quality from Open-Meteo and wttr.in. City search by Open-Meteo and Nominatim (OpenStreetMap). Occasions and official holidays from holidayapi.ir.',
+    'fa': 'آب‌وهوا و کیفیت هوا از Open-Meteo و wttr.in. جست‌وجوی شهر از Open-Meteo و Nominatim (OpenStreetMap). مناسبت‌ها و تعطیلات رسمی از holidayapi.ir.',
+  },
+  'iranianSourcesTitle': {'en': 'Iranian sources', 'fa': 'منابع ایرانی'},
+  'iranianSourcesBody': {
+    'en': 'Local and official references for users in Iran. If a source is temporarily unavailable, the app keeps showing the last cached data.',
+    'fa': 'مراجع داخلی و رسمی برای کاربران ایران. اگر یکی از منابع موقتاً در دسترس نباشد، برنامه آخرین داده‌های کش‌شده را نشان می‌دهد.',
   },
   'privacy': {'en': 'Privacy policy', 'fa': 'حریم خصوصی'},
   'privacyTitle': {'en': 'Privacy policy', 'fa': 'سیاست حریم خصوصی'},
@@ -618,10 +622,6 @@ const Map<String, Map<String, String>> _strings = {
   'occasionsEmptyHint': {
     'en': 'Use the arrows to browse another month.',
     'fa': 'با فلش‌ها ماه دیگری را ببینید.',
-  },
-  'occasionsSourceNote': {
-    'en': 'Occasions and official holidays from holidayapi.ir',
-    'fa': 'مناسبت‌ها و تعطیلات رسمی از holidayapi.ir',
   },
   'occasionOfficial': {'en': 'Official holiday', 'fa': 'تعطیل رسمی'},
   'daysLeft': {'en': '{n} days to go', 'fa': '{n} روز مانده'},

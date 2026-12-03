@@ -66,8 +66,8 @@ class _Bootstrap extends StatefulWidget {
 }
 
 class _BootstrapState extends State<_Bootstrap> {
-  static const _minimumSplash = Duration(milliseconds: 1500);
-  static const _maximumSplash = Duration(seconds: 14);
+  static const _minimumSplash = Duration(milliseconds: 600);
+  static const _maximumSplash = Duration(seconds: 6);
 
   bool _ready = false;
   bool _minimumElapsed = false;
@@ -85,7 +85,7 @@ class _BootstrapState extends State<_Bootstrap> {
     _maximumTimer = Timer(_maximumSplash, _finish);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(widget.controller.refresh());
+      unawaited(widget.controller.refresh(force: true));
     });
   }
 

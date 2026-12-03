@@ -195,6 +195,46 @@ class AboutPage extends StatelessWidget {
                             label: 'Nominatim',
                             url: 'https://nominatim.org',
                           ),
+                          _SourceLink(
+                            label: 'holidayapi.ir',
+                            url: 'https://holidayapi.ir',
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 22),
+                SectionHeader(
+                  title: s.t('iranianSourcesTitle'),
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+                ),
+                GlassCard(
+                  blur: 0,
+                  shadow: false,
+                  radius: 22,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.t('iranianSourcesBody'),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: p.ink2, height: 1.7),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _SourceLink(
+                            label: 'IRIMO — سازمان هواشناسی',
+                            url: 'https://www.irimo.ir',
+                          ),
+                          _SourceLink(
+                            label: 'holidayapi.ir — تقویم ایران',
+                            url: 'https://holidayapi.ir',
+                          ),
                         ],
                       ),
                     ],

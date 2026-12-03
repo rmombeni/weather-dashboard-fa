@@ -109,13 +109,6 @@ class _OccasionsPageState extends State<OccasionsPage> {
                     child: OccasionListTile(occurrence: occurrence, now: now),
                   ),
               ],
-              const SizedBox(height: 12),
-              Text(
-                s.t('occasionsSourceNote'),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelSmall
-                    ?.copyWith(color: context.colors.ink3),
-              ),
             ],
           );
         },
