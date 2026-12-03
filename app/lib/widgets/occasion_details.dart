@@ -185,7 +185,7 @@ class _OccasionDetailsSheetState extends State<OccasionDetailsSheet> {
         '${s.t('occasionGregorian')}: '
         '${_gregorianDate(occurrence.date, fa: fa)}',
       );
-    final description = _description(s, fa);
+    final description = _occasionDescription(occurrence, s, fa);
     buffer
       ..writeln(description)
       ..writeln()
@@ -222,7 +222,7 @@ class _OccasionShareCard extends StatelessWidget {
     final ink = palette.ink;
     final days = occurrence.daysUntil(now);
     final status = _statusLabel(s, fa, days);
-    final description = _description(s, fa);
+    final description = _occasionDescription(occurrence, s, fa);
     final themeLabel = _themeLabel(occurrence.occasion.theme, fa);
 
     return Container(
@@ -369,12 +369,6 @@ class _OccasionShareCard extends StatelessWidget {
     );
   }
 
-  String _description(S s, bool fa) {
-    final given = occurrence.occasion.description(fa)?.trim();
-    if (given != null && given.isNotEmpty) return given;
-    return s.t('occasionNoDetails');
-  }
-
   String _statusLabel(S s, bool fa, int days) {
     if (days == 0) return s.t('today');
     if (days > 0) {
@@ -511,4 +505,10 @@ String _gregorianDate(DateTime date, {required bool fa}) {
       '${date.month.toString().padLeft(2, '0')}/'
       '${date.day.toString().padLeft(2, '0')}';
   return fa ? toFaDigits(text) : text;
+}
+
+String _occasionDescription(OccasionOccurrence occurrence, S s, bool fa) {
+  final given = occurrence.occasion.description(fa)?.trim();
+  if (given != null && given.isNotEmpty) return given;
+  return s.t('occasionNoDetails');
 }
