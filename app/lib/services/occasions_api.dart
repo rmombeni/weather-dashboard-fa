@@ -24,7 +24,7 @@ class OccasionsApi {
   static const _batchSize = 10;
   static const _headers = {
     'Accept': 'application/json',
-    'User-Agent': 'HavaShenasi/2.2 (+https://github.com/rmombeni/weather-dashboard-fa; info@timit.ir)',
+    'User-Agent': 'HavaShenasi/2.3 (+https://github.com/rmombeni/weather-dashboard-fa; info@timit.ir)',
   };
 
   static const _genericTitles = {
