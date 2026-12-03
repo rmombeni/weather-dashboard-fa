@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the HavaShenasab brand assets.
+"""Generate the HavaShenasi brand assets.
 
 The script is intentionally dependency-light (Pillow + numpy) so the whole
 identity can be regenerated from source on any machine:
@@ -147,7 +147,7 @@ def sun_mask(size: int) -> Image.Image:
 
 
 def draw_glyph(size: int, mono: bool = False) -> Image.Image:
-    """Render the HavaShenasab mark on a transparent square canvas."""
+    """Render the HavaShenasi mark on a transparent square canvas."""
     key = (size, mono)
     cached = _GLYPH_CACHE.get(key)
     if cached is not None:
@@ -419,7 +419,7 @@ def make_feature(width: int, height: int) -> Image.Image:
     draw_rtl(
         ImageDraw.Draw(img),
         (text_x, int(0.20 * h)),
-        "هواشناسب",
+        "هواشناسی",
         name_font,
         rgb(WHITE),
     )

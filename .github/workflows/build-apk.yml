@@ -137,7 +137,7 @@ jobs:
               build/app/outputs/flutter-apk/*.apk \
               build/app/outputs/flutter-apk/SHA256SUMS.txt \
               --repo "${GITHUB_REPOSITORY}" \
-              --title "هواشناسب ${GITHUB_REF_NAME}" \
+              --title "هواشناسی ${GITHUB_REF_NAME}" \
               --generate-notes \
               --latest
           fi

@@ -20,7 +20,7 @@ keytool -genkeypair -v \
   -keystore release.jks \
   -alias release \
   -keyalg RSA -keysize 2048 -validity 10000 \
-  -dname "CN=HavaShenasab, OU=Timit, O=Timit, L=Tehran, S=Tehran, C=IR"
+  -dname "CN=HavaShenasi, OU=Timit, O=Timit, L=Tehran, S=Tehran, C=IR"
 ```
 
 رمز کی‌استور و رمز کلید را در جای امن ذخیره کنید. بهتر است هر دو یکی باشند تا تنظیمات ساده‌تر شود.
@@ -80,7 +80,7 @@ ls "$ANDROID_SDK_ROOT/build-tools"
   app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 ```
 
-باید `CN=HavaShenasab` و SHA-256 بالا را ببینید. برای بررسی گواهی:
+باید `CN=HavaShenasi` و SHA-256 بالا را ببینید. برای بررسی گواهی:
 
 ```bash
 keytool -printcert -jarfile app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk

@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../models/models.dart';
 import '../models/weather_source.dart';
+import '../services/occasions_repository.dart';
 import '../services/storage_service.dart';
 import '../services/weather_api.dart';
 import 'settings.dart';
@@ -17,11 +18,16 @@ class AppFailure {
 }
 
 class AppController extends ChangeNotifier {
-  AppController({required this.storage, WeatherApi? api})
-    : api = api ?? WeatherApi();
+  AppController({
+    required this.storage,
+    WeatherApi? api,
+    OccasionsRepository? occasionsRepository,
+  }) : api = api ?? WeatherApi(),
+       occasions = occasionsRepository ?? OccasionsRepository(storage: storage);
 
   final StorageService storage;
   final WeatherApi api;
+  final OccasionsRepository occasions;
 
   Settings settings = const Settings();
   GeoLocation? location;

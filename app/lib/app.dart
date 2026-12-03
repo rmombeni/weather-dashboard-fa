@@ -8,6 +8,7 @@ import 'l10n/strings.dart';
 import 'screens/cities_page.dart';
 import 'screens/forecast_page.dart';
 import 'screens/home_page.dart';
+import 'screens/occasions_page.dart';
 import 'screens/splash_screen.dart';
 import 'state/app_controller.dart';
 import 'state/app_scope.dart';
@@ -213,10 +214,16 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
                 _PageFrame(
                   child: HomePage(
                     onOpenSettings: () => showSettingsSheet(context),
+                    onOpenOccasions: () => _go(2),
                   ),
                 ),
                 _PageFrame(
                   child: ForecastPage(
+                    onOpenSettings: () => showSettingsSheet(context),
+                  ),
+                ),
+                _PageFrame(
+                  child: OccasionsPage(
                     onOpenSettings: () => showSettingsSheet(context),
                   ),
                 ),
@@ -266,14 +273,15 @@ class _BottomNav extends StatelessWidget {
     final items = [
       (Icons.home_rounded, s.t('home')),
       (Icons.calendar_month_rounded, s.t('forecast')),
+      (Icons.celebration_rounded, s.t('occasions')),
       (Icons.location_city_rounded, s.t('cities')),
     ];
     return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: GlassCard(
         blur: 22,
-        radius: 26,
-        padding: const EdgeInsets.all(7),
+        radius: 32,
+        padding: const EdgeInsets.all(8),
         color: p.navBg,
         borderColor: p.line,
         child: Row(
@@ -281,6 +289,7 @@ class _BottomNav extends StatelessWidget {
             final selected = i == index;
             final item = items[i];
             return Expanded(
+              flex: selected ? 14 : 10,
               child: Semantics(
                 selected: selected,
                 button: true,
@@ -297,14 +306,14 @@ class _BottomNav extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       gradient: selected ? AppGradients.accent(p) : null,
-                      borderRadius: BorderRadius.circular(19),
+                      borderRadius: BorderRadius.circular(23),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
                           item.$1,
-                          size: 22,
+                          size: selected ? 19 : 20,
                           color: selected ? p.buttonInk : p.ink3,
                         ),
                         if (selected) ...[

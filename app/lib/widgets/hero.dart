@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../l10n/strings.dart';
@@ -5,8 +7,8 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../utils/format_utils.dart';
 import '../utils/jalali.dart';
+import '../utils/weather_codes.dart';
 import 'glass.dart';
-import 'weather_art.dart';
 
 class WeatherHero extends StatelessWidget {
   const WeatherHero({
@@ -28,228 +30,95 @@ class WeatherHero extends StatelessWidget {
     final s = context.s;
     final current = bundle.current;
     final today = bundle.today;
-    final info = current.info;
-    final unit = fmt.metric ? (fa ? 'س' : 'C') : (fa ? 'ف' : 'F');
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth < 370;
-        final tempSize = compact ? 76.0 : 94.0;
-        final artSize = compact ? 104.0 : 126.0;
+        final tempSize = compact ? 78.0 : 96.0;
+        final horizon = compact ? 18.0 : 22.0;
 
         return GlassCard(
-          radius: 34,
+          radius: 32,
           padding: EdgeInsets.zero,
           blur: 0,
           onTap: onTap,
-          borderColor: p.heroMuted.withAlpha(46),
+          borderColor: Colors.white.withAlpha(46),
           gradient: AppGradients.hero(p),
           child: Stack(
             clipBehavior: Clip.hardEdge,
             children: [
-              Positioned(
-                top: -70,
-                right: -50,
-                child: Container(
-                  width: 220,
-                  height: 220,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: p.heroInk.withAlpha(16),
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _HeroPatternPainter(
+                    color: Colors.white.withAlpha(18),
                   ),
                 ),
               ),
-              Positioned(
-                bottom: -80,
-                left: -60,
-                child: Container(
-                  width: 200,
-                  height: 200,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: p.heroInk.withAlpha(10),
-                  ),
-                ),
-              ),
+              const Positioned.fill(child: _HeroSky()),
               Padding(
-                padding: EdgeInsets.all(compact ? 20 : 24),
+                padding: EdgeInsets.fromLTRB(horizon, 20, horizon, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      bundle.location.name(fa),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headlineSmall
-                                          ?.copyWith(
-                                            color: p.heroInk,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: -0.4,
-                                          ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Icon(
-                                    Icons.location_on_rounded,
-                                    size: 16,
-                                    color: p.heroMuted,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                [
-                                  bundle.location.country(fa),
-                                  bundle.location.admin(fa),
-                                ].where((item) => item.isNotEmpty).join(' · '),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.labelSmall
-                                    ?.copyWith(color: p.heroMuted),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                formatDate(
-                                  bundle.today?.date ?? current.time,
-                                  fa: fa,
-                                  withWeekday: true,
-                                ),
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: p.heroMuted),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Transform.translate(
-                          offset: const Offset(0, -6),
-                          child: WeatherArt(
-                            code: current.weatherCode,
-                            isDay: current.isDay,
-                            size: artSize,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: compact ? 2 : 6),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          fmt.temp(current.tempC, withUnit: false),
-                          style: TextStyle(
-                            color: p.heroInk,
-                            fontSize: tempSize,
-                            height: 0.92,
-                            fontWeight: FontWeight.w300,
-                            letterSpacing: -5,
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.only(top: tempSize * 0.12),
-                          child: Text(
-                            '°',
-                            style: TextStyle(
-                              color: p.heroInk,
-                              fontSize: tempSize * 0.42,
-                              height: 0.9,
-                              fontWeight: FontWeight.w300,
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.only(top: tempSize * 0.36),
-                          child: Text(
-                            unit,
-                            style: TextStyle(
-                              color: p.heroMuted,
-                              fontSize: tempSize * 0.19,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
+                    Text(
+                      '${fmt.temp(current.tempC, withUnit: false)}°',
+                      style: TextStyle(
+                        color: p.heroInk,
+                        fontSize: tempSize,
+                        height: 1.02,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -4,
+                      ),
                     ),
                     Transform.translate(
-                      offset: const Offset(2, -2),
+                      offset: const Offset(0, -3),
                       child: Text(
-                        info.description(fa),
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        current.info.description(fa),
+                        style: TextStyle(
                           color: p.heroInk,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
                       '${s.t('feelsLike')} ${fmt.temp(current.feelsLikeC)}',
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: p.heroMuted),
+                      style: TextStyle(color: p.heroMuted, fontSize: 13),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
                         if (today?.tempMaxC != null)
-                          AppPill(
+                          _HeroPill(
                             icon: Icons.arrow_upward_rounded,
                             label:
                                 '${s.t('high')} ${fmt.temp(today!.tempMaxC)}',
-                            color: p.heroInk,
-                            background: p.heroInk.withAlpha(24),
                           ),
                         if (today?.tempMinC != null)
-                          AppPill(
+                          _HeroPill(
                             icon: Icons.arrow_downward_rounded,
                             label: '${s.t('low')} ${fmt.temp(today!.tempMinC)}',
-                            color: p.heroInk,
-                            background: p.heroInk.withAlpha(24),
                           ),
                         if (today?.precipProbabilityMax != null)
-                          AppPill(
+                          _HeroPill(
                             icon: Icons.water_drop_rounded,
                             label:
-                                '${fmt.percent(today!.precipProbabilityMax)} ${s.t('chance')}',
-                            color: p.heroInk,
-                            background: p.heroInk.withAlpha(24),
+                                '${s.t('chance')} ${fmt.percent(today!.precipProbabilityMax)}',
                           ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.update_rounded,
-                          size: 14,
-                          color: p.heroMuted,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            '${s.t('updated')} ${relativeTime(bundle.fetchedAt, fa: fa)}',
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(color: p.heroMuted),
-                          ),
-                        ),
-                        Icon(
-                          Icons.swipe_up_rounded,
-                          size: 16,
-                          color: p.heroMuted,
-                        ),
-                      ],
+                    const SizedBox(height: 14),
+                    _AdviceBox(text: _heroAdvice(s, current, today)),
+                    const SizedBox(height: 10),
+                    Text(
+                      '${s.t('updated')} ${relativeTime(bundle.fetchedAt, fa: fa)}',
+                      style: TextStyle(
+                        color: p.heroMuted.withAlpha(210),
+                        fontSize: 11,
+                      ),
                     ),
                   ],
                 ),
@@ -260,4 +129,227 @@ class WeatherHero extends StatelessWidget {
       },
     );
   }
+}
+
+String _heroAdvice(S s, CurrentWeather current, DailyWeather? today) {
+  final visual = current.info.visual;
+  final precip = today?.precipProbabilityMax ?? 0;
+  if (visual == WeatherVisual.rain ||
+      visual == WeatherVisual.drizzle ||
+      visual == WeatherVisual.thunder ||
+      visual == WeatherVisual.snow ||
+      visual == WeatherVisual.sleet ||
+      precip >= 60 ||
+      (current.precipitationMm ?? 0) > 0) {
+    return s.t('adviceRain');
+  }
+  final wind = current.windSpeedKmh ?? 0;
+  if (wind >= 35) return s.t('adviceWind');
+  final feels = current.feelsLikeC ?? current.tempC ?? 0;
+  if (feels <= 5) return s.t('adviceCold');
+  if (feels >= 32) return s.t('adviceHot');
+  if (visual == WeatherVisual.cloudy ||
+      visual == WeatherVisual.partlyCloudy ||
+      visual == WeatherVisual.fog) {
+    return s.t('adviceCloud');
+  }
+  return s.t('adviceClear');
+}
+
+class _HeroPill extends StatelessWidget {
+  const _HeroPill({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: Colors.white.withAlpha(41),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: Colors.white.withAlpha(56)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: Colors.white),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AdviceBox extends StatelessWidget {
+  const _AdviceBox({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withAlpha(36),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withAlpha(51)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.auto_awesome_rounded, size: 16, color: Colors.white),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                height: 1.8,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroSky extends StatefulWidget {
+  const _HeroSky();
+
+  @override
+  State<_HeroSky> createState() => _HeroSkyState();
+}
+
+class _HeroSkyState extends State<_HeroSky>
+    with SingleTickerProviderStateMixin {
+  static const _dropLefts = [30.0, 56.0, 84.0, 112.0];
+  static const _dropPhases = [0.0, 0.5, 1.0, 0.3];
+
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 12),
+    )..repeat();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (reduceMotion) {
+      _controller.stop();
+      _controller.value = 0.3;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final t = _controller.value;
+        final drift = math.sin(t * math.pi * 2);
+        return Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(
+              left: 8 + drift * 8,
+              top: 34,
+              child: Icon(
+                Icons.cloud_rounded,
+                size: 110,
+                color: Colors.white.withAlpha(58),
+              ),
+            ),
+            Positioned(
+              left: 70 - drift * 6,
+              top: 12,
+              child: Icon(
+                Icons.cloud_rounded,
+                size: 70,
+                color: Colors.white.withAlpha(30),
+              ),
+            ),
+            for (var i = 0; i < _dropLefts.length; i++)
+              _drop(t, _dropLefts[i], _dropPhases[i]),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _drop(double t, double left, double phase) {
+    final progress = (t + phase) % 1.0;
+    final top = 96 + progress * 70;
+    final opacity = math.sin(progress * math.pi).clamp(0.0, 1.0);
+    return Positioned(
+      left: left,
+      top: top,
+      child: Container(
+        width: 2,
+        height: 12,
+        decoration: BoxDecoration(
+          color: Colors.white.withAlpha((opacity * 140).round()),
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroPatternPainter extends CustomPainter {
+  const _HeroPatternPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    const step = 40.0;
+    for (double x = -size.height; x < size.width + size.height; x += step) {
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x + size.height, size.height),
+        paint,
+      );
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x - size.height, size.height),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _HeroPatternPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

@@ -298,6 +298,7 @@ class SectionHeader extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.padding = const EdgeInsets.fromLTRB(4, 24, 4, 12),
+    this.dense = false,
   });
 
   final String title;
@@ -305,6 +306,7 @@ class SectionHeader extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final EdgeInsetsGeometry padding;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -319,8 +321,11 @@ class SectionHeader extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style:
+                      (dense
+                              ? Theme.of(context).textTheme.titleMedium
+                              : Theme.of(context).textTheme.titleLarge)
+                          ?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),

@@ -40,26 +40,24 @@ class HourlyForecastCard extends StatelessWidget {
             subtitle: s.t('next24Hours'),
             actionLabel: s.t('seeAll'),
             onAction: onSeeAll,
-            padding: const EdgeInsets.fromLTRB(18, 16, 12, 4),
+            dense: true,
+            padding: const EdgeInsets.fromLTRB(14, 14, 10, 0),
           ),
           SizedBox(
-            height: 148,
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-                itemCount: hours.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  return HourPill(
-                    hour: hours[index],
-                    fmt: fmt,
-                    fa: fa,
-                    highlighted: index == 0,
-                  );
-                },
-              ),
+            height: 178,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
+              itemCount: hours.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                return HourPill(
+                  hour: hours[index],
+                  fmt: fmt,
+                  fa: fa,
+                  highlighted: index == 0,
+                );
+              },
             ),
           ),
         ],
@@ -87,22 +85,24 @@ class HourPill extends StatelessWidget {
     final p = context.colors;
     final s = context.s;
     final fg = highlighted ? p.buttonInk : p.ink;
-    final muted = highlighted ? p.buttonInk.withAlpha(190) : p.ink3;
+    final muted = highlighted ? p.buttonInk.withAlpha(200) : p.ink3;
     final probability = hour.precipProbability ?? 0;
+    final factor = (probability / 100).clamp(0.04, 1.0).toDouble();
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 260),
       curve: Curves.easeOutCubic,
-      width: 74,
+      width: 66,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       decoration: BoxDecoration(
         gradient: highlighted ? AppGradients.accent(p) : null,
-        color: highlighted ? null : p.glass,
-        borderRadius: BorderRadius.circular(24),
+        color: highlighted ? null : p.surface2,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: highlighted ? Colors.transparent : p.line),
         boxShadow: highlighted
             ? [
                 BoxShadow(
-                  color: p.accent.withAlpha(80),
+                  color: p.accent.withAlpha(70),
                   blurRadius: 18,
                   offset: const Offset(0, 8),
                 ),
@@ -113,40 +113,65 @@ class HourPill extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            highlighted ? s.t('now') : formatHour(hour.time, fa: fa),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: muted,
-              fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
+            fmt.temp(hour.tempC, withUnit: false),
+            style: TextStyle(
+              color: fg,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
             ),
           ),
           WeatherGlyph(code: hour.weatherCode, isDay: hour.isDay, size: 28),
-          Text(
-            fmt.temp(hour.tempC, withUnit: false),
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(color: fg, fontWeight: FontWeight.w700),
-          ),
           SizedBox(
-            height: 16,
-            child: probability > 0
-                ? Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.water_drop_rounded,
-                        size: 10,
-                        color: highlighted ? p.buttonInk : p.rain,
+            width: 14,
+            height: 60,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ColoredBox(
+                    color: highlighted ? Colors.white.withAlpha(64) : p.line,
+                  ),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: FractionallySizedBox(
+                      widthFactor: 1,
+                      heightFactor: factor,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: highlighted ? Colors.white : null,
+                          gradient: highlighted
+                              ? null
+                              : LinearGradient(
+                                  begin: Alignment.bottomCenter,
+                                  end: Alignment.topCenter,
+                                  colors: [p.good, p.rain],
+                                ),
+                        ),
                       ),
-                      const SizedBox(width: 2),
-                      Text(
-                        fmt.percent(probability),
-                        style: Theme.of(context).textTheme.labelSmall
-                            ?.copyWith(color: muted, fontSize: 10),
-                      ),
-                    ],
-                  )
-                : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Text(
+            fmt.percent(probability),
+            style: TextStyle(
+              color: highlighted ? p.buttonInk : p.rain,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Text(
+            highlighted ? s.t('now') : formatHour(hour.time, fa: fa),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: muted,
+              fontSize: 12,
+              fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
+            ),
           ),
         ],
       ),
@@ -199,7 +224,8 @@ class DailyForecastCard extends StatelessWidget {
           SectionHeader(
             title: s.t('weeklyForecast'),
             subtitle: s.t('next7Days'),
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 4),
+            dense: true,
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
           ),
           ...List.generate(days.length, (index) {
             final day = days[index];
@@ -255,90 +281,100 @@ class DayRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
           border: showDivider
               ? Border(bottom: BorderSide(color: p.line))
               : null,
         ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final showCondition = constraints.maxWidth > 360;
-            return Row(
-              children: [
-                SizedBox(
-                  width: 62,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      Text(
-                        formatDateShort(day.date, fa: fa),
-                        style: Theme.of(context).textTheme.labelSmall
-                            ?.copyWith(color: p.ink3, fontSize: 10),
-                      ),
-                    ],
-                  ),
-                ),
-                WeatherGlyph(code: day.weatherCode, isDay: true, size: 24),
-                const SizedBox(width: 8),
-                if (showCondition)
-                  Expanded(
-                    child: Text(
-                      day.info.description(fa),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: p.ink2),
-                    ),
-                  )
-                else
-                  const Spacer(),
-                if (day.precipProbabilityMax != null &&
-                    day.precipProbabilityMax! > 0) ...[
-                  Icon(Icons.water_drop_rounded, size: 11, color: p.rain),
-                  const SizedBox(width: 2),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 62,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    fmt.percent(day.precipProbabilityMax),
-                    style: Theme.of(context).textTheme.labelSmall
-                        ?.copyWith(color: p.rain, fontSize: 10),
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: p.ink,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  const SizedBox(width: 8),
+                  Text(
+                    formatDateShort(day.date, fa: fa),
+                    style: TextStyle(color: p.ink2, fontSize: 11),
+                  ),
                 ],
-                TempRangeBar(
-                  minC: day.tempMinC,
-                  maxC: day.tempMaxC,
-                  globalMin: globalMin,
-                  span: span,
+              ),
+            ),
+            SizedBox(
+              width: 28,
+              child: Center(
+                child: WeatherGlyph(
+                  code: day.weatherCode,
+                  isDay: true,
+                  size: 22,
                 ),
-                const SizedBox(width: 10),
-                SizedBox(
-                  width: 36,
-                  child: Text(
-                    fmt.temp(day.tempMaxC, withUnit: false),
-                    textAlign: TextAlign.end,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
+              ),
+            ),
+            SizedBox(
+              width: 42,
+              child: day.precipProbabilityMax == null
+                  ? const SizedBox.shrink()
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.water_drop_rounded, size: 10, color: p.rain),
+                        const SizedBox(width: 2),
+                        Flexible(
+                          child: Text(
+                            fmt.percent(day.precipProbabilityMax),
+                            maxLines: 1,
+                            style: TextStyle(
+                              color: p.rain,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+            SizedBox(
+              width: 28,
+              child: Text(
+                fmt.temp(day.tempMinC, withUnit: false),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: p.ink2, fontSize: 13),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: TempRangeBar(
+                minC: day.tempMinC,
+                maxC: day.tempMaxC,
+                globalMin: globalMin,
+                span: span,
+              ),
+            ),
+            const SizedBox(width: 6),
+            SizedBox(
+              width: 30,
+              child: Text(
+                fmt.temp(day.tempMaxC, withUnit: false),
+                textAlign: TextAlign.end,
+                style: TextStyle(
+                  color: p.ink,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
                 ),
-                SizedBox(
-                  width: 34,
-                  child: Text(
-                    fmt.temp(day.tempMinC, withUnit: false),
-                    textAlign: TextAlign.end,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: p.ink3),
-                  ),
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -352,24 +388,30 @@ class TempRangeBar extends StatelessWidget {
     required this.maxC,
     required this.globalMin,
     required this.span,
+    this.width = double.infinity,
   });
 
   final double? minC;
   final double? maxC;
   final double globalMin;
   final double span;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
     final p = context.colors;
     if (minC == null || maxC == null) {
-      return SizedBox(width: 62, height: 6, child: ColoredBox(color: p.line));
+      return SizedBox(
+        width: width,
+        height: 6,
+        child: ColoredBox(color: p.line),
+      );
     }
     final start = ((minC! - globalMin) / span).clamp(0.0, 1.0);
     final end = ((maxC! - globalMin) / span).clamp(0.0, 1.0);
     final width = (end - start).clamp(0.08, 1.0);
     return SizedBox(
-      width: 62,
+      width: this.width,
       height: 6,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -449,29 +491,21 @@ class SunMoonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.colors;
     final s = context.s;
     final moon = day?.moon;
+    final moonValue = moon == null
+        ? '—'
+        : '${formatNumber((moon.illumination * 100).round(), fa: fa)}${fa ? '٪' : '%'} ${s.t('moon')}';
     return GlassCard(
       blur: 0,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(Icons.wb_twilight_rounded, size: 18, color: p.sun),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  s.t('sunAndMoon'),
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              if (moon != null)
-                Text(moon.emoji, style: const TextStyle(fontSize: 18)),
-            ],
+          SectionHeader(
+            title: s.t('sunAndMoon'),
+            dense: true,
+            padding: EdgeInsets.zero,
           ),
           const SizedBox(height: 4),
           SunArc(
@@ -479,61 +513,33 @@ class SunMoonCard extends StatelessWidget {
             sunset: day?.sunset,
             now: DateTime.now(),
             fa: fa,
-            height: compact ? 104 : 126,
+            height: compact ? 104 : 118,
           ),
           const SizedBox(height: 4),
           Row(
             children: [
               Expanded(
                 child: _MiniStat(
-                  icon: Icons.light_mode_rounded,
                   label: s.t('daylight'),
                   value: formatDuration(day?.daylightSeconds, fa: fa),
-                  color: p.sun,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _MiniStat(
-                  icon: Icons.wb_sunny_rounded,
                   label: s.t('sunshine'),
                   value: formatDuration(day?.sunshineSeconds, fa: fa),
-                  color: p.primary,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _MiniStat(
-                  icon: Icons.nightlight_round,
-                  label: s.t('moon'),
-                  value: moon == null
-                      ? '—'
-                      : '${(moon.illumination * 100).round()}%',
-                  color: p.moon,
+                  label: moon?.name(fa) ?? s.t('moon'),
+                  value: moonValue,
                 ),
               ),
             ],
           ),
-          if (moon != null) ...[
-            const SizedBox(height: 12),
-            Divider(color: p.line, height: 1),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Text(
-                  moon.name(fa),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: p.ink2, fontWeight: FontWeight.w500),
-                ),
-                const Spacer(),
-                Text(
-                  '${(moon.illumination * 100).round()}% ${s.t('moonIllumination')}',
-                  style: Theme.of(context).textTheme.labelSmall
-                      ?.copyWith(color: p.ink3),
-                ),
-              ],
-            ),
-          ],
         ],
       ),
     );
@@ -747,46 +753,41 @@ class _Pollutant extends StatelessWidget {
 }
 
 class _MiniStat extends StatelessWidget {
-  const _MiniStat({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.color,
-  });
+  const _MiniStat({required this.label, required this.value});
 
-  final IconData icon;
   final String label;
   final String value;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final p = context.colors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
       decoration: BoxDecoration(
-        color: p.glass,
-        borderRadius: BorderRadius.circular(14),
+        color: p.surface2,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: p.line),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(height: 5),
           Text(
             value,
-            maxLines: 1,
+            maxLines: 2,
+            textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(fontWeight: FontWeight.w700, fontSize: 10),
+            style: TextStyle(
+              color: p.ink,
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+            ),
           ),
+          const SizedBox(height: 2),
           Text(
             label,
             maxLines: 1,
+            textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(color: p.ink3, fontSize: 9),
+            style: TextStyle(color: p.ink2, fontSize: 12),
           ),
         ],
       ),

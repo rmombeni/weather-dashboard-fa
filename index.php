@@ -6,13 +6,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="هواشناسب — پیش‌بینی دقیق آب و هوا، وضعیت لحظه‌ای، نمودار دما و کیفیت هوا برای شهرهای ایران و جهان.">
+<meta name="description" content="هواشناسی — پیش‌بینی دقیق آب و هوا، وضعیت لحظه‌ای، نمودار دما و کیفیت هوا برای شهرهای ایران و جهان.">
 <meta name="theme-color" content="#1b1236">
-<meta property="og:title" content="هواشناسب — وضعیت آب و هوا">
+<meta property="og:title" content="هواشناسی — وضعیت آب و هوا">
 <meta property="og:description" content="پیش‌بینی دقیق آب و هوا، وضعیت لحظه‌ای، نمودار دما و کیفیت هوا برای شهرهای ایران و جهان.">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/png" href="docs/icon-512.png">
-<title>هواشناسب — وضعیت آب و هوا</title>
+<title>هواشناسی — وضعیت آب و هوا</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -902,7 +902,7 @@
 
 <header class="masthead" role="banner">
   <div class="masthead-inner">
-    <h1>هواشناسب</h1>
+    <h1>هواشناسی</h1>
     <p class="today-label" id="todayFa" aria-live="polite">—</p>
 
     <form class="search-form" role="search" aria-label="جستجوی شهر" onsubmit="return false;">

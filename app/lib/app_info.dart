@@ -1,8 +1,8 @@
 class AppInfo {
   const AppInfo._();
 
-  static const nameFa = 'هواشناسب';
-  static const nameEn = 'HavaShenasab';
+  static const nameFa = 'هواشناسی';
+  static const nameEn = 'HavaShenasi';
   static const taglineFa = 'پیش‌بینی دقیق، هوای مناسب';
   static const taglineEn = 'Accurate forecasts, right on time';
 

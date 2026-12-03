@@ -122,6 +122,33 @@ JalaliDate gregorianToJalaliParts(int gy, int gm, int gd) {
   return JalaliDate(jy, jm, jd);
 }
 
+DateTime jalaliToGregorian(JalaliDate date) =>
+    jalaliToGregorianParts(date.year, date.month, date.day);
+
+DateTime jalaliToGregorianParts(int jy, int jm, int jd) {
+  final start = _jalaliNewYear(jy);
+  final dayOfYear = (jm <= 7 ? (jm - 1) * 31 : 186 + (jm - 7) * 30) + jd;
+  final result = DateTime.utc(
+    start.year,
+    start.month,
+    start.day,
+  ).add(Duration(days: dayOfYear - 1));
+  return DateTime(result.year, result.month, result.day);
+}
+
+DateTime _jalaliNewYear(int jy) {
+  var day = DateTime.utc(jy + 621, 3, 1);
+  final limit = DateTime.utc(jy + 621, 4, 15);
+  while (day.isBefore(limit)) {
+    final j = gregorianToJalaliParts(day.year, day.month, day.day);
+    if (j.year == jy && j.month == 1 && j.day == 1) {
+      return DateTime(day.year, day.month, day.day);
+    }
+    day = day.add(const Duration(days: 1));
+  }
+  return DateTime(jy + 621, 3, 21);
+}
+
 String weekdayFa(DateTime date) => _weekdayNamesFa[date.weekday] ?? '';
 
 String weekdayEn(DateTime date) => _weekdayNamesEn[date.weekday] ?? '';
@@ -142,6 +169,15 @@ String monthShortEn(int month) =>
 
 String jalaliMonth(int month) =>
     (month >= 1 && month <= 12) ? jalaliMonthNames[month - 1] : '';
+
+int jalaliMonthLength(int year, int month) {
+  if (month < 1 || month > 12) return 0;
+  final start = jalaliToGregorianParts(year, month, 1);
+  final next = month == 12
+      ? jalaliToGregorianParts(year + 1, 1, 1)
+      : jalaliToGregorianParts(year, month + 1, 1);
+  return next.difference(start).inDays;
+}
 
 String formatDate(
   DateTime date, {

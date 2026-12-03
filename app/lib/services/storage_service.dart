@@ -18,6 +18,7 @@ class StorageService {
   static const _kSource = 'settings.source';
   static const _kSaved = 'saved.locations';
   static const _kLast = 'last.location';
+  static const _kOccasionsPrefix = 'occasions.';
 
   Settings loadSettings() {
     final language = _prefs.getString(_kLanguage) == 'en' ? 'en' : 'fa';
@@ -95,5 +96,22 @@ class StorageService {
     } else {
       await _prefs.setString(_kLast, jsonEncode(location.toJson()));
     }
+  }
+
+  String? loadOccasionsMonth(int year, int month) =>
+      _prefs.getString('$_kOccasionsPrefix$year-$month.data');
+
+  DateTime? loadOccasionsMonthSavedAt(int year, int month) {
+    final millis = _prefs.getInt('$_kOccasionsPrefix$year-$month.savedAt');
+    if (millis == null) return null;
+    return DateTime.fromMillisecondsSinceEpoch(millis);
+  }
+
+  Future<void> saveOccasionsMonth(int year, int month, String raw) async {
+    await _prefs.setString('$_kOccasionsPrefix$year-$month.data', raw);
+    await _prefs.setInt(
+      '$_kOccasionsPrefix$year-$month.savedAt',
+      DateTime.now().millisecondsSinceEpoch,
+    );
   }
 }

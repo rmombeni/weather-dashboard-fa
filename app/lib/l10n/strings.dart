@@ -18,7 +18,7 @@ extension SContext on BuildContext {
 }
 
 const Map<String, Map<String, String>> _strings = {
-  'appName': {'en': 'HavaShenasab', 'fa': 'هواشناسب'},
+  'appName': {'en': 'HavaShenasi', 'fa': 'هواشناسی'},
   'appTagline': {
     'en': 'Accurate forecasts, right on time',
     'fa': 'پیش‌بینی دقیق، هوای مناسب',
@@ -26,6 +26,7 @@ const Map<String, Map<String, String>> _strings = {
   'home': {'en': 'Home', 'fa': 'خانه'},
   'forecast': {'en': 'Forecast', 'fa': 'پیش‌بینی'},
   'cities': {'en': 'Cities', 'fa': 'شهرها'},
+  'occasions': {'en': 'Occasions', 'fa': 'مناسبت‌ها'},
   'settings': {'en': 'Settings', 'fa': 'تنظیمات'},
   'search': {'en': 'Search', 'fa': 'جست‌وجو'},
   'searchHint': {
@@ -87,6 +88,50 @@ const Map<String, Map<String, String>> _strings = {
   'uvIndex': {'en': 'UV index', 'fa': 'شاخص فرابنفش'},
   'dewPoint': {'en': 'Dew point', 'fa': 'دمای شبنم'},
   'airQuality': {'en': 'Air quality', 'fa': 'کیفیت هوا'},
+  'tipUmbrella': {'en': 'Take an umbrella', 'fa': 'چتر ببرید'},
+  'tipWarm': {'en': 'Warm clothes', 'fa': 'لباس گرم'},
+  'tipCool': {'en': 'Light clothes', 'fa': 'لباس خنک'},
+  'tipWind': {'en': 'Light wind', 'fa': 'باد ملایم'},
+  'tipWindStrong': {'en': 'Strong wind', 'fa': 'باد شدید'},
+  'tipNoRain': {'en': 'No rain likely', 'fa': 'بارش کم'},
+  'tipComfort': {'en': 'Comfortable', 'fa': 'هوای مطبوع'},
+  'momentary': {'en': 'Right now', 'fa': 'لحظه‌ای'},
+  'until': {'en': 'until', 'fa': 'تا'},
+  'noPrecipitationNow': {'en': 'No precipitation now', 'fa': 'فعلاً بدون بارش'},
+  'seaLevel': {'en': 'Sea level', 'fa': 'سطح دریا'},
+  'visibilityGood': {'en': 'Good', 'fa': 'خوب'},
+  'visibilityModerate': {'en': 'Moderate', 'fa': 'متوسط'},
+  'visibilityPoor': {'en': 'Poor', 'fa': 'کم'},
+  'adviceRain': {
+    'en': 'It is rainy today; showers are likely in the coming hours. Don’t forget an umbrella.',
+    'fa': 'امروز بارانی است؛ بارش در ساعت‌های آینده بیشتر می‌شود. چتر را فراموش نکنید.',
+  },
+  'adviceCold': {
+    'en': 'It is cloudy and cold today; wear warm clothes.',
+    'fa': 'امروز ابری و سرد است؛ لباس گرم بپوشید.',
+  },
+  'adviceHot': {
+    'en': 'It is hot today; drink plenty of water and avoid the midday sun.',
+    'fa': 'امروز گرم است؛ آب بیشتری بنوشید و از آفتاب ظهر دوری کنید.',
+  },
+  'adviceWind': {
+    'en': 'It is windy today; secure loose items outdoors.',
+    'fa': 'امروز باد نسبتاً شدید است؛ وسایل شل را محکم کنید.',
+  },
+  'adviceCloud': {
+    'en': 'It is cloudy today; the chance of rain is low.',
+    'fa': 'امروز ابری است؛ احتمال بارش کم است.',
+  },
+  'adviceClear': {
+    'en': 'The weather is calm today; enjoy your day.',
+    'fa': 'هوای امروز آرام است؛ از روز خود لذت ببرید.',
+  },
+  'humidityHigh': {'en': 'High', 'fa': 'بالا'},
+  'humidityModerate': {'en': 'Moderate', 'fa': 'متوسط'},
+  'humidityLow': {'en': 'Low', 'fa': 'کم'},
+  'cloudFully': {'en': 'Overcast', 'fa': 'کاملاً ابری'},
+  'cloudPartly': {'en': 'Partly cloudy', 'fa': 'نیمه‌ابری'},
+  'cloudClear': {'en': 'Clear', 'fa': 'صاف'},
   'temperature': {'en': 'Temperature', 'fa': 'دما'},
   'precipitationProbability': {
     'en': 'Chance of precipitation',
@@ -129,7 +174,7 @@ const Map<String, Map<String, String>> _strings = {
   'currentDetails': {'en': 'Current details', 'fa': 'جزئیات فعلی'},
   'sunAndMoon': {'en': 'Sun & moon', 'fa': 'خورشید و ماه'},
   'location': {'en': 'Location', 'fa': 'موقعیت'},
-  'about': {'en': 'About', 'fa': 'درباره هواشناسب'},
+  'about': {'en': 'About', 'fa': 'درباره هواشناسی'},
   'dataSource': {'en': 'Data source', 'fa': 'منبع داده'},
   'dataBy': {'en': 'Data by', 'fa': 'داده‌ها از'},
   'airQualityBy': {
@@ -426,14 +471,14 @@ const Map<String, Map<String, String>> _strings = {
     'fa': 'در حال آماده‌سازی…',
   },
   'splashData': {'en': 'Data by Open-Meteo', 'fa': 'داده‌ها از Open-Meteo'},
-  'aboutTitle': {'en': 'About HavaShenasab', 'fa': 'درباره هواشناسب'},
+  'aboutTitle': {'en': 'About HavaShenasi', 'fa': 'درباره هواشناسی'},
   'aboutSubtitle': {
     'en': 'Version, data sources and support',
     'fa': 'نسخه، منابع داده و پشتیبانی',
   },
   'aboutBody': {
-    'en': 'HavaShenasab is a bilingual Persian/English weather app with a modern glass interface, Jalali dates, hourly and 7-day forecasts, air quality, and an offline cache. No account, no ads, no tracking.',
-    'fa': 'هواشناسب یک اپلیکیشن دوزبانه آب‌وهوا با رابط شیشه‌ای مدرن، تاریخ شمسی، پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا و کش آفلاین است. بدون حساب کاربری، بدون تبلیغات و بدون ردیابی.',
+    'en': 'HavaShenasi is a bilingual Persian/English weather app with a modern glass interface, Jalali dates, hourly and 7-day forecasts, air quality, and an offline cache. No account, no ads, no tracking.',
+    'fa': 'هواشناسی یک اپلیکیشن دوزبانه آب‌وهوا با رابط شیشه‌ای مدرن، تاریخ شمسی، پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا و کش آفلاین است. بدون حساب کاربری، بدون تبلیغات و بدون ردیابی.',
   },
   'aboutFeaturesTitle': {'en': 'What you get', 'fa': 'چه چیزی در اختیار دارید'},
   'aboutFeature1': {
@@ -464,8 +509,8 @@ const Map<String, Map<String, String>> _strings = {
   'privacy': {'en': 'Privacy policy', 'fa': 'حریم خصوصی'},
   'privacyTitle': {'en': 'Privacy policy', 'fa': 'سیاست حریم خصوصی'},
   'privacyIntro': {
-    'en': 'HavaShenasab respects your privacy. This policy explains what the app does with your data.',
-    'fa': 'هواشناسب به حریم خصوصی شما احترام می‌گذارد. این سیاست توضیح می‌دهد برنامه با داده‌های شما چه می‌کند.',
+    'en': 'HavaShenasi respects your privacy. This policy explains what the app does with your data.',
+    'fa': 'هواشناسی به حریم خصوصی شما احترام می‌گذارد. این سیاست توضیح می‌دهد برنامه با داده‌های شما چه می‌کند.',
   },
   'privacyUpdated': {
     'en': 'Last updated: November 2026',
@@ -554,4 +599,32 @@ const Map<String, Map<String, String>> _strings = {
   },
   'lastUpdatedNow': {'en': 'Just now', 'fa': 'همین حالا'},
   'openMaps': {'en': 'Open in maps', 'fa': 'نمایش روی نقشه'},
+  'occasionsTitle': {
+    'en': 'This month’s occasions',
+    'fa': 'مناسبت‌های این ماه',
+  },
+  'occasionsSubtitle': {
+    'en': 'Today and the notable days ahead',
+    'fa': 'امروز و روزهای شاخص پیش‌رو',
+  },
+  'occasionsSeeCalendar': {'en': 'Calendar', 'fa': 'تقویم مناسبت‌ها'},
+  'occasionsToday': {'en': 'Today’s occasion', 'fa': 'مناسبت امروز'},
+  'occasionsUpcoming': {'en': 'Coming up', 'fa': 'مناسبت پیش‌رو'},
+  'occasionsPassed': {'en': 'Passed', 'fa': 'گذشت'},
+  'occasionsEmpty': {
+    'en': 'No occasions this month',
+    'fa': 'مناسبت خاصی در این ماه نیست',
+  },
+  'occasionsEmptyHint': {
+    'en': 'Use the arrows to browse another month.',
+    'fa': 'با فلش‌ها ماه دیگری را ببینید.',
+  },
+  'occasionsSourceNote': {
+    'en': 'Occasions and official holidays from holidayapi.ir',
+    'fa': 'مناسبت‌ها و تعطیلات رسمی از holidayapi.ir',
+  },
+  'occasionOfficial': {'en': 'Official holiday', 'fa': 'تعطیل رسمی'},
+  'daysLeft': {'en': '{n} days to go', 'fa': '{n} روز مانده'},
+  'previousMonth': {'en': 'Previous month', 'fa': 'ماه قبل'},
+  'nextMonth': {'en': 'Next month', 'fa': 'ماه بعد'},
 };

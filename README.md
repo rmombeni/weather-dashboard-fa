@@ -1,4 +1,4 @@
-# هواشناسب 🌤️ | HavaShenasab
+# هواشناسی 🌤️ | HavaShenasi
 
 اپلیکیشن اندروید هواشناسی دوزبانه (فارسی/انگلیسی) با رابط شیشه‌ای، تاریخ شمسی، پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا و پشتیبانی آفلاین.
 
@@ -26,6 +26,7 @@ A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR
 - 🌐 دوزبانه فارسی/انگلیسی با چیدمان خودکار RTL/LTR و فونت **وزیرمتن**
 - 🌗 تم روشن، تیره و هماهنگ با گوشی + ذخیره انتخاب کاربر
 - 📅 تاریخ شمسی/میلادی، اعداد فارسی/لاتین و ساعت ۲۴/۱۲ ساعته
+- 🎉 مناسبت‌ها و تعطیلات رسمی شمسی از وب‌سرویس `holidayapi.ir` با کش ماهانه و حالت آفلاین
 - 🌡️ وضعیت لحظه‌ای: دما، دمای محسوس، رطوبت، باد، فشار، دید و UV
 - ⏱️ پیش‌بینی ساعتی ۲۴ ساعت آینده و نمودار دما/بارش
 - 📆 پیش‌بینی تا ۷ روزه با جزئیات کامل هر روز
@@ -50,6 +51,8 @@ A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR
 | `app/lib/app_info.dart` | نام، نسخه، نشانی‌ها و ایمیل پشتیبانی |
 | `app/lib/state/` | `AppController`، تنظیمات و `InheritedNotifier` |
 | `app/lib/services/weather_api.dart` | Open-Meteo، wttr.in، Geocoding، Nominatim و کش |
+| `app/lib/services/occasions_api.dart` | دریافت مناسبت‌های هر ماه از `holidayapi.ir` |
+| `app/lib/services/occasions_repository.dart` | ادغام مناسبت‌های API با کاتالوگ محلی و کش ماهانه |
 | `app/lib/services/links.dart` | بازکردن پیوندها و ایمیل |
 | `app/lib/models/` | مدل‌های مکان، آب‌وهوا، هوا، پیش‌بینی و منابع داده |
 | `app/lib/screens/` | خانه، پیش‌بینی، شهرها، اسپلش، درباره و حریم خصوصی |
@@ -70,6 +73,7 @@ A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR
 - کیفیت هوا: `https://air-quality-api.open-meteo.com/v1/air-quality`
 - جست‌وجوی شهر: `https://geocoding-api.open-meteo.com/v1/search`
 - ژئوکدینگ معکوس: `https://nominatim.openstreetmap.org/reverse`
+- مناسبت‌ها و تعطیلات شمسی: `https://holidayapi.ir/jalali/{year}/{month}/{day}`
 
 تنظیمات و شهرهای ذخیره‌شده با `SharedPreferences` روی دستگاه نگهداری می‌شوند.
 
@@ -139,7 +143,7 @@ storeFile=../release.jks
 
 متن کامل فارسی، دسته‌بندی، کلمات کلیدی، مجوزها و چک‌لیست در [`store/store-listing-fa.md`](store/store-listing-fa.md) آمده است.
 
-- نام: **هواشناسب**
+- نام: **هواشناسی**
 - بسته: `ir.timit.weather_dashboard_fa`
 - دسته: آب و هوا
 - سیاست حریم خصوصی: <https://rmombeni.github.io/weather-dashboard-fa/privacy.html>
