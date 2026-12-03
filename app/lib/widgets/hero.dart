@@ -87,26 +87,39 @@ class WeatherHero extends StatelessWidget {
                       style: TextStyle(color: p.heroMuted, fontSize: 13),
                     ),
                     const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                    Row(
                       children: [
                         if (today?.tempMaxC != null)
-                          _HeroPill(
-                            icon: Icons.arrow_upward_rounded,
-                            label:
-                                '${s.t('high')} ${fmt.temp(today!.tempMaxC)}',
+                          Expanded(
+                            child: _HeroPill(
+                              icon: Icons.arrow_upward_rounded,
+                              label:
+                                  '${s.t('high')} ${fmt.temp(today!.tempMaxC)}',
+                            ),
                           ),
+                        if (today?.tempMaxC != null &&
+                            (today?.tempMinC != null ||
+                                today?.precipProbabilityMax != null))
+                          const SizedBox(width: 8),
                         if (today?.tempMinC != null)
-                          _HeroPill(
-                            icon: Icons.arrow_downward_rounded,
-                            label: '${s.t('low')} ${fmt.temp(today!.tempMinC)}',
+                          Expanded(
+                            child: _HeroPill(
+                              icon: Icons.arrow_downward_rounded,
+                              label:
+                                  '${s.t('low')} ${fmt.temp(today!.tempMinC)}',
+                            ),
                           ),
+                        if (today?.tempMinC != null &&
+                            today?.precipProbabilityMax != null)
+                          const SizedBox(width: 8),
                         if (today?.precipProbabilityMax != null)
-                          _HeroPill(
-                            icon: Icons.water_drop_rounded,
-                            label:
-                                '${s.t('chance')} ${fmt.percent(today!.precipProbabilityMax)}',
+                          Expanded(
+                            child: _HeroPill(
+                              icon: Icons.water_drop_rounded,
+                              tint: const Color(0xFF9BE7FF),
+                              label:
+                                  '${s.t('chance')} ${fmt.percent(today!.precipProbabilityMax)}',
+                            ),
                           ),
                       ],
                     ),
@@ -157,31 +170,42 @@ String _heroAdvice(S s, CurrentWeather current, DailyWeather? today) {
 }
 
 class _HeroPill extends StatelessWidget {
-  const _HeroPill({required this.icon, required this.label});
+  const _HeroPill({required this.icon, required this.label, this.tint});
 
   final IconData icon;
   final String label;
+  final Color? tint;
 
   @override
   Widget build(BuildContext context) {
+    final color = tint ?? Colors.white;
+    final highlighted = tint != null;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
       decoration: BoxDecoration(
-        color: Colors.white.withAlpha(41),
+        color: highlighted ? color.withAlpha(30) : Colors.white.withAlpha(41),
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: Colors.white.withAlpha(56)),
+        border: Border.all(
+          color: highlighted
+              ? color.withAlpha(110)
+              : Colors.white.withAlpha(56),
+        ),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 14, color: Colors.white),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

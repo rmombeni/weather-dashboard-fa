@@ -9,6 +9,7 @@ import '../utils/format_utils.dart';
 import '../utils/jalali.dart';
 import 'glass.dart';
 import 'occasion_art.dart';
+import 'occasion_details.dart';
 
 class OccasionsHomeSection extends StatefulWidget {
   const OccasionsHomeSection({super.key, required this.onOpenCalendar});
@@ -234,7 +235,9 @@ class OccasionCountdownCard extends StatelessWidget {
     final description = occurrence.occasion.description(fa);
 
     return GlassCard(
-      onTap: onTap,
+      onTap:
+          onTap ??
+          () => showOccasionDetails(context, occurrence: occurrence, now: now),
       radius: 26,
       padding: const EdgeInsets.all(16),
       color: palette.to.withAlpha(context.isDark ? 36 : 20),
@@ -288,10 +291,12 @@ class OccasionListTile extends StatelessWidget {
     super.key,
     required this.occurrence,
     required this.now,
+    this.onTap,
   });
 
   final OccasionOccurrence occurrence;
   final DateTime now;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -303,6 +308,9 @@ class OccasionListTile extends StatelessWidget {
     final description = occurrence.occasion.description(fa);
 
     return GlassCard(
+      onTap:
+          onTap ??
+          () => showOccasionDetails(context, occurrence: occurrence, now: now),
       radius: 22,
       padding: const EdgeInsets.all(14),
       color: palette.to.withAlpha(context.isDark ? 30 : 16),

@@ -182,6 +182,100 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _handleBack() async {
+    if (_index != 0) {
+      _go(0);
+      return;
+    }
+    final shouldExit = await _confirmExit();
+    if (!mounted) return;
+    if (shouldExit == true) {
+      await SystemNavigator.pop();
+    }
+  }
+
+  Future<bool?> _confirmExit() {
+    final s = context.s;
+    final p = context.colors;
+    return showDialog<bool>(
+      context: context,
+      barrierColor: Colors.black.withAlpha(130),
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 36),
+          child: GlassCard(
+            radius: 28,
+            padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: p.warn.withAlpha(24),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.logout_rounded, color: p.warn, size: 26),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  s.t('exitTitle'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(dialogContext).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  s.t('exitBody'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(dialogContext).textTheme.bodyMedium
+                      ?.copyWith(color: p.ink2, height: 1.7),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 48,
+                        child: OutlinedButton(
+                          onPressed: () =>
+                              Navigator.of(dialogContext).pop(false),
+                          style: OutlinedButton.styleFrom(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            side: BorderSide(color: p.lineStrong),
+                            foregroundColor: p.ink,
+                          ),
+                          child: Text(
+                            s.t('exitStay'),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: GradientButton(
+                        label: s.t('exitConfirm'),
+                        icon: Icons.logout_rounded,
+                        height: 48,
+                        onPressed: () => Navigator.of(dialogContext).pop(true),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
@@ -198,45 +292,52 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
       systemNavigationBarContrastEnforced: false,
     );
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: overlay,
-      child: Scaffold(
-        extendBody: true,
-        backgroundColor: Colors.transparent,
-        body: AppBackground(
-          child: SafeArea(
-            bottom: false,
-            child: PageView(
-              controller: _pageController,
-              physics: const NeverScrollableScrollPhysics(),
-              onPageChanged: (index) => setState(() => _index = index),
-              children: [
-                _PageFrame(
-                  child: HomePage(
-                    onOpenSettings: () => showSettingsSheet(context),
-                    onOpenOccasions: () => _go(2),
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        unawaited(_handleBack());
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: overlay,
+        child: Scaffold(
+          extendBody: true,
+          backgroundColor: Colors.transparent,
+          body: AppBackground(
+            child: SafeArea(
+              bottom: false,
+              child: PageView(
+                controller: _pageController,
+                physics: const NeverScrollableScrollPhysics(),
+                onPageChanged: (index) => setState(() => _index = index),
+                children: [
+                  _PageFrame(
+                    child: HomePage(
+                      onOpenSettings: () => showSettingsSheet(context),
+                      onOpenOccasions: () => _go(2),
+                    ),
                   ),
-                ),
-                _PageFrame(
-                  child: ForecastPage(
-                    onOpenSettings: () => showSettingsSheet(context),
+                  _PageFrame(
+                    child: ForecastPage(
+                      onOpenSettings: () => showSettingsSheet(context),
+                    ),
                   ),
-                ),
-                _PageFrame(
-                  child: OccasionsPage(
-                    onOpenSettings: () => showSettingsSheet(context),
+                  _PageFrame(
+                    child: OccasionsPage(
+                      onOpenSettings: () => showSettingsSheet(context),
+                    ),
                   ),
-                ),
-                _PageFrame(child: CitiesPage(onCitySelected: () => _go(0))),
-              ],
+                  _PageFrame(child: CitiesPage(onCitySelected: () => _go(0))),
+                ],
+              ),
             ),
           ),
-        ),
-        bottomNavigationBar: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: _BottomNav(index: _index, onTap: _go),
+          bottomNavigationBar: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: _BottomNav(index: _index, onTap: _go),
+            ),
           ),
         ),
       ),
@@ -277,7 +378,7 @@ class _BottomNav extends StatelessWidget {
       (Icons.location_city_rounded, s.t('cities')),
     ];
     return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: GlassCard(
         blur: 22,
         radius: 32,
