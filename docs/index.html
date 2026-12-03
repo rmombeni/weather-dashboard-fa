@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>هواشناسی — پیش‌بینی دقیق آب و هوا</title>
-<meta name="description" content="هواشناسی: پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا، نمودار دما و تاریخ شمسی برای شهرهای ایران و جهان. رایگان، بدون تبلیغات، با پشتیبانی آفلاین.">
+<meta name="description" content="هواشناسی، اپلیکیشن دوزبانه فارسی/انگلیسی آب‌وهوا با پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا، تاریخ شمسی، مناسبت‌های ایرانی و حافظه آفلاین. رایگان، بدون تبلیغات و بدون ردیابی.">
 <meta name="theme-color" content="#1b1236">
 <meta property="og:title" content="هواشناسی — پیش‌بینی دقیق آب و هوا">
-<meta property="og:description" content="پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا، نمودار دما و تاریخ شمسی. رایگان و بدون تبلیغات.">
+<meta property="og:description" content="پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا، نمودار دما و بارش، تاریخ شمسی و مناسبت‌های ایرانی. رایگان، بدون تبلیغات و بدون ردیابی.">
 <meta property="og:image" content="og-image.png">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/png" href="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0d0919;
@@ -29,6 +29,8 @@
     --max: 1120px;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html[lang="fa"] [data-lang="en"], html[lang="en"] [data-lang="fa"] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
@@ -43,23 +45,37 @@
     -webkit-font-smoothing: antialiased;
   }
   a { color: inherit; text-decoration: none; }
+  a:hover { color: #fff; }
+  :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; border-radius: 4px; }
   .wrap { width: min(100% - 32px, var(--max)); margin: 0 auto; }
+  .skip-link {
+    position: absolute; inset-inline-start: 16px; top: -60px; z-index: 50;
+    background: #f1ebff; color: #17102b; padding: 9px 14px; border-radius: 10px;
+    font-weight: 700; transition: top .2s ease;
+  }
+  .skip-link:focus { top: 10px; }
   header {
     position: sticky; top: 0; z-index: 20;
     backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    background: rgba(13,9,25,.55);
+    background: rgba(13,9,25,.62);
     border-bottom: 1px solid rgba(255,255,255,.07);
   }
   .nav { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 12px 0; }
   .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 1.08rem; }
   .brand img { width: 42px; height: 42px; border-radius: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
-  .nav-links { display: flex; align-items: center; gap: 20px; font-size: .92rem; color: var(--muted); }
+  .nav-links { display: flex; align-items: center; gap: 18px; font-size: .92rem; color: var(--muted); }
   .nav-links a:hover { color: var(--text); }
   .nav-cta {
     color: #1a1230 !important; background: linear-gradient(135deg, #e7ddff, #9ff1e4);
     padding: 9px 16px; border-radius: 999px; font-weight: 700;
     box-shadow: 0 8px 26px rgba(126,224,208,.22);
   }
+  .lang-toggle {
+    border: 1px solid var(--line); background: rgba(255,255,255,.055); color: var(--text);
+    padding: 8px 14px; border-radius: 999px; font: inherit; font-size: .88rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .lang-toggle:hover { border-color: rgba(126,224,208,.45); color: #fff; }
   .hero { display: grid; grid-template-columns: 1.08fr .92fr; gap: clamp(24px, 5vw, 64px); align-items: center; padding: clamp(46px, 8vw, 92px) 0 54px; }
   .eyebrow {
     display: inline-flex; align-items: center; gap: 8px; font-size: .82rem; color: var(--accent-2);
@@ -69,7 +85,7 @@
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 12px var(--accent-2); }
   h1 { font-size: clamp(2.25rem, 5.6vw, 4.15rem); line-height: 1.18; letter-spacing: -.035em; margin: 0 0 16px; font-weight: 900; }
   .grad { background: linear-gradient(110deg, #fff 10%, #cbbcff 45%, #8ff0e1 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .hero p.lead { font-size: clamp(1rem, 1.5vw, 1.16rem); color: #d6d0e8; max-width: 54ch; margin: 0 0 26px; }
+  .hero p.lead { font-size: clamp(1rem, 1.5vw, 1.16rem); color: #d6d0e8; max-width: 58ch; margin: 0 0 26px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 9px;
@@ -119,14 +135,14 @@
   .bars { display: flex; align-items: flex-end; gap: 6px; height: 58px; margin-top: 14px; padding: 0 2px; }
   .bars i { flex: 1; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, rgba(185,166,255,.95), rgba(126,224,208,.35)); }
   .badge-float {
-    position: absolute; left: 0; bottom: 34px;
+    position: absolute; inset-inline-start: 0; bottom: 34px;
     background: rgba(20,14,40,.82); border: 1px solid rgba(255,255,255,.16);
     border-radius: 15px; padding: 10px 13px; font-size: .72rem; color: #e6e0f7;
     box-shadow: 0 18px 44px rgba(0,0,0,.45); backdrop-filter: blur(12px);
   }
   .badge-float b { color: var(--accent-2); }
   section { padding: 46px 0; }
-  .section-head { max-width: 640px; margin-bottom: 26px; }
+  .section-head { max-width: 720px; margin-bottom: 26px; }
   .section-head h2 { font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.3; letter-spacing: -.025em; margin: 0 0 8px; }
   .section-head p { color: var(--muted); margin: 0; }
   .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
@@ -143,22 +159,16 @@
   }
   .card h3 { font-size: 1rem; margin: 0 0 6px; }
   .card p { color: var(--muted); font-size: .86rem; margin: 0; line-height: 1.8; }
-  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
   .shot {
-    position: relative; border-radius: 28px; overflow: hidden; border: 1px solid var(--line);
+    position: relative; border-radius: 26px; overflow: hidden; border: 1px solid var(--line);
     background: linear-gradient(160deg, rgba(38,26,70,.7), rgba(18,12,38,.9));
-    aspect-ratio: 9 / 17.5; box-shadow: 0 24px 60px rgba(0,0,0,.32);
+    aspect-ratio: 9 / 17.5; box-shadow: 0 24px 60px rgba(0,0,0,.32); margin: 0;
   }
   .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .shot.missing img { display: none; }
-  .shot.missing::after {
-    content: "به‌زودی"; position: absolute; inset: 0; display: grid; place-items: center;
-    color: var(--muted); font-size: .85rem;
-    background: radial-gradient(300px 220px at 50% 30%, rgba(150,110,255,.2), transparent 70%);
-  }
   .shot figcaption {
-    position: absolute; inset: auto 0 0 0; padding: 18px 16px 14px; font-size: .8rem;
-    color: #efeaff; background: linear-gradient(transparent, rgba(10,7,20,.9));
+    position: absolute; inset: auto 0 0 0; padding: 18px 14px 13px; font-size: .76rem;
+    color: #efeaff; background: linear-gradient(transparent, rgba(10,7,20,.92));
   }
   .cta {
     display: grid; grid-template-columns: 1.2fr .8fr; gap: 24px; align-items: center;
@@ -169,70 +179,138 @@
   .cta h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin: 0 0 8px; letter-spacing: -.025em; }
   .cta p { color: #d6d0e8; margin: 0; }
   .cta .actions { justify-content: flex-end; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 26px;
+    padding: clamp(20px, 3vw, 32px); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .split { display: grid; grid-template-columns: 1.05fr .95fr; gap: 16px; }
+  .release-list { margin: 0; padding-inline-start: 20px; color: #d9d4ea; }
+  .release-list li { margin: 8px 0; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; }
+  table { width: 100%; border-collapse: collapse; min-width: 620px; font-size: .88rem; }
+  th, td { padding: 13px 15px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+  th { color: var(--text); background: rgba(255,255,255,.05); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  td { color: #d9d4ea; }
+  .table-note { color: var(--muted); font-size: .8rem; margin: 10px 0 0; }
+  .tag {
+    display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 9px;
+    background: rgba(126,224,208,.12); border: 1px solid rgba(126,224,208,.25);
+    color: var(--accent-2); font-size: .7rem; font-weight: 700; white-space: nowrap;
+  }
+  .note {
+    background: rgba(150,110,255,.1); border: 1px solid rgba(150,110,255,.22);
+    border-radius: 16px; padding: 16px 18px; margin: 18px 0; color: #e4def6;
+  }
+  .note strong { color: #fff; }
+  code {
+    background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 6px;
+    font-size: .88em; overflow-wrap: anywhere;
+  }
+  .steps { margin: 0; padding-inline-start: 20px; color: #d9d4ea; }
+  .steps li { margin: 9px 0; }
+  details {
+    border-bottom: 1px solid var(--line); padding: 15px 0;
+  }
+  details:last-child { border-bottom: 0; }
+  summary { cursor: pointer; font-weight: 700; color: var(--text); }
+  summary::marker { color: var(--accent-2); }
+  details p { color: var(--muted); margin: 9px 0 0; }
+  .source-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+  .source {
+    border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+    background: rgba(255,255,255,.035); font-size: .84rem; color: var(--muted);
+  }
+  .source strong { display: block; color: var(--text); font-size: .9rem; margin-bottom: 2px; }
   footer { border-top: 1px solid rgba(255,255,255,.08); padding: 26px 0 40px; color: var(--muted); font-size: .86rem; }
   .foot { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; align-items: center; }
   .foot a:hover { color: var(--text); }
   @media (max-width: 960px) {
     .cards { grid-template-columns: repeat(2, 1fr); }
+    .shots { grid-template-columns: repeat(2, 1fr); }
     .hero { grid-template-columns: 1fr; padding-top: 34px; }
     .hero-art { order: -1; min-height: 320px; }
     .phone { width: min(64%, 290px); }
-    .cta { grid-template-columns: 1fr; }
+    .cta, .split { grid-template-columns: 1fr; }
     .cta .actions { justify-content: flex-start; }
-    .nav-links a:not(.nav-cta) { display: none; }
+    .nav-link { display: none; }
   }
   @media (max-width: 620px) {
-    .cards { grid-template-columns: 1fr; }
+    .cards, .source-grid { grid-template-columns: 1fr; }
     .shots { grid-template-columns: 1fr; max-width: 330px; margin: 0 auto; }
     .hero-art { min-height: 280px; }
     .badge-float { display: none; }
     .nav-cta { padding: 8px 13px; font-size: .84rem; }
+    .lang-toggle { padding: 7px 11px; font-size: .82rem; }
+    .nav { gap: 10px; }
+    .brand span { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .halo { animation: none; }
     html { scroll-behavior: auto; }
   }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "HavaShenasi",
+  "alternateName": "هواشناسی",
+  "operatingSystem": "Android 7.0+",
+  "applicationCategory": "WeatherApplication",
+  "softwareVersion": "2.3.2",
+  "description": "Bilingual Persian/English Android weather app with hourly and 7-day forecasts, air quality, Jalali dates, Iranian occasions, and offline caching.",
+  "downloadUrl": "https://github.com/rmombeni/weather-dashboard-fa/releases/tag/v2.3.2",
+  "privacyPolicy": "https://rmombeni.github.io/weather-dashboard-fa/privacy.html",
+  "author": { "@type": "Organization", "name": "Timit", "url": "https://timit.ir" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
 </head>
 <body>
+<a class="skip-link" href="#main"><span data-lang="fa">پرش به محتوا</span><span data-lang="en">Skip to content</span></a>
+
 <header>
   <div class="wrap nav">
-    <a class="brand" href="index.html">
-      <img src="logo.png" alt="نشان هواشناسی">
-      <span>هواشناسی</span>
+    <a class="brand" href="index.html" aria-label="HavaShenasi">
+      <img src="logo.png" alt="">
+      <span data-lang="fa">هواشناسی</span><span data-lang="en">HavaShenasi</span>
     </a>
-    <nav class="nav-links" aria-label="ناوبری اصلی">
-      <a href="#features">امکانات</a>
-      <a href="#screens">تصاویر</a>
-      <a href="privacy.html">حریم خصوصی</a>
-      <a href="https://github.com/rmombeni/weather-dashboard-fa" target="_blank" rel="noopener">GitHub</a>
-      <a class="nav-cta" href="https://github.com/rmombeni/weather-dashboard-fa/releases/latest">دریافت برنامه</a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a class="nav-link" href="#features"><span data-lang="fa">امکانات</span><span data-lang="en">Features</span></a>
+      <a class="nav-link" href="#screens"><span data-lang="fa">تصاویر</span><span data-lang="en">Screenshots</span></a>
+      <a class="nav-link" href="#download"><span data-lang="fa">دانلود</span><span data-lang="en">Download</span></a>
+      <a class="nav-link" href="privacy.html"><span data-lang="fa">حریم خصوصی</span><span data-lang="en">Privacy</span></a>
+      <a class="nav-link" href="https://github.com/rmombeni/weather-dashboard-fa" target="_blank" rel="noopener">GitHub</a>
+      <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch to English">English</button>
+      <a class="nav-cta" href="#download"><span data-lang="fa">دریافت برنامه</span><span data-lang="en">Get the app</span></a>
     </nav>
   </div>
 </header>
 
-<main>
+<main id="main">
   <div class="wrap">
     <section class="hero" aria-labelledby="hero-title">
       <div>
-        <span class="eyebrow"><span class="dot"></span> نسخه ۲.۲ — طراحی تازه، دقت بیشتر</span>
-        <h1 id="hero-title">هوای امروز،<br><span class="grad">دقیق و خوانا.</span></h1>
-        <p class="lead">
-          هواشناسی پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا، نمودار دما و تاریخ شمسی را در یک رابط شیشه‌ای آرام و فارسی کنار هم می‌گذارد.
-          رایگان، بدون تبلیغات و با حافظه آفلاین.
+        <span class="eyebrow"><span class="dot"></span> <span data-lang="fa">نسخه ۲.۳.۲ · ساخت ۷ — طراحی تازه، جزئیات خواناتر</span><span data-lang="en">Version 2.3.2 · Build 7 — refreshed design, clearer details</span></span>
+        <h1 id="hero-title"><span data-lang="fa">هوای امروز،<br><span class="grad">دقیق و خوانا.</span></span><span data-lang="en">Today's weather,<br><span class="grad">clear and precise.</span></span></h1>
+        <p class="lead" data-lang="fa">
+          هواشناسی پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا، نمودار دما و بارش، تاریخ شمسی و مناسبت‌های ایرانی و تعطیلات شمسی را در یک رابط شیشه‌ای آرام کنار هم می‌گذارد.
+          دوزبانه، رایگان، بدون حساب کاربری، تبلیغات یا ردیابی.
+        </p>
+        <p class="lead" data-lang="en">
+          HavaShenasi brings hourly and 7-day forecasts, air quality, temperature and precipitation charts, Jalali dates, and Iranian occasions and Jalali holidays into one calm glass interface.
+          Bilingual, free, with no account, ads, or tracking.
         </p>
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/rmombeni/weather-dashboard-fa/releases/latest">
-            دریافت برای اندروید
-            <span aria-hidden="true">↓</span>
-          </a>
-          <a class="btn btn-ghost" href="privacy.html">حریم خصوصی</a>
+          <a class="btn btn-primary" href="#download"><span data-lang="fa">دریافت برای اندروید</span><span data-lang="en">Download for Android</span> <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-ghost" href="privacy.html"><span data-lang="fa">سیاست حریم خصوصی</span><span data-lang="en">Privacy policy</span></a>
         </div>
         <div class="meta">
-          <span><b class="tick">✓</b> بدون حساب کاربری</span>
-          <span><b class="tick">✓</b> بدون تبلیغات</span>
-          <span><b class="tick">✓</b> بدون ردیابی</span>
-          <span><b class="tick">✓</b> پشتیبانی آفلاین</span>
+          <span><b class="tick">✓</b> <span data-lang="fa">بدون حساب کاربری</span><span data-lang="en">No account</span></span>
+          <span><b class="tick">✓</b> <span data-lang="fa">بدون تبلیغات</span><span data-lang="en">No ads</span></span>
+          <span><b class="tick">✓</b> <span data-lang="fa">بدون ردیابی</span><span data-lang="en">No tracking</span></span>
+          <span><b class="tick">✓</b> <span data-lang="fa">حافظه آفلاین</span><span data-lang="en">Offline cache</span></span>
         </div>
       </div>
 
@@ -241,16 +319,16 @@
         <div class="phone">
           <div class="notch"></div>
           <div class="app-head">
-            <div class="app-name"><img src="logo.png" alt=""> هواشناسی</div>
+            <div class="app-name"><img src="logo.png" alt=""> <span data-lang="fa">هواشناسی</span><span data-lang="en">HavaShenasi</span></div>
             <div class="gear"></div>
           </div>
-          <div class="city">تهران، ایران</div>
-          <div class="temp">۲۴<sup>°</sup></div>
-          <div class="cond">نیمه‌ابری · احساس ۲۲° · رطوبت ۴۱٪</div>
+          <div class="city"><span data-lang="fa">تهران، ایران</span><span data-lang="en">Tehran, Iran</span></div>
+          <div class="temp"><span data-lang="fa">۲۴</span><span data-lang="en">24</span><sup>°</sup></div>
+          <div class="cond"><span data-lang="fa">نیمه‌ابری · احساس ۲۲° · رطوبت ۴۱٪</span><span data-lang="en">Partly cloudy · Feels 22° · Humidity 41%</span></div>
           <div class="mini-grid">
-            <div class="mini"><b>۱۲ km/h</b><span>باد</span></div>
-            <div class="mini"><b>۱۰ km</b><span>دید</span></div>
-            <div class="mini"><b>۳۸</b><span>کیفیت هوا</span></div>
+            <div class="mini"><b><span data-lang="fa">۱۲ km/h</span><span data-lang="en">12 km/h</span></b><span data-lang="fa">باد</span><span data-lang="en">Wind</span></div>
+            <div class="mini"><b><span data-lang="fa">۱۰ km</span><span data-lang="en">10 km</span></b><span data-lang="fa">دید</span><span data-lang="en">Visibility</span></div>
+            <div class="mini"><b><span data-lang="fa">۳۸</span><span data-lang="en">38</span></b><span data-lang="fa">کیفیت هوا</span><span data-lang="en">Air quality</span></div>
           </div>
           <div class="bars">
             <i style="height:42%"></i><i style="height:58%"></i><i style="height:48%"></i>
@@ -259,89 +337,319 @@
             <i style="height:66%"></i><i style="height:50%"></i><i style="height:40%"></i>
           </div>
         </div>
-        <div class="badge-float">به‌روزرسانی خودکار <b>هر ۱۵ دقیقه</b></div>
+        <div class="badge-float"><span data-lang="fa">به‌روزرسانی هوشمند <b>هنگام بازگشت</b></span><span data-lang="en">Smart refresh <b>when you return</b></span></div>
       </div>
     </section>
 
     <section id="features" aria-labelledby="features-title">
       <div class="section-head">
-        <h2 id="features-title">هر چیزی که برای برنامه‌ریزی روز لازم دارید</h2>
-        <p>اطلاعات فشرده، بدون شلوغی. همه‌چیز در یک نگاه، با تایپوگرافی فارسی و اعداد خوانا.</p>
+        <h2 id="features-title"><span data-lang="fa">هر چیزی که برای برنامه‌ریزی روز لازم دارید</span><span data-lang="en">Everything you need to plan the day</span></h2>
+        <p data-lang="fa">اطلاعات فشرده و خوانا، بدون شلوغی. همه‌چیز در یک نگاه، با تایپوگرافی فارسی و اعداد خوانا.</p>
+        <p data-lang="en">Compact, readable information without the clutter. Everything at a glance, with clean Persian and Latin typography.</p>
       </div>
       <div class="cards">
         <article class="card">
-          <div class="ico">🌤</div>
-          <h3>پیش‌بینی ساعتی و ۷ روزه</h3>
-          <p>دما، بارش، باد و رطوبت برای ساعت‌های پیش‌رو و هفت روز آینده.</p>
+          <div class="ico">🌡️</div>
+          <h3><span data-lang="fa">وضعیت لحظه‌ای</span><span data-lang="en">Current conditions</span></h3>
+          <p data-lang="fa">دما، دمای محسوس، رطوبت، باد، فشار، دید و شاخص UV در یک کارت خوانا.</p>
+          <p data-lang="en">Temperature, feels-like, humidity, wind, pressure, visibility, and UV in one readable card.</p>
+        </article>
+        <article class="card">
+          <div class="ico">⏱️</div>
+          <h3><span data-lang="fa">پیش‌بینی ساعتی و ۷ روزه</span><span data-lang="en">Hourly and 7-day forecasts</span></h3>
+          <p data-lang="fa">پیش‌بینی ۲۴ ساعت آینده و تا هفت روز، همراه با جزئیات کامل هر روز.</p>
+          <p data-lang="en">The next 24 hours and up to seven days, with full details for every day.</p>
         </article>
         <article class="card">
           <div class="ico">📈</div>
-          <h3>نمودار دما و بارش</h3>
-          <p>روند دما و احتمال بارش را در یک نمودار تمیز و قابل خواندن ببینید.</p>
+          <h3><span data-lang="fa">نمودار دما و بارش</span><span data-lang="en">Temperature and rain charts</span></h3>
+          <p data-lang="fa">روند دما و احتمال بارش را در یک نمودار تمیز و قابل خواندن ببینید.</p>
+          <p data-lang="en">See temperature trends and precipitation probability in one clean, readable chart.</p>
         </article>
         <article class="card">
           <div class="ico">🍃</div>
-          <h3>کیفیت هوا</h3>
-          <p>شاخص AQI، PM2.5 و PM10 همراه با راهنمای ساده برای فعالیت بیرون.</p>
+          <h3><span data-lang="fa">کیفیت هوا</span><span data-lang="en">Air quality</span></h3>
+          <p data-lang="fa">شاخص AQI اروپایی و آمریکایی، PM2.5، PM10، جزئیات آلاینده‌ها و راهنمای فعالیت بیرون.</p>
+          <p data-lang="en">European and US AQI, PM2.5, PM10, pollutant details, and simple outdoor guidance.</p>
+        </article>
+        <article class="card">
+          <div class="ico">🌙</div>
+          <h3><span data-lang="fa">خورشید و ماه</span><span data-lang="en">Sun and moon</span></h3>
+          <p data-lang="fa">طلوع و غروب خورشید، مدت روز، فاز ماه و درصد روشنایی ماه.</p>
+          <p data-lang="en">Sunrise and sunset, day length, moon phase, and moon illumination.</p>
         </article>
         <article class="card">
           <div class="ico">📅</div>
-          <h3>تاریخ شمسی</h3>
-          <p>روزها و ساعت‌ها با تقویم جلالی و قالب فارسی، بدون تبدیل دستی.</p>
+          <h3><span data-lang="fa">تاریخ و قالب‌ها</span><span data-lang="en">Dates and formats</span></h3>
+          <p data-lang="fa">تاریخ شمسی و میلادی، اعداد فارسی یا لاتین، ساعت ۱۲ یا ۲۴ ساعته.</p>
+          <p data-lang="en">Jalali and Gregorian dates, Persian or Latin digits, and 12- or 24-hour time.</p>
         </article>
         <article class="card">
-          <div class="ico">🏙</div>
-          <h3>چند شهر، یک نگاه</h3>
-          <p>شهرهای منتخب را ذخیره کنید و وضعیت خلاصه هرکدام را ببینید.</p>
+          <div class="ico">🎉</div>
+          <h3><span data-lang="fa">مناسبت‌های ایرانی</span><span data-lang="en">Iranian occasions</span></h3>
+          <p data-lang="fa">مناسبت‌ها و تعطیلات شمسی از holidayapi.ir و کاتالوگ محلی، با تب پیش‌رو و گذشته و کش ماهانه.</p>
+          <p data-lang="en">Iranian occasions and Jalali holidays from holidayapi.ir plus a local catalog, with upcoming/past tabs and monthly caching.</p>
         </article>
         <article class="card">
-          <div class="ico">📍</div>
-          <h3>موقعیت من</h3>
-          <p>با اجازه شما، هوای شهر فعلی را بدون جست‌وجو دریافت کنید.</p>
+          <div class="ico">🏙️</div>
+          <h3><span data-lang="fa">شهرها و موقعیت</span><span data-lang="en">Cities and location</span></h3>
+          <p data-lang="fa">جست‌وجوی دوزبانه شهر، ذخیره شهرها، خلاصه وضعیت هر شهر و موقعیت فعلی با اجازه شما.</p>
+          <p data-lang="en">Bilingual city search, saved cities with summary cards, and current location with your permission.</p>
         </article>
         <article class="card">
           <div class="ico">🌐</div>
-          <h3>فارسی و انگلیسی</h3>
-          <p>رابط دوزبانه با چیدمان راست‌به‌چپ و چپ‌به‌راست، در یک برنامه.</p>
+          <h3><span data-lang="fa">دوزبانه و راست‌به‌چپ</span><span data-lang="en">Bilingual and RTL/LTR</span></h3>
+          <p data-lang="fa">رابط کامل فارسی و انگلیسی با چیدمان خودکار راست‌به‌چپ و چپ‌به‌راست و فونت وزیرمتن.</p>
+          <p data-lang="en">Full Persian and English UI with automatic RTL/LTR layout and the Vazirmatn typeface.</p>
+        </article>
+        <article class="card">
+          <div class="ico">🌗</div>
+          <h3><span data-lang="fa">تم و واحدها</span><span data-lang="en">Themes and units</span></h3>
+          <p data-lang="fa">تم روشن، تیره یا هماهنگ با گوشی؛ واحد متریک یا امپریال؛ همه انتخاب‌ها ذخیره می‌شوند.</p>
+          <p data-lang="en">Light, dark, or system theme; metric or imperial units; all choices are saved.</p>
+        </article>
+        <article class="card">
+          <div class="ico">🛰️</div>
+          <h3><span data-lang="fa">منبع داده قابل انتخاب</span><span data-lang="en">Selectable data source</span></h3>
+          <p data-lang="fa">Open-Meteo ترکیبی، ECMWF، ICON یا wttr.in؛ با نمایش شفاف تفاوت پوشش پیش‌بینی.</p>
+          <p data-lang="en">Open-Meteo Best Match, ECMWF, ICON, or wttr.in, with clear information about each source's forecast range.</p>
         </article>
         <article class="card">
           <div class="ico">📴</div>
-          <h3>آفلاین و سبک</h3>
-          <p>آخرین پیش‌بینی در حافظه می‌ماند تا بدون اینترنت هم ببینید.</p>
+          <h3><span data-lang="fa">آفلاین و خصوصی</span><span data-lang="en">Offline and private</span></h3>
+          <p data-lang="fa">آخرین پیش‌بینی در حافظه می‌ماند، ارتباط‌ها HTTPS است و هیچ حساب، تبلیغ یا ردیابی وجود ندارد.</p>
+          <p data-lang="en">The last forecast stays cached, all requests use HTTPS, and there is no account, advertising, or tracking.</p>
         </article>
       </div>
     </section>
 
     <section id="screens" aria-labelledby="screens-title">
       <div class="section-head">
-        <h2 id="screens-title">آرام، خوانا، آماده استفاده</h2>
-        <p>رابط شیشه‌ای تیره با کنتراست بالا؛ ساخته‌شده برای خواندن سریع در نور روز و شب.</p>
+        <h2 id="screens-title"><span data-lang="fa">آرام، خوانا، آماده استفاده</span><span data-lang="en">Calm, readable, ready to use</span></h2>
+        <p data-lang="fa">رابط شیشه‌ای تیره با کنتراست بالا؛ ساخته‌شده برای خواندن سریع در نور روز و شب.</p>
+        <p data-lang="en">A dark glass interface with high contrast, built for quick reading in daylight and at night.</p>
       </div>
       <div class="shots">
         <figure class="shot">
-          <img src="screenshots/01-home.png" alt="صفحه اصلی هواشناسی" loading="lazy" onload="this.parentElement.classList.remove('missing')" onerror="this.parentElement.classList.add('missing')">
-          <figcaption>صفحه اصلی — وضعیت لحظه‌ای</figcaption>
+          <img src="screenshots/01-home.png" alt="HavaShenasi home screen" loading="lazy">
+          <figcaption><span data-lang="fa">صفحه اصلی — وضعیت لحظه‌ای</span><span data-lang="en">Home — current conditions</span></figcaption>
         </figure>
         <figure class="shot">
-          <img src="screenshots/02-forecast.png" alt="پیش‌بینی ساعتی و روزانه" loading="lazy" onload="this.parentElement.classList.remove('missing')" onerror="this.parentElement.classList.add('missing')">
-          <figcaption>پیش‌بینی ساعتی و ۷ روزه</figcaption>
+          <img src="screenshots/02-forecast.png" alt="HavaShenasi hourly and daily forecast" loading="lazy">
+          <figcaption><span data-lang="fa">پیش‌بینی ساعتی و ۷ روزه</span><span data-lang="en">Hourly and 7-day forecast</span></figcaption>
         </figure>
         <figure class="shot">
-          <img src="screenshots/03-cities.png" alt="مدیریت شهرها" loading="lazy" onload="this.parentElement.classList.remove('missing')" onerror="this.parentElement.classList.add('missing')">
-          <figcaption>شهرها — جست‌وجو و ذخیره</figcaption>
+          <img src="screenshots/03-cities.png" alt="HavaShenasi saved cities" loading="lazy">
+          <figcaption><span data-lang="fa">شهرها — جست‌وجو و ذخیره</span><span data-lang="en">Cities — search and save</span></figcaption>
         </figure>
+        <figure class="shot">
+          <img src="screenshots/04-settings.png" alt="HavaShenasi settings" loading="lazy">
+          <figcaption><span data-lang="fa">تنظیمات — زبان، تم، واحد و منبع</span><span data-lang="en">Settings — language, theme, units, source</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="whats-new" aria-labelledby="new-title">
+      <div class="split">
+        <div class="panel">
+          <div class="section-head" style="margin-bottom:16px">
+            <h2 id="new-title"><span data-lang="fa">تازه در نسخه ۲.۳.۲</span><span data-lang="en">New in version 2.3.2</span></h2>
+            <p data-lang="fa">انتشار ۱۲ آذر ۱۴۰۵ — ۳ دسامبر ۲۰۲۶</p>
+            <p data-lang="en">Released 3 December 2026</p>
+          </div>
+          <ul class="release-list" data-lang="fa">
+            <li>حذف نوشته‌های تکراری «داده‌ها از…» و «جست‌وجوی شهر…» از پایین صفحات.</li>
+            <li>حذف «ساخته‌شده با Flutter» از تنظیمات و «کتابخانه‌های متن‌باز» از صفحه درباره.</li>
+            <li>بازطراحی صفحه مناسبت‌ها با دو تب «پیش‌رو» و «گذشته» و چیدمان ساده‌تر.</li>
+            <li>بازطراحی کامل صفحه پیش‌بینی با هدر یکپارچه، کارت روز، کارت‌های راهنما، نمودار یکپارچه و انتخاب‌گر روز مدرن.</li>
+            <li>مدرن‌سازی «جزئیات بیشتر» در صفحه اصلی و پیش‌بینی با کارت‌های سه‌ستونه، حلقه‌های داده و قطب‌نمای باد.</li>
+            <li>بهبود شیت جزئیات ساعتی برای نمایش ساعت‌های روز انتخاب‌شده.</li>
+          </ul>
+          <ul class="release-list" data-lang="en">
+            <li>Removed redundant “Data from…” and “City search…” notes from page bottoms.</li>
+            <li>Removed “Made with Flutter” from Settings and “open-source licenses” from About.</li>
+            <li>Redesigned the Occasions page with Upcoming and Past tabs and a simpler layout.</li>
+            <li>Fully redesigned the Forecast page with a unified header, day hero, tip cards, unified chart, and modern day selector.</li>
+            <li>Modernized “More details” on Home and Forecast with three-column cards, data rings, and a wind compass.</li>
+            <li>Improved the hourly details sheet to show the selected day's hours.</li>
+          </ul>
+          <div class="actions" style="margin-top:18px">
+            <a class="btn btn-ghost" href="https://github.com/rmombeni/weather-dashboard-fa/releases/tag/v2.3.2" target="_blank" rel="noopener"><span data-lang="fa">یادداشت‌های انتشار</span><span data-lang="en">Release notes</span></a>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="section-head" style="margin-bottom:16px">
+            <h2><span data-lang="fa">مشخصات فنی</span><span data-lang="en">Technical details</span></h2>
+            <p data-lang="fa">همه‌چیز درباره نسخه، پلتفرم و حریم خصوصی.</p>
+            <p data-lang="en">Everything about the version, platform, and privacy.</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr><th><span data-lang="fa">نسخه</span><span data-lang="en">Version</span></th><td>2.3.2 <span data-lang="fa">(ساخت ۷)</span><span data-lang="en">(build 7)</span></td></tr>
+                <tr><th><span data-lang="fa">بسته</span><span data-lang="en">Package</span></th><td><code>ir.timit.weather_dashboard_fa</code></td></tr>
+                <tr><th><span data-lang="fa">سیستم‌عامل</span><span data-lang="en">Platform</span></th><td><span data-lang="fa">اندروید ۷.۰ (API 24) یا جدیدتر</span><span data-lang="en">Android 7.0 (API 24) or newer</span></td></tr>
+                <tr><th><span data-lang="fa">هدف API</span><span data-lang="en">Target API</span></th><td>35</td></tr>
+                <tr><th><span data-lang="fa">زبان‌ها</span><span data-lang="en">Languages</span></th><td><span data-lang="fa">فارسی و انگلیسی، RTL/LTR</span><span data-lang="en">Persian and English, RTL/LTR</span></td></tr>
+                <tr><th><span data-lang="fa">مجوزها</span><span data-lang="en">Permissions</span></th><td><span data-lang="fa">اینترنت؛ موقعیت تقریبی اختیاری</span><span data-lang="en">Internet; optional coarse location</span></td></tr>
+                <tr><th><span data-lang="fa">حافظه</span><span data-lang="en">Storage</span></th><td><span data-lang="fa">محلی روی دستگاه، بدون همگام‌سازی ابری</span><span data-lang="en">Local on-device storage, no cloud sync</span></td></tr>
+                <tr><th><span data-lang="fa">مجوز نرم‌افزار</span><span data-lang="en">License</span></th><td>MIT</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" aria-labelledby="download-title">
+      <div class="section-head">
+        <h2 id="download-title"><span data-lang="fa">دانلود و نصب</span><span data-lang="en">Download and install</span></h2>
+        <p data-lang="fa">نسخه ۲.۳.۲ را از GitHub Releases دریافت کنید. برای بیشتر گوشی‌های امروزی، بسته arm64-v8a مناسب است.</p>
+        <p data-lang="en">Get version 2.3.2 from GitHub Releases. For most modern phones, choose the arm64-v8a package.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-lang="fa">معماری</span><span data-lang="en">Architecture</span></th>
+              <th><span data-lang="fa">مناسب برای</span><span data-lang="en">Best for</span></th>
+              <th><span data-lang="fa">حجم</span><span data-lang="en">Size</span></th>
+              <th><span data-lang="fa">دریافت</span><span data-lang="en">Download</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>arm64-v8a</code> <span class="tag"><span data-lang="fa">پیشنهادی</span><span data-lang="en">Recommended</span></span></td>
+              <td><span data-lang="fa">اکثر گوشی‌های ۶۴ بیتی اندروید</span><span data-lang="en">Most 64-bit Android phones</span></td>
+              <td>~18.4 MB</td>
+              <td><a href="https://github.com/rmombeni/weather-dashboard-fa/releases/download/v2.3.2/app-arm64-v8a-release.apk"><span data-lang="fa">دانلود APK</span><span data-lang="en">Download APK</span></a></td>
+            </tr>
+            <tr>
+              <td><code>armeabi-v7a</code></td>
+              <td><span data-lang="fa">گوشی‌های ۳۲ بیتی قدیمی‌تر</span><span data-lang="en">Older 32-bit phones</span></td>
+              <td>~16.1 MB</td>
+              <td><a href="https://github.com/rmombeni/weather-dashboard-fa/releases/download/v2.3.2/app-armeabi-v7a-release.apk"><span data-lang="fa">دانلود APK</span><span data-lang="en">Download APK</span></a></td>
+            </tr>
+            <tr>
+              <td><code>x86_64</code></td>
+              <td><span data-lang="fa">شبیه‌سازها و دستگاه‌های x86_64</span><span data-lang="en">Emulators and x86_64 devices</span></td>
+              <td>~19.6 MB</td>
+              <td><a href="https://github.com/rmombeni/weather-dashboard-fa/releases/download/v2.3.2/app-x86_64-release.apk"><span data-lang="fa">دانلود APK</span><span data-lang="en">Download APK</span></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note"><span data-lang="fa">مجموع چک‌سام‌ها:</span><span data-lang="en">Checksums:</span> <a href="https://github.com/rmombeni/weather-dashboard-fa/releases/download/v2.3.2/SHA256SUMS.txt">SHA256SUMS.txt</a></p>
+
+      <div class="split" style="margin-top:16px">
+        <div class="panel">
+          <h3 style="margin-top:0"><span data-lang="fa">نصب در چند قدم</span><span data-lang="en">Install in a few steps</span></h3>
+          <ol class="steps" data-lang="fa">
+            <li>بسته <code>arm64-v8a</code> را دانلود کنید.</li>
+            <li>اگر اندروید اجازه نصب از منبع ناشناس را خواست، برای فایل‌بازکن یا مرورگر خود فعال کنید.</li>
+            <li>فایل APK را باز و نصب کنید.</li>
+            <li>در اولین اجرا، زبان و شهر را انتخاب کنید. دسترسی موقعیت کاملاً اختیاری است.</li>
+            <li>برای بررسی سلامت فایل، مقدار SHA-256 را با فایل <code>SHA256SUMS.txt</code> مقایسه کنید.</li>
+          </ol>
+          <ol class="steps" data-lang="en">
+            <li>Download the <code>arm64-v8a</code> package.</li>
+            <li>If Android asks, allow installs from your browser or file manager for this one file.</li>
+            <li>Open the APK and install it.</li>
+            <li>On first launch, choose your language and city. Location access is completely optional.</li>
+            <li>To check file integrity, compare its SHA-256 value with <code>SHA256SUMS.txt</code>.</li>
+          </ol>
+          <p class="table-note" data-lang="fa">نیازمندی: اندروید ۷.۰ (API 24) یا جدیدتر. برنامه با اینترنت نصب می‌شود؛ پیش‌بینی اولیه به اتصال نیاز دارد.</p>
+          <p class="table-note" data-lang="en">Requirement: Android 7.0 (API 24) or newer. The app installs without internet, but the first forecast needs a connection.</p>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0"><span data-lang="fa">حریم خصوصی در یک نگاه</span><span data-lang="en">Privacy at a glance</span></h3>
+          <ul class="release-list" data-lang="fa">
+            <li>بدون حساب کاربری، تبلیغات، تحلیل رفتار یا ردیابی.</li>
+            <li>موقعیت تقریبی فقط با اجازه شما و هرگز در پس‌زمینه.</li>
+            <li>تنظیمات، شهرها و کش فقط روی دستگاه شما ذخیره می‌شوند.</li>
+            <li>همه درخواست‌های شبکه از HTTPS استفاده می‌کنند.</li>
+            <li>هیچ سرور واسط یا پایگاه داده کاربران وجود ندارد.</li>
+          </ul>
+          <ul class="release-list" data-lang="en">
+            <li>No account, ads, analytics, or tracking.</li>
+            <li>Coarse location only with your permission, never in the background.</li>
+            <li>Settings, saved cities, and cache stay on your device.</li>
+            <li>All network requests use HTTPS.</li>
+            <li>There is no intermediary server or user database.</li>
+          </ul>
+          <div class="note"><span data-lang="fa"><strong>بیشتر بدانید:</strong> جزئیات کامل داده‌ها، مجوزها و سرویس‌های شخص ثالث در <a href="privacy.html">سیاست حریم خصوصی</a> آمده است.</span><span data-lang="en"><strong>Learn more:</strong> full details about data, permissions, and third-party services are in the <a href="privacy.html">privacy policy</a>.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="data" aria-labelledby="data-title">
+      <div class="section-head">
+        <h2 id="data-title"><span data-lang="fa">منابع داده</span><span data-lang="en">Data sources</span></h2>
+        <p data-lang="fa">برنامه داده را مستقیم و امن از سرویس‌های زیر می‌گیرد. هر سرویس سیاست حریم خصوصی خود را دارد.</p>
+        <p data-lang="en">The app fetches data directly and securely from the services below. Each service has its own privacy policy.</p>
+      </div>
+      <div class="panel">
+        <div class="source-grid">
+          <div class="source"><strong>Open-Meteo</strong><span data-lang="fa">پیش‌بینی هوا، کیفیت هوا و جست‌وجوی شهر</span><span data-lang="en">Weather forecast, air quality, and city search</span></div>
+          <div class="source"><strong>ECMWF / ICON</strong><span data-lang="fa">مدل‌های جایگزین پیش‌بینی از طریق Open-Meteo</span><span data-lang="en">Alternative forecast models through Open-Meteo</span></div>
+          <div class="source"><strong>wttr.in</strong><span data-lang="fa">منبع اختیاری پیش‌بینی ۳ روزه</span><span data-lang="en">Optional 3-day forecast source</span></div>
+          <div class="source"><strong>Nominatim / OpenStreetMap</strong><span data-lang="fa">تبدیل مختصات به نام شهر</span><span data-lang="en">Turning coordinates into a city name</span></div>
+          <div class="source"><strong>holidayapi.ir</strong><span data-lang="fa">مناسبت‌ها و تعطیلات شمسی</span><span data-lang="en">Iranian occasions and Jalali holidays</span></div>
+          <div class="source"><strong><span data-lang="fa">کاتالوگ محلی</span><span data-lang="en">Local catalog</span></strong><span data-lang="fa">مناسبت‌های داخلی برای کارکرد بهتر آفلاین</span><span data-lang="en">Built-in occasions for better offline coverage</span></div>
+        </div>
+        <p class="table-note" data-lang="fa">ارتباط با همه سرویس‌ها از HTTPS انجام می‌شود و اتصال غیرامن در برنامه غیرفعال است.</p>
+        <p class="table-note" data-lang="en">All service requests use HTTPS, and cleartext traffic is disabled in the app.</p>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <h2 id="faq-title"><span data-lang="fa">پرسش‌های رایج</span><span data-lang="en">Common questions</span></h2>
+      </div>
+      <div class="panel">
+        <details>
+          <summary><span data-lang="fa">آیا هواشناسی رایگان است؟</span><span data-lang="en">Is HavaShenasi free?</span></summary>
+          <p data-lang="fa">بله. برنامه رایگان است و تبلیغات، خرید درون‌برنامه‌ای یا حساب کاربری ندارد.</p>
+          <p data-lang="en">Yes. The app is free and has no ads, in-app purchases, or user account.</p>
+        </details>
+        <details>
+          <summary><span data-lang="fa">آیا بدون اینترنت کار می‌کند؟</span><span data-lang="en">Does it work offline?</span></summary>
+          <p data-lang="fa">آخرین پیش‌بینی و داده‌های ذخیره‌شده در حالت آفلاین نمایش داده می‌شوند، اما برای دریافت داده تازه به اینترنت نیاز است.</p>
+          <p data-lang="en">The last forecast and cached data remain available offline, but fresh data requires an internet connection.</p>
+        </details>
+        <details>
+          <summary><span data-lang="fa">آیا موقعیت من ردیابی می‌شود؟</span><span data-lang="en">Does the app track my location?</span></summary>
+          <p data-lang="fa">نه. موقعیت تقریبی فقط وقتی «موقعیت من» را انتخاب کنید درخواست می‌شود، در پس‌زمینه استفاده نمی‌شود و می‌توانید به‌جای آن شهر را جست‌وجو کنید.</p>
+          <p data-lang="en">No. Coarse location is requested only when you choose “Use my location”, is never used in the background, and you can search for a city instead.</p>
+        </details>
+        <details>
+          <summary><span data-lang="fa">چرا چند فایل APK وجود دارد؟</span><span data-lang="en">Why are there multiple APK files?</span></summary>
+          <p data-lang="fa">هر فایل برای معماری پردازنده متفاوتی ساخته شده است تا حجم نصب کمتر شود. برای بیشتر گوشی‌ها arm64-v8a را انتخاب کنید.</p>
+          <p data-lang="en">Each file targets a different CPU architecture to keep the download smaller. Choose arm64-v8a for most phones.</p>
+        </details>
+        <details>
+          <summary><span data-lang="fa">داده‌ها از کجا می‌آیند؟</span><span data-lang="en">Where does the data come from?</span></summary>
+          <p data-lang="fa">پیش‌بینی و کیفیت هوا از Open-Meteo، منبع اختیاری از wttr.in، ژئوکدینگ معکوس از Nominatim و مناسبت‌ها از holidayapi.ir و کاتالوگ محلی.</p>
+          <p data-lang="en">Forecasts and air quality come from Open-Meteo, an optional source from wttr.in, reverse geocoding from Nominatim, and occasions from holidayapi.ir plus a local catalog.</p>
+        </details>
+        <details>
+          <summary><span data-lang="fa">چرا پیش‌بینی خودکار به‌روز نمی‌شود؟</span><span data-lang="en">Why doesn't the forecast refresh constantly?</span></summary>
+          <p data-lang="fa">وقتی به برنامه برمی‌گردید، اگر داده قدیمی‌تر از ۱۵ دقیقه باشد تازه می‌شود. همچنین می‌توانید با کشیدن صفحه یا دکمه به‌روزرسانی، داده را دستی تازه کنید.</p>
+          <p data-lang="en">When you return to the app, it refreshes data older than 15 minutes. You can also pull to refresh or use the refresh action at any time.</p>
+        </details>
       </div>
     </section>
 
     <section aria-labelledby="cta-title">
       <div class="cta">
         <div>
-          <h2 id="cta-title">امروز هواشناسی را نصب کنید</h2>
-          <p>رایگان، بدون تبلیغات، بدون ثبت‌نام. فقط هوا — دقیق و مرتب.</p>
+          <h2 id="cta-title"><span data-lang="fa">امروز هواشناسی را نصب کنید</span><span data-lang="en">Install HavaShenasi today</span></h2>
+          <p data-lang="fa">رایگان، بدون تبلیغات، بدون ثبت‌نام. فقط هوا — دقیق و مرتب.</p>
+          <p data-lang="en">Free, no ads, no sign-up. Just the weather — accurate and organized.</p>
         </div>
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/rmombeni/weather-dashboard-fa/releases/latest">دریافت نسخه اندروید</a>
-          <a class="btn btn-ghost" href="mailto:info@timit.ir">پشتیبانی</a>
+          <a class="btn btn-primary" href="#download"><span data-lang="fa">دریافت نسخه اندروید</span><span data-lang="en">Get the Android app</span></a>
+          <a class="btn btn-ghost" href="mailto:info@timit.ir"><span data-lang="fa">پشتیبانی</span><span data-lang="en">Support</span></a>
         </div>
       </div>
     </section>
@@ -350,13 +658,69 @@
 
 <footer>
   <div class="wrap foot">
-    <span>© ۱۴۰۵ هواشناسی — ساخته‌شده توسط Timit</span>
+    <span><span data-lang="fa">© ۱۴۰۵ هواشناسی — ساخته‌شده توسط Timit</span><span data-lang="en">© 2026 HavaShenasi — built by Timit</span></span>
     <span>
-      <a href="privacy.html">حریم خصوصی</a> ·
+      <a href="privacy.html"><span data-lang="fa">حریم خصوصی</span><span data-lang="en">Privacy</span></a> ·
       <a href="https://github.com/rmombeni/weather-dashboard-fa" target="_blank" rel="noopener">GitHub</a> ·
-      <a href="mailto:info@timit.ir">info@timit.ir</a>
+      <a href="mailto:info@timit.ir">info@timit.ir</a> ·
+      <span data-lang="fa">نسخه ۲.۳.۲</span><span data-lang="en">Version 2.3.2</span>
     </span>
   </div>
 </footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var button = document.getElementById('langToggle');
+  var meta = document.querySelector('meta[name="description"]');
+  var ogTitle = document.querySelector('meta[property="og:title"]');
+  var ogDesc = document.querySelector('meta[property="og:description"]');
+  var key = 'hava-docs-lang';
+  var copy = {
+    fa: {
+      title: 'هواشناسی — پیش‌بینی دقیق آب و هوا',
+      desc: 'هواشناسی، اپلیکیشن دوزبانه فارسی/انگلیسی آب‌وهوا با پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا، تاریخ شمسی، مناسبت‌های ایرانی و حافظه آفلاین. رایگان، بدون تبلیغات و بدون ردیابی.',
+      ogTitle: 'هواشناسی — پیش‌بینی دقیق آب و هوا',
+      ogDesc: 'پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا، نمودار دما و بارش، تاریخ شمسی و مناسبت‌های ایرانی. رایگان، بدون تبلیغات و بدون ردیابی.',
+      toggle: 'English',
+      aria: 'Switch to English'
+    },
+    en: {
+      title: 'HavaShenasi — Accurate Weather Forecasts',
+      desc: 'HavaShenasi is a bilingual Persian/English weather app with hourly and 7-day forecasts, air quality, Jalali dates, Iranian occasions, and offline caching. Free, no ads, no tracking.',
+      ogTitle: 'HavaShenasi — Accurate Weather Forecasts',
+      ogDesc: 'Hourly and 7-day forecasts, air quality, temperature and rain charts, Jalali dates, and Iranian occasions. Free, no ads, no tracking.',
+      toggle: 'فارسی',
+      aria: 'تغییر به فارسی'
+    }
+  };
+
+  function apply(lang, persist) {
+    if (lang !== 'fa' && lang !== 'en') lang = 'fa';
+    root.lang = lang;
+    root.dir = lang === 'fa' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-lang]').forEach(function (el) {
+      el.hidden = el.getAttribute('data-lang') !== lang;
+    });
+    document.title = copy[lang].title;
+    if (meta) meta.setAttribute('content', copy[lang].desc);
+    if (ogTitle) ogTitle.setAttribute('content', copy[lang].ogTitle);
+    if (ogDesc) ogDesc.setAttribute('content', copy[lang].ogDesc);
+    button.textContent = copy[lang].toggle;
+    button.setAttribute('aria-label', copy[lang].aria);
+    button.setAttribute('lang', lang === 'fa' ? 'en' : 'fa');
+    if (persist) {
+      try { localStorage.setItem(key, lang); } catch (e) {}
+    }
+  }
+
+  var stored = null;
+  try { stored = localStorage.getItem(key); } catch (e) {}
+  apply(stored === 'en' || stored === 'fa' ? stored : 'fa', false);
+  button.addEventListener('click', function () {
+    apply(root.lang === 'fa' ? 'en' : 'fa', true);
+  });
+})();
+</script>
 </body>
 </html>

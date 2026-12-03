@@ -4,12 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>سیاست حریم خصوصی — هواشناسی</title>
-<meta name="description" content="سیاست حریم خصوصی برنامه هواشناسی: بدون حساب کاربری، بدون تبلیغات، بدون ردیابی.">
+<meta name="description" content="سیاست حریم خصوصی هواشناسی: بدون حساب کاربری، بدون تبلیغات و بدون ردیابی. توضیح کامل داده‌ها، مجوزها، سرویس‌های شخص ثالث و حقوق شما.">
 <meta name="theme-color" content="#1b1236">
+<meta property="og:title" content="سیاست حریم خصوصی — هواشناسی">
+<meta property="og:description" content="بدون حساب کاربری، بدون تبلیغات و بدون ردیابی. جزئیات کامل داده‌ها، مجوزها و سرویس‌های شخص ثالث.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:type" content="website">
 <link rel="icon" type="image/png" href="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0f0a1e;
@@ -21,9 +25,11 @@
     --accent: #b9a6ff;
     --accent-2: #7ee0d0;
     --radius: 22px;
-    --max: 820px;
+    --max: 860px;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html[lang="fa"] [data-lang="en"], html[lang="en"] [data-lang="fa"] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
@@ -39,17 +45,33 @@
   }
   a { color: var(--accent-2); text-decoration: none; }
   a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; border-radius: 4px; }
   .wrap { width: min(100% - 32px, var(--max)); margin: 0 auto; padding: 28px 0 64px; }
+  .skip-link {
+    position: absolute; inset-inline-start: 16px; top: -60px; z-index: 50;
+    background: #f1ebff; color: #17102b; padding: 9px 14px; border-radius: 10px;
+    font-weight: 700; transition: top .2s ease;
+  }
+  .skip-link:focus { top: 10px; }
   header.top {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding: 14px 0 26px;
   }
   .brand { display: flex; align-items: center; gap: 12px; color: var(--text); font-weight: 800; font-size: 1.15rem; }
   .brand img { width: 44px; height: 44px; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .top-actions { display: flex; align-items: center; gap: 9px; }
   .back {
     font-size: .9rem; color: var(--muted); border: 1px solid var(--line);
     padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.04);
+    white-space: nowrap;
   }
+  .back:hover { color: var(--text); text-decoration: none; }
+  .lang-toggle {
+    border: 1px solid var(--line); background: rgba(255,255,255,.055); color: var(--text);
+    padding: 8px 14px; border-radius: 999px; font: inherit; font-size: .88rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .lang-toggle:hover { border-color: rgba(126,224,208,.45); }
   .card {
     background: var(--card);
     border: 1px solid var(--line);
@@ -68,131 +90,440 @@
     border: 1px solid rgba(126,224,208,.25); border-radius: 999px;
     padding: 5px 12px; margin: 0 0 20px;
   }
-  h2 {
-    font-size: 1.18rem; margin: 30px 0 10px; padding-top: 22px;
-    border-top: 1px solid var(--line); letter-spacing: -.01em;
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 18px 0 24px; }
+  .mini { background: rgba(255,255,255,.045); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .mini strong { display: block; color: var(--text); margin-bottom: 2px; }
+  .mini span { color: var(--muted); font-size: .9rem; }
+  .toc {
+    background: rgba(255,255,255,.035); border: 1px solid var(--line);
+    border-radius: 16px; padding: 14px 18px; margin: 0 0 8px;
   }
-  h2:first-of-type { border-top: 0; padding-top: 0; }
+  .toc strong { display: block; margin-bottom: 6px; }
+  .toc ol { margin: 0; padding-inline-start: 20px; columns: 2; column-gap: 28px; }
+  .toc li { margin: 4px 0; break-inside: avoid; }
+  .toc a { color: #d9d4ea; }
+  .toc a:hover { color: var(--accent-2); }
+  section { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); }
+  section:first-of-type { margin-top: 24px; }
+  h2 { font-size: 1.18rem; margin: 0 0 10px; letter-spacing: -.01em; }
   p, li { color: #d9d4ea; }
-  ul { padding-right: 20px; margin: 8px 0; }
+  ul, ol { padding-inline-start: 20px; margin: 8px 0; }
   li { margin: 7px 0; }
   .note {
     background: rgba(150, 110, 255, .1);
     border: 1px solid rgba(150, 110, 255, .22);
     border-radius: 16px; padding: 16px 18px; margin: 18px 0;
   }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
-  .mini { background: rgba(255,255,255,.045); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
-  .mini strong { display: block; color: var(--text); margin-bottom: 2px; }
-  .mini span { color: var(--muted); font-size: .9rem; }
-  .en { direction: ltr; text-align: left; font-size: .93rem; color: var(--muted); }
-  .en h2 { text-align: left; }
+  .note strong { color: #fff; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; min-width: 600px; font-size: .86rem; }
+  th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+  th { color: var(--text); background: rgba(255,255,255,.05); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  td { color: #d9d4ea; }
+  code { background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 6px; font-size: .88em; overflow-wrap: anywhere; }
   footer { margin-top: 26px; color: var(--muted); font-size: .88rem; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; }
-  code { background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 6px; font-size: .88em; }
-  @media (max-width: 520px) {
+  @media (max-width: 620px) {
     .wrap { padding-top: 16px; }
-    header.top { padding-bottom: 18px; }
+    header.top { padding-bottom: 18px; gap: 8px; }
+    .brand span { display: none; }
     .back span { display: none; }
+    .back { padding: 8px 10px; }
+    .toc ol { columns: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
   }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#policy"><span data-lang="fa">پرش به سیاست</span><span data-lang="en">Skip to policy</span></a>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="index.html">
-      <img src="logo.png" alt="نشان هواشناسی">
-      <span>هواشناسی</span>
+    <a class="brand" href="index.html" aria-label="HavaShenasi">
+      <img src="logo.png" alt="">
+      <span data-lang="fa">هواشناسی</span><span data-lang="en">HavaShenasi</span>
     </a>
-    <a class="back" href="index.html">بازگشت به صفحه اصلی</a>
+    <div class="top-actions">
+      <a class="back" href="index.html"><span aria-hidden="true">←</span> <span data-lang="fa">بازگشت</span><span data-lang="en">Back</span></a>
+      <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch to English">English</button>
+    </div>
   </header>
 
-  <main class="card">
-    <div class="pill">بدون حساب کاربری · بدون تبلیغات · بدون ردیابی</div>
-    <h1>سیاست حریم خصوصی هواشناسی</h1>
-    <p class="updated">آخرین به‌روزرسانی: ۸ آذر ۱۴۰۵ — ۲۹ نوامبر ۲۰۲۶</p>
+  <main class="card" id="policy">
+    <div class="pill"><span data-lang="fa">بدون حساب کاربری · بدون تبلیغات · بدون ردیابی</span><span data-lang="en">No account · No ads · No tracking</span></div>
+    <h1><span data-lang="fa">سیاست حریم خصوصی هواشناسی</span><span data-lang="en">HavaShenasi Privacy Policy</span></h1>
+    <p class="updated"><span data-lang="fa">آخرین به‌روزرسانی: ۱۲ آذر ۱۴۰۵ — ۳ دسامبر ۲۰۲۶</span><span data-lang="en">Last updated: 3 December 2026</span></p>
 
-    <p class="lead">
-      هواشناسی یک برنامه هواشناسی رایگان است که با احترام به حریم خصوصی شما طراحی شده است.
-      ما هیچ حساب کاربری، ابزار تحلیلی، تبلیغات یا کد ردیابی در برنامه قرار نداده‌ایم.
-      این صفحه توضیح می‌دهد چه اطلاعاتی برای نمایش پیش‌بینی هوا پردازش می‌شود و چگونه از آن محافظت می‌کنیم.
+    <p class="lead" data-lang="fa">
+      هواشناسی یک برنامه رایگان و دوزبانه آب‌وهوا برای اندروید است که توسط Timit ساخته شده است.
+      این برنامه هیچ حساب کاربری، تبلیغات، ابزار تحلیل رفتار یا کد ردیابی ندارد.
+      این سیاست توضیح می‌دهد چه اطلاعاتی پردازش می‌شود، چرا، به کجا فرستاده می‌شود و چه کنترل‌هایی دارید.
+      این سیاست هم برنامه اندروید با بسته <code>ir.timit.weather_dashboard_fa</code> و هم همین وب‌سایت را پوشش می‌دهد.
+    </p>
+    <p class="lead" data-lang="en">
+      HavaShenasi is a free, bilingual weather app for Android, built by Timit.
+      It has no user accounts, ads, analytics, or tracking code.
+      This policy explains what information is processed, why, where it goes, and what controls you have.
+      It covers both the Android app with package <code>ir.timit.weather_dashboard_fa</code> and this website.
     </p>
 
-    <h2>۱. اطلاعاتی که پردازش می‌شود</h2>
     <div class="grid">
-      <div class="mini"><strong>موقعیت مکانی</strong><span>فقط با اجازه شما و فقط برای شهر فعلی</span></div>
-      <div class="mini"><strong>جست‌وجوی شهر</strong><span>نام شهری که تایپ می‌کنید</span></div>
-      <div class="mini"><strong>تنظیمات</strong><span>فقط روی دستگاه شما ذخیره می‌شود</span></div>
-    </div>
-    <ul>
-      <li><strong>موقعیت مکانی (اختیاری):</strong> اگر دکمه «موقعیت من» را بزنید و به برنامه اجازه دهید، مختصات تقریبی دستگاه شما برای دریافت پیش‌بینی همان محل استفاده می‌شود. این کار کاملاً اختیاری است و می‌توانید هر زمان از تنظیمات اندروید آن را لغو کنید. برنامه به موقعیت دقیق (GPS) دسترسی ندارد و فقط مجوز موقعیت تقریبی را درخواست می‌کند.</li>
-      <li><strong>جست‌وجوی شهر:</strong> متنی که در کادر جست‌وجو وارد می‌کنید برای یافتن مختصات شهر به سرویس جست‌وجوی Open-Meteo و در صورت نیاز Nominatim فرستاده می‌شود.</li>
-      <li><strong>تنظیمات و حافظه نهان:</strong> شهرهای منتخب، واحد دما، زبان و آخرین پیش‌بینی‌ها فقط در حافظه محلی دستگاه شما ذخیره می‌شوند تا برنامه در حالت آفلاین هم قابل استفاده باشد.</li>
-    </ul>
-    <div class="note">
-      ما هیچ‌گاه اطلاعاتی مانند نام، شماره تلفن، ایمیل، مخاطبین، عکس‌ها، شناسه تبلیغاتی یا داده‌های سلامت را جمع‌آوری نمی‌کنیم.
+      <div class="mini"><strong><span data-lang="fa">بدون حساب</span><span data-lang="en">No account</span></strong><span data-lang="fa">برای استفاده نیازی به ثبت‌نام نیست.</span><span data-lang="en">No sign-up is required to use the app.</span></div>
+      <div class="mini"><strong><span data-lang="fa">بدون تبلیغ و ردیابی</span><span data-lang="en">No ads or tracking</span></strong><span data-lang="fa">هیچ SDK تبلیغاتی، تحلیلی یا ردیابی وجود ندارد.</span><span data-lang="en">There are no advertising, analytics, or tracking SDKs.</span></div>
+      <div class="mini"><strong><span data-lang="fa">موقعیت اختیاری</span><span data-lang="en">Optional location</span></strong><span data-lang="fa">فقط موقعیت تقریبی، آن هم با اجازه شما.</span><span data-lang="en">Coarse location only, and only with your permission.</span></div>
+      <div class="mini"><strong><span data-lang="fa">ذخیره محلی</span><span data-lang="en">Local storage</span></strong><span data-lang="fa">تنظیمات، شهرها و کش روی دستگاه می‌مانند.</span><span data-lang="en">Settings, cities, and cache stay on your device.</span></div>
     </div>
 
-    <h2>۲. چگونه از اطلاعات استفاده می‌کنیم</h2>
-    <p>اطلاعات تنها برای یک هدف استفاده می‌شود: نمایش وضعیت فعلی هوا، پیش‌بینی ساعتی و روزانه، نمودار دما، کیفیت هوا و زمان طلوع و غروب برای مکانی که انتخاب کرده‌اید. هیچ پروفایل کاربری ساخته نمی‌شود و هیچ داده‌ای برای بازاریابی یا تبلیغات پردازش نمی‌شود.</p>
+    <nav class="toc" aria-label="Contents">
+      <strong><span data-lang="fa">فهرست</span><span data-lang="en">Contents</span></strong>
+      <ol>
+        <li><a href="#data"><span data-lang="fa">داده‌هایی که پردازش می‌شوند</span><span data-lang="en">Data we process</span></a></li>
+        <li><a href="#use"><span data-lang="fa">نحوه استفاده از داده‌ها</span><span data-lang="en">How we use data</span></a></li>
+        <li><a href="#third-parties"><span data-lang="fa">سرویس‌های شخص ثالث</span><span data-lang="en">Third-party services</span></a></li>
+        <li><a href="#storage"><span data-lang="fa">ذخیره‌سازی و نگهداری</span><span data-lang="en">Storage and retention</span></a></li>
+        <li><a href="#permissions"><span data-lang="fa">مجوزهای برنامه</span><span data-lang="en">App permissions</span></a></li>
+        <li><a href="#security"><span data-lang="fa">امنیت</span><span data-lang="en">Security</span></a></li>
+        <li><a href="#choices"><span data-lang="fa">انتخاب‌ها و حقوق شما</span><span data-lang="en">Your choices and rights</span></a></li>
+        <li><a href="#children"><span data-lang="fa">کودکان</span><span data-lang="en">Children</span></a></li>
+        <li><a href="#website"><span data-lang="fa">این وب‌سایت</span><span data-lang="en">This website</span></a></li>
+        <li><a href="#changes"><span data-lang="fa">تغییرات این سیاست</span><span data-lang="en">Changes to this policy</span></a></li>
+        <li><a href="#contact"><span data-lang="fa">تماس با ما</span><span data-lang="en">Contact us</span></a></li>
+      </ol>
+    </nav>
 
-    <h2>۳. سرویس‌های شخص ثالث</h2>
-    <p>برای دریافت داده‌های هواشناسی، برنامه درخواست‌هایی را از طریق اتصال امن HTTPS به سرویس‌های زیر می‌فرستد. این درخواست‌ها شامل مختصات یا نام شهر انتخاب‌شده است و تابع سیاست حریم خصوصی خود سرویس‌هاست:</p>
-    <ul>
-      <li><a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Open-Meteo</a> — پیش‌بینی هوا، کیفیت هوا و جست‌وجوی شهر</li>
-      <li><a href="https://wttr.in/:help" target="_blank" rel="noopener">wttr.in</a> — منبع جایگزین پیش‌بینی هوا</li>
-      <li><a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">Nominatim / OpenStreetMap</a> — تبدیل مختصات به نام شهر</li>
-    </ul>
-    <p>هواشناسی هیچ سرور واسط یا پایگاه داده‌ای برای جمع‌آوری اطلاعات کاربران ندارد. ارتباط مستقیم بین برنامه و این سرویس‌ها برقرار می‌شود.</p>
+    <section id="data">
+      <h2><span data-lang="fa">۱. داده‌هایی که پردازش می‌شوند</span><span data-lang="en">1. Data we process</span></h2>
+      <div data-lang="fa">
+        <ul>
+          <li><strong>موقعیت تقریبی (اختیاری):</strong> فقط زمانی که دکمه «موقعیت من» را بزنید و مجوز اندروید را تأیید کنید، برنامه مختصات تقریبی دستگاه را با دقت پایین دریافت می‌کند. این مختصات برای دریافت پیش‌بینی به سرویس‌های آب‌وهوا فرستاده می‌شود و آخرین موقعیت به‌صورت محلی ذخیره می‌شود. برنامه از موقعیت GPS دقیق استفاده نمی‌کند، در پس‌زمینه به موقعیت دسترسی ندارد و بدون این مجوز هم با جست‌وجوی شهر کار می‌کند.</li>
+          <li><strong>جست‌وجوی شهر:</strong> متنی که در کادر جست‌وجو وارد می‌کنید برای یافتن مختصات شهر به سرویس Geocoding Open-Meteo و در صورت نیاز به Nominatim (OpenStreetMap) فرستاده می‌شود. نتایج جست‌وجو ممکن است به‌صورت موقت در حافظه برنامه نگه داشته شوند.</li>
+          <li><strong>تنظیمات، شهرهای ذخیره‌شده و آخرین موقعیت:</strong> زبان، تم، واحدها، منبع داده انتخاب‌شده، شهرهای ذخیره‌شده و آخرین موقعیت در حافظه محلی دستگاه (SharedPreferences) ذخیره می‌شوند. این داده‌ها به سرورهای ما ارسال نمی‌شوند؛ ما سرور کاربران نداریم.</li>
+          <li><strong>کش داده‌ها:</strong> پیش‌بینی هوا، کیفیت هوا و داده‌های مناسبت‌ها به‌صورت محلی کش می‌شوند تا برنامه سریع‌تر باشد و در حالت آفلاین آخرین داده را نشان دهد. کش آب‌وهوا معمولاً پس از ۱۰ دقیقه تازه‌سازی می‌شود و داده‌های مناسبت‌ها کش ماهانه دارند.</li>
+          <li><strong>داده‌های فنی درخواست:</strong> مانند هر ارتباط اینترنتی، سرویس‌های شخص ثالث ممکن است آدرس IP، زمان درخواست و اطلاعات فنی استاندارد مرورگر/برنامه را دریافت کنند. ما این اطلاعات را جمع‌آوری، ذخیره یا تحلیل نمی‌کنیم.</li>
+        </ul>
+        <div class="note"><strong>آنچه جمع‌آوری نمی‌کنیم:</strong> نام، ایمیل، شماره تلفن، مخاطبین، پیامک، عکس‌ها، فایل‌های شخصی، موقعیت GPS دقیق، شناسه تبلیغاتی، داده‌های سلامت یا اطلاعات پرداخت. برنامه حساب کاربری، فرم ثبت‌نام، خرید درون‌برنامه‌ای یا شبکه تبلیغاتی ندارد.</div>
+      </div>
+      <div data-lang="en">
+        <ul>
+          <li><strong>Approximate location (optional):</strong> Only when you tap “Use my location” and grant the Android permission does the app request your device's coarse location at low accuracy. Those coordinates are sent to weather services to fetch the forecast, and the last location is stored locally. The app does not use precise GPS location, does not access location in the background, and works without this permission if you search for a city.</li>
+          <li><strong>City search:</strong> The text you enter in the search box is sent to Open-Meteo's geocoding service and, when needed, to Nominatim (OpenStreetMap) to find the city's coordinates. Search results may be kept temporarily in app memory.</li>
+          <li><strong>Settings, saved cities, and last location:</strong> Your language, theme, units, selected data source, saved cities, and last location are stored in local device storage (SharedPreferences). This information is not sent to our servers; we do not operate a user server.</li>
+          <li><strong>Cached data:</strong> Weather forecasts, air quality, and occasion data are cached locally so the app is faster and can show the last available data offline. Weather cache is normally refreshed after 10 minutes, and occasions use a monthly cache.</li>
+          <li><strong>Technical request data:</strong> As with any internet request, third-party services may receive your IP address, request time, and standard technical browser/app information. We do not collect, store, or analyze this information.</li>
+        </ul>
+        <div class="note"><strong>What we do not collect:</strong> Name, email address, phone number, contacts, SMS, photos, personal files, precise GPS location, advertising ID, health data, or payment information. The app has no user accounts, sign-up form, in-app purchases, or advertising network.</div>
+      </div>
+    </section>
 
-    <h2>۴. ذخیره‌سازی و امنیت</h2>
-    <p>تمام داده‌های محلی روی دستگاه شما نگهداری می‌شوند و با حذف برنامه پاک می‌شوند. ارتباط با سرویس‌های هواشناسی فقط از طریق HTTPS انجام می‌شود و برنامه اجازه اتصال غیرامن (HTTP) را نمی‌دهد. ما از اطلاعات شما نسخه پشتیبان ابری نمی‌گیریم و امکان همگام‌سازی بین دستگاه‌ها وجود ندارد.</p>
+    <section id="use">
+      <h2><span data-lang="fa">۲. نحوه استفاده از داده‌ها</span><span data-lang="en">2. How we use data</span></h2>
+      <div data-lang="fa">
+        <p>داده‌ها فقط برای ارائه همان قابلیت‌هایی استفاده می‌شوند که درخواست کرده‌اید:</p>
+        <ul>
+          <li>نمایش وضعیت فعلی هوا، پیش‌بینی ساعتی و ۷ روزه، نمودار دما و بارش، کیفیت هوا، طلوع و غروب خورشید و اطلاعات ماه.</li>
+          <li>نمایش مناسبت‌ها و تعطیلات شمسی.</li>
+          <li>به یاد سپردن زبان، تم، واحدها، منبع داده و شهرهای منتخب شما.</li>
+          <li>نگه‌داشتن آخرین داده در حافظه برای استفاده آفلاین و بارگذاری سریع‌تر.</li>
+        </ul>
+        <p>ما داده‌ها را برای پروفایل‌سازی، بازاریابی، تبلیغات هدفمند یا فروش به شخص ثالث استفاده نمی‌کنیم. هیچ تحلیل رفتاری یا ردیابی در برنامه وجود ندارد. موقعیت مکانی فقط بر اساس اجازه‌ای که در اندروید می‌دهید پردازش می‌شود و می‌توانید هر زمان آن را لغو کنید.</p>
+      </div>
+      <div data-lang="en">
+        <p>Data is used only to provide the features you request:</p>
+        <ul>
+          <li>Showing current conditions, hourly and 7-day forecasts, temperature and precipitation charts, air quality, sunrise/sunset, and moon information.</li>
+          <li>Showing Iranian occasions and Jalali holidays.</li>
+          <li>Remembering your language, theme, units, data source, and selected cities.</li>
+          <li>Keeping the last data cached for offline use and faster loading.</li>
+        </ul>
+        <p>We do not use data for profiling, marketing, targeted advertising, or sale to third parties. There is no behavioral analytics or tracking in the app. Location is processed only under the Android permission you grant, and you can revoke it at any time.</p>
+      </div>
+    </section>
 
-    <h2>۵. مجوزهای برنامه</h2>
-    <ul>
-      <li><strong>اینترنت:</strong> برای دریافت داده‌های هواشناسی، لازم و اجباری است.</li>
-      <li><strong>موقعیت مکانی تقریبی:</strong> اختیاری؛ فقط زمانی که شما دکمه «موقعیت من» را انتخاب کنید.</li>
-    </ul>
-    <p>برنامه به دوربین، میکروفون، مخاطبین، پیامک، حافظه خارجی یا سایر مجوزهای حساس دسترسی ندارد.</p>
+    <section id="third-parties">
+      <h2><span data-lang="fa">۳. سرویس‌های شخص ثالث</span><span data-lang="en">3. Third-party services</span></h2>
+      <div data-lang="fa">
+        <p>برنامه داده را مستقیم و از طریق HTTPS از سرویس‌های زیر دریافت می‌کند. هر سرویس سیاست حریم خصوصی خود را دارد و ممکن است درخواست را خارج از کشور شما پردازش کند. ما هیچ سرور واسط یا پایگاه داده‌ای برای جمع‌آوری اطلاعات کاربران نداریم.</p>
+      </div>
+      <div data-lang="en">
+        <p>The app fetches data directly over HTTPS from the services below. Each service has its own privacy policy and may process requests outside your country. We do not operate an intermediary server or a database that collects user information.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-lang="fa">سرویس</span><span data-lang="en">Service</span></th>
+              <th><span data-lang="fa">هدف</span><span data-lang="en">Purpose</span></th>
+              <th><span data-lang="fa">داده ارسالی</span><span data-lang="en">Data sent</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Open-Meteo</a></td>
+              <td><span data-lang="fa">پیش‌بینی هوا، کیفیت هوا و جست‌وجوی شهر</span><span data-lang="en">Weather forecast, air quality, and city search</span></td>
+              <td><span data-lang="fa">مختصات یا متن جست‌وجو؛ IP و اطلاعات فنی درخواست</span><span data-lang="en">Coordinates or search text; IP and technical request data</span></td>
+            </tr>
+            <tr>
+              <td><a href="https://wttr.in/:help" target="_blank" rel="noopener">wttr.in</a></td>
+              <td><span data-lang="fa">منبع اختیاری پیش‌بینی ۳ روزه</span><span data-lang="en">Optional 3-day forecast source</span></td>
+              <td><span data-lang="fa">مختصات؛ IP و اطلاعات فنی درخواست</span><span data-lang="en">Coordinates; IP and technical request data</span></td>
+            </tr>
+            <tr>
+              <td><a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">Nominatim / OpenStreetMap</a></td>
+              <td><span data-lang="fa">تبدیل مختصات به نام شهر</span><span data-lang="en">Converting coordinates into a city name</span></td>
+              <td><span data-lang="fa">مختصات؛ IP و اطلاعات فنی درخواست</span><span data-lang="en">Coordinates; IP and technical request data</span></td>
+            </tr>
+            <tr>
+              <td><a href="https://holidayapi.ir/" target="_blank" rel="noopener">holidayapi.ir</a></td>
+              <td><span data-lang="fa">مناسبت‌ها و تعطیلات شمسی</span><span data-lang="en">Iranian occasions and Jalali holidays</span></td>
+              <td><span data-lang="fa">تاریخ شمسی (سال، ماه، روز)؛ IP و اطلاعات فنی درخواست</span><span data-lang="en">Jalali date (year, month, day); IP and technical request data</span></td>
+            </tr>
+            <tr>
+              <td><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Pages</a></td>
+              <td><span data-lang="fa">میزبانی این وب‌سایت</span><span data-lang="en">Hosting this website</span></td>
+              <td><span data-lang="fa">IP و گزارش‌های فنی استاندارد وب‌سرور</span><span data-lang="en">IP and standard web-server technical logs</span></td>
+            </tr>
+            <tr>
+              <td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Fonts</a></td>
+              <td><span data-lang="fa">بارگذاری فونت وزیرمتن در این وب‌سایت</span><span data-lang="en">Loading the Vazirmatn font on this website</span></td>
+              <td><span data-lang="fa">IP و اطلاعات فنی درخواست فونت</span><span data-lang="en">IP and technical font-request data</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div data-lang="fa">
+        <p>لینک‌های بالا به سیاست‌های سرویس‌های مربوطه می‌روند. ما کنترلی روی شیوه پردازش داده توسط آن‌ها نداریم. برنامه هیچ SDK تبلیغاتی، تحلیلی یا ردیابی ندارد.</p>
+      </div>
+      <div data-lang="en">
+        <p>The links above lead to the relevant service policies. We do not control how those services process data. The app contains no advertising, analytics, or tracking SDKs.</p>
+      </div>
+    </section>
 
-    <h2>۶. حقوق شما</h2>
-    <ul>
-      <li>می‌توانید مجوز موقعیت مکانی را از تنظیمات اندروید لغو کنید؛ سایر امکانات برنامه همچنان کار می‌کند.</li>
-      <li>می‌توانید با پاک کردن داده‌های برنامه، شهرها و تنظیمات ذخیره‌شده را حذف کنید.</li>
-      <li>با حذف برنامه، تمام داده‌های محلی پاک می‌شوند.</li>
-      <li>برای هر پرسش یا درخواست مربوط به حریم خصوصی با ما تماس بگیرید.</li>
-    </ul>
+    <section id="storage">
+      <h2><span data-lang="fa">۴. ذخیره‌سازی و نگهداری</span><span data-lang="en">4. Storage and retention</span></h2>
+      <div data-lang="fa">
+        <ul>
+          <li><strong>روی دستگاه:</strong> تنظیمات، شهرهای ذخیره‌شده، آخرین موقعیت و کش داده‌ها با <code>SharedPreferences</code> در حافظه خصوصی برنامه نگهداری می‌شوند.</li>
+          <li><strong>بدون پشتیبان ابری:</strong> گزینه پشتیبان‌گیری اندروید در برنامه غیرفعال است (<code>allowBackup=false</code>) و هیچ همگام‌سازی ابری یا حساب کاربری وجود ندارد.</li>
+          <li><strong>کش آب‌وهوا:</strong> داده تازه معمولاً ۱۰ دقیقه معتبر است. آخرین پاسخ موفق ممکن است برای نمایش آفلاین روی دستگاه بماند تا جایگزین یا پاک شود.</li>
+          <li><strong>کش مناسبت‌ها:</strong> داده هر ماه کش می‌شود؛ داده ماه جاری حدود ۷ روز تازه در نظر گرفته می‌شود و داده‌های گذشته تا حدود ۳۶۵ روز نگهداری می‌شوند.</li>
+          <li><strong>حذف:</strong> با «پاک کردن داده‌ها» در تنظیمات اندروید یا حذف برنامه، داده‌های محلی پاک می‌شوند. گزینه پاک کردن کش در برنامه، کش آب‌وهوا را پاک و دوباره بارگذاری می‌کند؛ برای حذف کامل تنظیمات و شهرها از «پاک کردن داده‌ها» یا حذف برنامه استفاده کنید.</li>
+        </ul>
+        <p>ما داده‌ای روی سرور خود نگه نمی‌داریم؛ بنابراین داده حساب کاربری برای حذف از سمت ما وجود ندارد. سرویس‌های شخص ثالث داده‌های درخواست خود را طبق سیاست‌های خود نگهداری می‌کنند.</p>
+      </div>
+      <div data-lang="en">
+        <ul>
+          <li><strong>On your device:</strong> Settings, saved cities, last location, and cached data are kept in the app's private storage using <code>SharedPreferences</code>.</li>
+          <li><strong>No cloud backup:</strong> Android backup is disabled for the app (<code>allowBackup=false</code>), and there is no cloud sync or user account.</li>
+          <li><strong>Weather cache:</strong> Fresh data is normally valid for 10 minutes. The last successful response may remain on the device for offline display until it is replaced or cleared.</li>
+          <li><strong>Occasions cache:</strong> Each month is cached; the current month is treated as fresh for about 7 days, and past data is retained for up to about 365 days.</li>
+          <li><strong>Deletion:</strong> “Clear data” in Android settings or uninstalling the app removes local data. The in-app clear-cache action clears and reloads weather cache; to remove settings and saved cities too, use Android's “Clear data” or uninstall the app.</li>
+        </ul>
+        <p>We do not retain data on our own servers, so there is no server-side account data for us to delete. Third-party services retain their own request data under their respective policies.</p>
+      </div>
+    </section>
 
-    <h2>۷. کودکان</h2>
-    <p>هواشناسی برای عموم کاربران طراحی شده و به‌طور آگاهانه هیچ اطلاعات شخصی از کودکان جمع‌آوری نمی‌کند. چون هیچ حساب کاربری یا فرم ثبت‌نامی وجود ندارد، امکان ارسال اطلاعات شخصی از سوی کودک نیز فراهم نیست.</p>
+    <section id="permissions">
+      <h2><span data-lang="fa">۵. مجوزهای برنامه</span><span data-lang="en">5. App permissions</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-lang="fa">مجوز</span><span data-lang="en">Permission</span></th>
+              <th><span data-lang="fa">وضعیت</span><span data-lang="en">Status</span></th>
+              <th><span data-lang="fa">کاربرد</span><span data-lang="en">Purpose</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>INTERNET</code></td>
+              <td><span data-lang="fa">لازم</span><span data-lang="en">Required</span></td>
+              <td><span data-lang="fa">دریافت پیش‌بینی، کیفیت هوا، مناسبت‌ها و باز کردن لینک‌ها</span><span data-lang="en">Fetching forecasts, air quality, occasions, and opening links</span></td>
+            </tr>
+            <tr>
+              <td><code>ACCESS_COARSE_LOCATION</code></td>
+              <td><span data-lang="fa">اختیاری</span><span data-lang="en">Optional</span></td>
+              <td><span data-lang="fa">نمایش هوای موقعیت فعلی فقط هنگام انتخاب «موقعیت من»</span><span data-lang="en">Showing weather for your current area only when you choose “Use my location”</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div data-lang="fa">
+        <p>برنامه مجوز موقعیت دقیق (GPS)، موقعیت پس‌زمینه، دوربین، میکروفون، مخاطبین، پیامک، حافظه خارجی یا شناسه تبلیغاتی درخواست نمی‌کند. قابلیت موقعیت در مانیفست به‌صورت اختیاری تعریف شده است، بنابراین برنامه روی دستگاه‌های بدون GPS هم نصب می‌شود. مجوز اینترنت در زمان نصب اعطا می‌شود و معمولاً پنجره تأیید نشان نمی‌دهد. مجوز موقعیت را می‌توانید هر زمان از تنظیمات اندروید لغو کنید.</p>
+      </div>
+      <div data-lang="en">
+        <p>The app does not request precise GPS location, background location, camera, microphone, contacts, SMS, external storage, or advertising ID. Location hardware is marked optional in the manifest, so the app can be installed on devices without GPS. The internet permission is granted at install time and normally does not show a prompt. You can revoke location permission at any time in Android settings.</p>
+      </div>
+    </section>
 
-    <h2>۸. تغییرات این سیاست</h2>
-    <p>اگر در آینده تغییری در نحوه پردازش داده‌ها ایجاد شود، این صفحه به‌روزرسانی می‌شود و تاریخ بالای صفحه تغییر می‌کند. نسخه جدید برنامه نیز در صورت نیاز اطلاع‌رسانی خواهد کرد.</p>
+    <section id="security">
+      <h2><span data-lang="fa">۶. امنیت</span><span data-lang="en">6. Security</span></h2>
+      <div data-lang="fa">
+        <ul>
+          <li>همه ارتباط‌های شبکه در برنامه از HTTPS استفاده می‌کنند و اتصال غیرامن HTTP در مانیفست غیرفعال است (<code>usesCleartextTraffic=false</code>).</li>
+          <li>برنامه حساب کاربری، رمز عبور، پایگاه داده کاربران یا نسخه پشتیبان ابری ندارد.</li>
+          <li>تنظیمات و داده‌های محلی در حافظه خصوصی برنامه قرار دارند و با حذف برنامه پاک می‌شوند.</li>
+          <li>هیچ روش انتقال یا ذخیره‌سازی کاملاً بدون ریسک نیست؛ سرویس‌های شخص ثالث مسئول امنیت درخواست‌های خود هستند.</li>
+        </ul>
+      </div>
+      <div data-lang="en">
+        <ul>
+          <li>All app network requests use HTTPS, and cleartext HTTP is disabled in the manifest (<code>usesCleartextTraffic=false</code>).</li>
+          <li>The app has no user accounts, passwords, user database, or cloud backups.</li>
+          <li>Local settings and data live in the app's private storage and are removed when the app is uninstalled.</li>
+          <li>No method of transmission or storage is completely risk-free; third-party services are responsible for the security of their own requests.</li>
+        </ul>
+      </div>
+    </section>
 
-    <h2>۹. تماس با ما</h2>
-    <p>
-      برای پرسش، پیشنهاد یا گزارش مشکل حریم خصوصی:
-      <a href="mailto:info@timit.ir">info@timit.ir</a><br>
-      وب‌سایت: <a href="https://timit.ir" target="_blank" rel="noopener">timit.ir</a><br>
-      گزارش فنی: <a href="https://github.com/rmombeni/weather-dashboard-fa/issues" target="_blank" rel="noopener">GitHub Issues</a>
-    </p>
+    <section id="choices">
+      <h2><span data-lang="fa">۷. انتخاب‌ها و حقوق شما</span><span data-lang="en">7. Your choices and rights</span></h2>
+      <div data-lang="fa">
+        <ul>
+          <li><strong>موقعیت:</strong> می‌توانید مجوز را رد یا لغو کنید و به‌جای آن شهر را جست‌وجو کنید. سایر بخش‌های برنامه همچنان کار می‌کنند.</li>
+          <li><strong>تنظیمات:</strong> می‌توانید زبان، تم، واحدها و منبع داده را هر زمان تغییر دهید.</li>
+          <li><strong>حذف داده:</strong> با «پاک کردن داده‌ها» در اندروید یا حذف برنامه، تنظیمات، شهرها و کش محلی پاک می‌شوند.</li>
+          <li><strong>پرسش و درخواست:</strong> برای هر پرسش یا درخواست مربوط به حریم خصوصی با ما تماس بگیرید. چون داده شخصی روی سرور ما نگه‌داری نمی‌شود، بیشتر درخواست‌های دسترسی یا حذف با پاک کردن داده‌های محلی انجام می‌شوند.</li>
+          <li><strong>حقوق قانونی:</strong> بسته به محل زندگی شما، ممکن است حقوقی مانند دسترسی، اصلاح، حذف، محدودیت پردازش یا اعتراض داشته باشید. برای طرح چنین درخواستی با ما تماس بگیرید.</li>
+        </ul>
+      </div>
+      <div data-lang="en">
+        <ul>
+          <li><strong>Location:</strong> You can deny or revoke permission and search for a city instead. The rest of the app continues to work.</li>
+          <li><strong>Settings:</strong> You can change language, theme, units, and data source at any time.</li>
+          <li><strong>Deletion:</strong> “Clear data” in Android or uninstalling the app removes local settings, saved cities, and cache.</li>
+          <li><strong>Questions and requests:</strong> Contact us with any privacy question or request. Because we do not hold personal data on our servers, most access or deletion requests are satisfied by clearing local app data.</li>
+          <li><strong>Legal rights:</strong> Depending on where you live, you may have rights such as access, correction, deletion, restriction of processing, or objection. Contact us to make such a request.</li>
+        </ul>
+      </div>
+    </section>
 
-    <section class="en" lang="en" dir="ltr">
-      <h2>English summary</h2>
-      <p>
-        HavaShenasi is a free weather app with no accounts, no ads, no analytics and no tracking.
-        The optional coarse location permission is used only to fetch the forecast for your current city.
-        City names and coordinates are sent over HTTPS to Open-Meteo, wttr.in and Nominatim, which have their own privacy policies.
-        Settings and cached forecasts stay on your device and are removed when you uninstall the app.
-        The app requests only the Internet and optional approximate location permissions.
-        Contact: <a href="mailto:info@timit.ir">info@timit.ir</a>.
-      </p>
+    <section id="children">
+      <h2><span data-lang="fa">۸. کودکان</span><span data-lang="en">8. Children</span></h2>
+      <div data-lang="fa">
+        <p>هواشناسی برای عموم کاربران طراحی شده و آگاهانه اطلاعات شخصی از کودکان جمع‌آوری نمی‌کند. برنامه حساب کاربری، فرم ثبت‌نام، تبلیغات یا ویژگی اجتماعی ندارد. اگر به‌عنوان سرپرست گمان می‌کنید اطلاعاتی از کودک شما پردازش شده است، با ما تماس بگیرید تا بررسی کنیم.</p>
+      </div>
+      <div data-lang="en">
+        <p>HavaShenasi is designed for a general audience and does not knowingly collect personal information from children. The app has no user accounts, sign-up form, advertising, or social features. If you are a guardian and believe a child's information has been processed, contact us so we can review it.</p>
+      </div>
+    </section>
+
+    <section id="website">
+      <h2><span data-lang="fa">۹. این وب‌سایت</span><span data-lang="en">9. This website</span></h2>
+      <div data-lang="fa">
+        <ul>
+          <li>این وب‌سایت به‌صورت استاتیک روی GitHub Pages میزبانی می‌شود. GitHub ممکن است گزارش‌های فنی استاندارد مانند آدرس IP و زمان درخواست را طبق سیاست حریم خصوصی خود پردازش کند.</li>
+          <li>فونت وزیرمتن از Google Fonts بارگذاری می‌شود؛ بنابراین مرورگر شما درخواستی به سرورهای Google می‌فرستد.</li>
+          <li>انتخاب زبان شما در فضای <code>localStorage</code> مرورگر ذخیره می‌شود تا در بازدید بعدی حفظ شود.</li>
+          <li>ما در این وب‌سایت کوکی تنظیم نمی‌کنیم و از ابزار تحلیل رفتار، تبلیغات یا ردیابی استفاده نمی‌کنیم. هیچ فرم، حساب کاربری یا پرداخت آنلاین وجود ندارد.</li>
+          <li>لینک‌های خارجی به GitHub، سرویس‌های داده و وب‌سایت Timit وجود دارند. سیاست حریم خصوصی آن مقصدها اعمال می‌شود.</li>
+        </ul>
+      </div>
+      <div data-lang="en">
+        <ul>
+          <li>This website is hosted statically on GitHub Pages. GitHub may process standard technical logs, such as IP address and request time, under its own privacy policy.</li>
+          <li>The Vazirmatn font is loaded from Google Fonts, so your browser makes a request to Google servers.</li>
+          <li>Your language choice is stored in the browser's <code>localStorage</code> so it is remembered on your next visit.</li>
+          <li>We do not set cookies on this website and do not use analytics, advertising, or tracking. There are no forms, user accounts, or online payments.</li>
+          <li>External links lead to GitHub, data services, and the Timit website. The privacy policies of those destinations apply.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="changes">
+      <h2><span data-lang="fa">۱۰. تغییرات این سیاست</span><span data-lang="en">10. Changes to this policy</span></h2>
+      <div data-lang="fa">
+        <p>اگر نحوه پردازش داده‌ها تغییر کند، این صفحه به‌روزرسانی می‌شود و تاریخ بالای صفحه تغییر می‌کند. در صورت نیاز، تغییرات مهم در نسخه جدید برنامه نیز اطلاع‌رسانی می‌شوند. ادامه استفاده از برنامه پس از انتشار نسخه به‌روزشده به معنای پذیرش سیاست جدید است.</p>
+      </div>
+      <div data-lang="en">
+        <p>If our data practices change, this page will be updated and the date at the top will change. Where appropriate, material changes will also be communicated in a new app version. Continued use of the app after an updated policy is published means you accept the new policy.</p>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2><span data-lang="fa">۱۱. تماس با ما</span><span data-lang="en">11. Contact us</span></h2>
+      <div data-lang="fa">
+        <p>
+          برای پرسش، پیشنهاد یا گزارش مشکل حریم خصوصی با ما تماس بگیرید:<br>
+          ایمیل: <a href="mailto:info@timit.ir">info@timit.ir</a><br>
+          وب‌سایت: <a href="https://timit.ir" target="_blank" rel="noopener">timit.ir</a><br>
+          گزارش فنی: <a href="https://github.com/rmombeni/weather-dashboard-fa/issues" target="_blank" rel="noopener">GitHub Issues</a><br>
+          نسخه آنلاین این سیاست: <a href="https://rmombeni.github.io/weather-dashboard-fa/privacy.html">rmombeni.github.io/weather-dashboard-fa/privacy.html</a>
+        </p>
+        <p>توسعه‌دهنده و مسئول این برنامه: <strong>Timit</strong> — <a href="https://timit.ir">timit.ir</a>.</p>
+      </div>
+      <div data-lang="en">
+        <p>
+          Contact us with any privacy question, suggestion, or concern:<br>
+          Email: <a href="mailto:info@timit.ir">info@timit.ir</a><br>
+          Website: <a href="https://timit.ir" target="_blank" rel="noopener">timit.ir</a><br>
+          Technical reports: <a href="https://github.com/rmombeni/weather-dashboard-fa/issues" target="_blank" rel="noopener">GitHub Issues</a><br>
+          Online version of this policy: <a href="https://rmombeni.github.io/weather-dashboard-fa/privacy.html">rmombeni.github.io/weather-dashboard-fa/privacy.html</a>
+        </p>
+        <p>Developer and controller of this app: <strong>Timit</strong> — <a href="https://timit.ir">timit.ir</a>.</p>
+      </div>
     </section>
   </main>
 
   <footer>
-    <span>© ۱۴۰۵ هواشناسی — Timit</span>
-    <span><a href="index.html">صفحه اصلی</a> · <a href="https://github.com/rmombeni/weather-dashboard-fa" target="_blank" rel="noopener">GitHub</a> · <a href="mailto:info@timit.ir">تماس</a></span>
+    <span><span data-lang="fa">© ۱۴۰۵ هواشناسی — Timit</span><span data-lang="en">© 2026 HavaShenasi — Timit</span></span>
+    <span><a href="index.html"><span data-lang="fa">صفحه اصلی</span><span data-lang="en">Home</span></a> · <a href="https://github.com/rmombeni/weather-dashboard-fa" target="_blank" rel="noopener">GitHub</a> · <a href="mailto:info@timit.ir"><span data-lang="fa">تماس</span><span data-lang="en">Contact</span></a> · <span data-lang="fa">نسخه ۲.۳.۲</span><span data-lang="en">Version 2.3.2</span></span>
   </footer>
 </div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var button = document.getElementById('langToggle');
+  var meta = document.querySelector('meta[name="description"]');
+  var ogTitle = document.querySelector('meta[property="og:title"]');
+  var ogDesc = document.querySelector('meta[property="og:description"]');
+  var key = 'hava-docs-lang';
+  var copy = {
+    fa: {
+      title: 'سیاست حریم خصوصی — هواشناسی',
+      desc: 'سیاست حریم خصوصی هواشناسی: بدون حساب کاربری، بدون تبلیغات و بدون ردیابی. توضیح کامل داده‌ها، مجوزها، سرویس‌های شخص ثالث و حقوق شما.',
+      ogTitle: 'سیاست حریم خصوصی — هواشناسی',
+      ogDesc: 'بدون حساب کاربری، بدون تبلیغات و بدون ردیابی. جزئیات کامل داده‌ها، مجوزها و سرویس‌های شخص ثالث.',
+      toggle: 'English',
+      aria: 'Switch to English'
+    },
+    en: {
+      title: 'Privacy Policy — HavaShenasi',
+      desc: 'HavaShenasi privacy policy: no account, no ads, no tracking. Full details about data, permissions, third-party services, and your rights.',
+      ogTitle: 'Privacy Policy — HavaShenasi',
+      ogDesc: 'No account, no ads, no tracking. Full details about data, permissions, and third-party services.',
+      toggle: 'فارسی',
+      aria: 'تغییر به فارسی'
+    }
+  };
+
+  function apply(lang, persist) {
+    if (lang !== 'fa' && lang !== 'en') lang = 'fa';
+    root.lang = lang;
+    root.dir = lang === 'fa' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-lang]').forEach(function (el) {
+      el.hidden = el.getAttribute('data-lang') !== lang;
+    });
+    document.title = copy[lang].title;
+    if (meta) meta.setAttribute('content', copy[lang].desc);
+    if (ogTitle) ogTitle.setAttribute('content', copy[lang].ogTitle);
+    if (ogDesc) ogDesc.setAttribute('content', copy[lang].ogDesc);
+    button.textContent = copy[lang].toggle;
+    button.setAttribute('aria-label', copy[lang].aria);
+    button.setAttribute('lang', lang === 'fa' ? 'en' : 'fa');
+    if (persist) {
+      try { localStorage.setItem(key, lang); } catch (e) {}
+    }
+  }
+
+  var stored = null;
+  try { stored = localStorage.getItem(key); } catch (e) {}
+  apply(stored === 'en' || stored === 'fa' ? stored : 'fa', false);
+  button.addEventListener('click', function () {
+    apply(root.lang === 'fa' ? 'en' : 'fa', true);
+  });
+})();
+</script>
 </body>
 </html>
