@@ -277,8 +277,6 @@ class _ForecastPageState extends State<ForecastPage> {
             ),
             HourlyDetailList(hours: hours, fmt: fmt, fa: fa),
           ],
-          const SizedBox(height: 20),
-          const AttributionText(),
         ],
       ),
     );

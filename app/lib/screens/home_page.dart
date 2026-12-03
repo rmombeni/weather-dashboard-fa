@@ -213,8 +213,6 @@ class HomePage extends StatelessWidget {
           OccasionsHomeSection(onOpenCalendar: onOpenOccasions),
           const SizedBox(height: 16),
           _HomeAirQuality(air: data.airQuality, fmt: fmt, fa: fa),
-          const SizedBox(height: 22),
-          const AttributionText(),
         ],
       ),
     );

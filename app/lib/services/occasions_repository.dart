@@ -13,6 +13,13 @@ class OccasionsView {
   final List<OccasionOccurrence> upcoming;
 }
 
+class OccasionsTimeline {
+  const OccasionsTimeline({required this.past, required this.upcoming});
+
+  final List<OccasionOccurrence> past;
+  final List<OccasionOccurrence> upcoming;
+}
+
 class OccasionsRepository {
   OccasionsRepository({required this.storage, OccasionsApi? api})
     : _api = api ?? OccasionsApi();
@@ -63,6 +70,37 @@ class OccasionsRepository {
           ..sort(_compare);
 
     return OccasionsView(today: today, upcoming: upcoming);
+  }
+
+  Future<OccasionsTimeline> timeline(DateTime now, {bool force = false}) async {
+    final jalali = gregorianToJalali(now);
+    final currentMonth = await forMonth(
+      jalali.year,
+      jalali.month,
+      force: force,
+    );
+    final occurrences = _dedupe([
+      ..._resolve(kLocalOccasions, jalali.year - 1),
+      ..._resolve(kLocalOccasions, jalali.year),
+      ..._resolve(kLocalOccasions, jalali.year + 1),
+      ..._resolve(currentMonth, jalali.year),
+    ]);
+
+    final past =
+        occurrences
+            .where(
+              (item) => item.daysUntil(now) < 0 && item.daysUntil(now) >= -366,
+            )
+            .toList()
+          ..sort((a, b) => b.date.compareTo(a.date));
+    final upcoming =
+        occurrences.where((item) => item.daysUntil(now) >= 0).toList()
+          ..sort(_compare);
+
+    return OccasionsTimeline(
+      past: past.take(12).toList(growable: false),
+      upcoming: upcoming.take(12).toList(growable: false),
+    );
   }
 
   List<OccasionOccurrence> resolveYear(

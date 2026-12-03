@@ -113,19 +113,6 @@ class AboutPage extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                _LinkTile(
-                  icon: Icons.description_outlined,
-                  title: s.t('openSource'),
-                  subtitle: 'Flutter · Dart · Open-Meteo',
-                  color: p.accent,
-                  onTap: () => showLicensePage(
-                    context: context,
-                    applicationName: s.t('appName'),
-                    applicationVersion: AppInfo.versionLabel,
-                    applicationLegalese: '© 2026 Timit — timit.ir',
-                  ),
-                ),
                 const SizedBox(height: 22),
                 SectionHeader(
                   title: s.t('aboutFeaturesTitle'),

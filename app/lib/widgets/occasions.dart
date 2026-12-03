@@ -385,8 +385,10 @@ class _CountdownPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.s;
-    final showNumber = days > 0;
-    final unit = fa ? 'روز' : (days == 1 ? 'day' : 'days');
+    final showNumber = days != 0;
+    final unit = days < 0
+        ? (fa ? 'پیش' : 'ago')
+        : (fa ? 'روز' : (days == 1 ? 'day' : 'days'));
 
     return Container(
       constraints: BoxConstraints(minWidth: compact ? 48 : 56),
@@ -404,7 +406,7 @@ class _CountdownPill extends StatelessWidget {
         children: [
           if (showNumber) ...[
             Text(
-              formatNumber(days, fa: fa),
+              formatNumber(days.abs(), fa: fa),
               style:
                   (compact
                           ? Theme.of(context).textTheme.titleMedium

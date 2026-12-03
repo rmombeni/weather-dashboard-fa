@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../l10n/strings.dart';
 import '../models/occasion.dart';
+import '../services/occasions_repository.dart';
 import '../state/app_scope.dart';
 import '../theme/app_theme.dart';
-import '../utils/format_utils.dart';
-import '../utils/jalali.dart';
 import '../widgets/common.dart';
 import '../widgets/glass.dart';
 import '../widgets/occasions.dart';
+
+enum _OccasionsTab { upcoming, past }
 
 class OccasionsPage extends StatefulWidget {
   const OccasionsPage({super.key, required this.onOpenSettings});
@@ -20,42 +21,18 @@ class OccasionsPage extends StatefulWidget {
 }
 
 class _OccasionsPageState extends State<OccasionsPage> {
-  int _year = 0;
-  int _month = 0;
-  Future<List<Occasion>>? _future;
+  Future<OccasionsTimeline>? _future;
+  _OccasionsTab _tab = _OccasionsTab.upcoming;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_future != null) return;
-    final now = DateTime.now();
-    final jalali = gregorianToJalali(now);
-    _year = jalali.year;
-    _month = jalali.month;
-    _future = AppScope.of(context).occasions.forMonth(_year, _month);
-  }
-
-  void _shiftMonth(int delta) {
-    var month = _month + delta;
-    var year = _year;
-    if (month < 1) {
-      month = 12;
-      year -= 1;
-    } else if (month > 12) {
-      month = 1;
-      year += 1;
-    }
-    final repository = AppScope.of(context).occasions;
-    setState(() {
-      _month = month;
-      _year = year;
-      _future = repository.forMonth(year, month);
-    });
+    _future ??= AppScope.of(context).occasions.timeline(DateTime.now());
   }
 
   Future<void> _refresh() async {
     final repository = AppScope.of(context).occasions;
-    final future = repository.forMonth(_year, _month, force: true);
+    final future = repository.timeline(DateTime.now(), force: true);
     setState(() => _future = future);
     await future;
   }
@@ -67,48 +44,63 @@ class _OccasionsPageState extends State<OccasionsPage> {
 
     return RefreshIndicator(
       onRefresh: _refresh,
-      child: FutureBuilder<List<Occasion>>(
+      child: FutureBuilder<OccasionsTimeline>(
         future: _future,
         builder: (context, snapshot) {
-          final all = snapshot.data ?? const <Occasion>[];
-          final occurrences = AppScope.of(context).occasions
-              .resolveYear(all, _year);
+          final timeline = snapshot.data;
+          final loading =
+              snapshot.connectionState == ConnectionState.waiting &&
+              timeline == null;
+          final items = timeline == null
+              ? const <OccasionOccurrence>[]
+              : _tab == _OccasionsTab.upcoming
+              ? timeline.upcoming
+              : timeline.past;
 
           return ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
             children: [
-              _OccasionsHeader(
-                year: _year,
-                month: _month,
-                onPrevious: () => _shiftMonth(-1),
-                onNext: () => _shiftMonth(1),
-                onOpenSettings: widget.onOpenSettings,
+              _OccasionsHeader(onOpenSettings: widget.onOpenSettings),
+              const SizedBox(height: 14),
+              AppSegmented<_OccasionsTab>(
+                selected: _tab,
+                onChanged: (value) {
+                  if (value == _tab) return;
+                  setState(() => _tab = value);
+                },
+                options: [
+                  SegmentedOption(
+                    value: _OccasionsTab.upcoming,
+                    label: s.t('occasionsTabUpcoming'),
+                    icon: Icons.event_upcoming_rounded,
+                  ),
+                  SegmentedOption(
+                    value: _OccasionsTab.past,
+                    label: s.t('occasionsTabPast'),
+                    icon: Icons.history_rounded,
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              if (snapshot.connectionState == ConnectionState.waiting &&
-                  !snapshot.hasData)
+              const SizedBox(height: 14),
+              if (loading)
                 const _OccasionsSkeleton()
-              else if (occurrences.isEmpty)
+              else if (items.isEmpty)
                 EmptyView(
-                  icon: Icons.event_busy_rounded,
-                  title: s.t('occasionsEmpty'),
+                  icon: _tab == _OccasionsTab.upcoming
+                      ? Icons.event_available_rounded
+                      : Icons.history_toggle_off_rounded,
+                  title: _tab == _OccasionsTab.upcoming
+                      ? s.t('occasionsUpcomingEmpty')
+                      : s.t('occasionsPastEmpty'),
                   message: s.t('occasionsEmptyHint'),
                 )
-              else ...[
-                _MonthHighlight(
-                  occurrences: occurrences,
-                  year: _year,
-                  month: _month,
-                  now: now,
-                ),
-                const SizedBox(height: 16),
-                for (final occurrence in occurrences)
+              else
+                for (final occurrence in items)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: OccasionListTile(occurrence: occurrence, now: now),
                   ),
-              ],
             ],
           );
         },
@@ -117,65 +109,15 @@ class _OccasionsPageState extends State<OccasionsPage> {
   }
 }
 
-class _MonthHighlight extends StatelessWidget {
-  const _MonthHighlight({
-    required this.occurrences,
-    required this.year,
-    required this.month,
-    required this.now,
-  });
-
-  final List<OccasionOccurrence> occurrences;
-  final int year;
-  final int month;
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context) {
-    final jalaliNow = gregorianToJalali(now);
-    final isPastMonth =
-        year < jalaliNow.year ||
-        (year == jalaliNow.year && month < jalaliNow.month);
-    if (isPastMonth) return const SizedBox.shrink();
-
-    final notable = occurrences
-        .where(
-          (occurrence) =>
-              occurrence.occasion.notable && occurrence.daysUntil(now) >= 0,
-        )
-        .toList();
-    if (notable.isEmpty) return const SizedBox.shrink();
-
-    return OccasionCountdownCard(occurrence: notable.first, now: now);
-  }
-}
-
 class _OccasionsHeader extends StatelessWidget {
-  const _OccasionsHeader({
-    required this.year,
-    required this.month,
-    required this.onPrevious,
-    required this.onNext,
-    required this.onOpenSettings,
-  });
+  const _OccasionsHeader({required this.onOpenSettings});
 
-  final int year;
-  final int month;
-  final VoidCallback onPrevious;
-  final VoidCallback onNext;
   final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
     final p = context.colors;
     final s = context.s;
-    final fa = s.fa;
-    final previousIcon = fa
-        ? Icons.chevron_right_rounded
-        : Icons.chevron_left_rounded;
-    final nextIcon = fa
-        ? Icons.chevron_left_rounded
-        : Icons.chevron_right_rounded;
 
     return Row(
       children: [
@@ -194,29 +136,15 @@ class _OccasionsHeader extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '${jalaliMonth(month)} ${formatNumber(year, fa: fa, grouping: false)}',
+                s.t('occasionsSubtitle'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall
                     ?.copyWith(color: p.ink3),
               ),
             ],
           ),
         ),
-        IconCircle(
-          icon: previousIcon,
-          tooltip: s.t('previousMonth'),
-          onTap: onPrevious,
-          size: 42,
-          iconSize: 20,
-        ),
-        const SizedBox(width: 8),
-        IconCircle(
-          icon: nextIcon,
-          tooltip: s.t('nextMonth'),
-          onTap: onNext,
-          size: 42,
-          iconSize: 20,
-        ),
-        const SizedBox(width: 8),
         IconCircle(
           icon: Icons.tune_rounded,
           tooltip: s.t('settings'),
@@ -237,8 +165,6 @@ class _OccasionsSkeleton extends StatelessWidget {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SkeletonBox(height: 96, radius: 26),
-        SizedBox(height: 14),
         SkeletonBox(height: 84, radius: 22),
         SizedBox(height: 10),
         SkeletonBox(height: 84, radius: 22),

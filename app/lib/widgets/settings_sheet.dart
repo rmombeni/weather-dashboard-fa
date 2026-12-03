@@ -12,7 +12,6 @@ import '../state/settings.dart';
 import '../theme/app_theme.dart';
 import '../utils/format_utils.dart';
 import 'common.dart';
-import 'forecast_widgets.dart';
 import 'glass.dart';
 
 Future<void> showSettingsSheet(BuildContext context) {
@@ -135,7 +134,6 @@ class _SettingsSheet extends StatelessWidget {
                   _ActionTile(
                     icon: Icons.refresh_rounded,
                     title: s.t('settingsRefresh'),
-                    subtitle: s.t('dataBy'),
                     onTap: () => controller.refresh(force: true),
                   ),
                   const SizedBox(height: 8),
@@ -212,16 +210,6 @@ class _SettingsSheet extends StatelessWidget {
                     title: s.t('supportTitle'),
                     subtitle: s.t('supportBody'),
                     onTap: () => openExternal(context, AppInfo.issues),
-                  ),
-                  const SizedBox(height: 18),
-                  const AttributionText(),
-                  const SizedBox(height: 6),
-                  Center(
-                    child: Text(
-                      '${s.t('madeBy')} · ${s.t('madeWith')}',
-                      style: Theme.of(context).textTheme.labelSmall
-                          ?.copyWith(color: p.ink3),
-                    ),
                   ),
                 ],
               ),
