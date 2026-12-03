@@ -162,8 +162,31 @@ String _heroAdvice(S s, CurrentWeather current, DailyWeather? today) {
   return s.t('adviceClear');
 }
 
+class HeroBackdrop extends StatelessWidget {
+  const HeroBackdrop({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      clipBehavior: Clip.hardEdge,
+      children: [
+        CustomPaint(
+          painter: _HeroPatternPainter(color: Colors.white.withAlpha(18)),
+        ),
+        const _HeroSky(),
+      ],
+    );
+  }
+}
+
 class HeroPill extends StatelessWidget {
-  const HeroPill({required this.icon, required this.label, this.tint});
+  const HeroPill({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.tint,
+  });
 
   final IconData icon;
   final String label;
@@ -208,7 +231,7 @@ class HeroPill extends StatelessWidget {
 }
 
 class HeroAdviceBox extends StatelessWidget {
-  const HeroAdviceBox({required this.text});
+  const HeroAdviceBox({super.key, required this.text});
 
   final String text;
 
