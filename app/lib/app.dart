@@ -41,8 +41,12 @@ class WeatherApp extends StatelessWidget {
               return MaterialApp(
                 onGenerateTitle: (context) => context.s.t('appName'),
                 debugShowCheckedModeBanner: false,
-                theme: AppTheme.lightFor(useDynamic ? lightDynamic : null),
-                darkTheme: AppTheme.darkFor(useDynamic ? darkDynamic : null),
+                theme: AppTheme.lightFor(
+                  useDynamic ? lightDynamic?.primary : null,
+                ),
+                darkTheme: AppTheme.darkFor(
+                  useDynamic ? darkDynamic?.primary : null,
+                ),
                 themeMode: controller.effectiveThemeMode,
                 locale: Locale(controller.settings.language),
                 supportedLocales: const [Locale('fa'), Locale('en')],

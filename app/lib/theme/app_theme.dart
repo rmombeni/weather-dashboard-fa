@@ -290,43 +290,35 @@ class AppTheme {
   static ThemeData get light => lightFor(null);
   static ThemeData get dark => darkFor(null);
 
-  static ThemeData lightFor(ColorScheme? dynamic) => _build(
-    dynamic == null
-        ? AppPalette.light
-        : AppPalette.tinted(AppPalette.light, dynamic.primary),
-    dynamic: dynamic,
+  static ThemeData lightFor(Color? seed) => _build(
+    seed == null ? AppPalette.light : AppPalette.tinted(AppPalette.light, seed),
   );
 
-  static ThemeData darkFor(ColorScheme? dynamic) => _build(
-    dynamic == null
-        ? AppPalette.dark
-        : AppPalette.tinted(AppPalette.dark, dynamic.primary),
-    dynamic: dynamic,
+  static ThemeData darkFor(Color? seed) => _build(
+    seed == null ? AppPalette.dark : AppPalette.tinted(AppPalette.dark, seed),
   );
 
-  static ThemeData _build(AppPalette p, {ColorScheme? dynamic}) {
+  static ThemeData _build(AppPalette p) {
     final brightness = p.isDark ? Brightness.dark : Brightness.light;
     final scheme =
-        (dynamic ??
-                ColorScheme.fromSeed(
-                  seedColor: p.accent,
-                  brightness: brightness,
-                ))
-            .copyWith(
-              primary: p.accent,
-              onPrimary: p.buttonInk,
-              secondary: p.accent2,
-              onSecondary: p.buttonInk,
-              tertiary: p.primary,
-              onTertiary: p.primaryInk,
-              surface: p.surface,
-              onSurface: p.ink,
-              surfaceContainerHighest: p.surface2,
-              outline: p.lineStrong,
-              error: p.bad,
-              onError: Colors.white,
-              shadow: p.shadow,
-            );
+        ColorScheme.fromSeed(
+          seedColor: p.accent,
+          brightness: brightness,
+        ).copyWith(
+          primary: p.accent,
+          onPrimary: p.buttonInk,
+          secondary: p.accent2,
+          onSecondary: p.buttonInk,
+          tertiary: p.primary,
+          onTertiary: p.primaryInk,
+          surface: p.surface,
+          onSurface: p.ink,
+          surfaceContainerHighest: p.surface2,
+          outline: p.lineStrong,
+          error: p.bad,
+          onError: Colors.white,
+          shadow: p.shadow,
+        );
 
     final base = ThemeData(
       brightness: brightness,
