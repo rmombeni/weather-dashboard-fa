@@ -1,8 +1,8 @@
 # هواشناسی 🌤️ | HavaShenasi
 
-اپلیکیشن اندروید هواشناسی دوزبانه (فارسی/انگلیسی) با رابط شیشه‌ای، تاریخ شمسی، پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا و پشتیبانی آفلاین.
+اپلیکیشن اندروید هواشناسی دوزبانه (فارسی/انگلیسی) با رابط شیشه‌ای، تاریخ شمسی، پیش‌بینی ساعتی و ۷ روزه، کیفیت هوا، ویجت صفحه اصلی، اعلان‌های اختیاری و پشتیبانی آفلاین.
 
-A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR support, Jalali dates, hourly and 7-day forecasts, air quality, and offline caching.
+A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR support, Jalali dates, hourly and 7-day forecasts, air quality, a home screen widget, optional alerts, and offline caching.
 
 [![Android APK](https://img.shields.io/badge/Android-APK%20Download-0e7c7b?logo=android&logoColor=white)](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
@@ -10,7 +10,7 @@ A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR
 
 ## 📱 دانلود | Download
 
-آخرین نسخه: **[صفحه Releases](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)**
+آخرین نسخه: **2.4.0** — **[صفحه Releases](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)**
 
 | معماری | مناسب برای | فایل |
 |---|---|---|
@@ -24,12 +24,15 @@ A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR
 
 - 🎨 رابط شیشه‌ای بنفش با پس‌زمینه متحرک، کارت‌های گرد و ناوبری شناور
 - 🌐 دوزبانه فارسی/انگلیسی با چیدمان خودکار RTL/LTR و فونت **وزیرمتن**
-- 🌗 تم روشن، تیره و هماهنگ با گوشی + ذخیره انتخاب کاربر
+- 🌗 تم روشن، تیره، هماهنگ با گوشی، Material You در اندروید ۱۲+ و هماهنگی با طلوع/غروب خورشید
 - 📅 تاریخ شمسی/میلادی، اعداد فارسی/لاتین و ساعت ۲۴/۱۲ ساعته
 - 🎉 مناسبت‌ها و تعطیلات رسمی شمسی از وب‌سرویس `holidayapi.ir` با کش ماهانه و حالت آفلاین
 - 🌡️ وضعیت لحظه‌ای: دما، دمای محسوس، رطوبت، باد، فشار، دید و UV
+- 🧩 ویجت صفحه اصلی با دما، وضعیت و خلاصه امروز
+- 🔔 اعلان اختیاری هشدارهای مهم با بررسی پس‌زمینه هر ۳ ساعت
 - ⏱️ پیش‌بینی ساعتی ۲۴ ساعت آینده و نمودار دما/بارش
 - 📆 پیش‌بینی تا ۷ روزه با جزئیات کامل هر روز
+- 📊 مقایسه میانگین ۷ روز آینده با ۵ سال گذشته و نمودار روند با زوم/جابه‌جایی
 - 🌫️ شاخص کیفیت هوا (AQI اروپایی/آمریکایی) و آلاینده‌ها
 - 🌙 طلوع/غروب خورشید، مدت روز، فاز و روشنایی ماه
 - 📍 جست‌وجوی دوزبانه شهرها، ذخیره شهرها و موقعیت مکانی فعلی
@@ -51,6 +54,7 @@ A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR
 | `app/lib/app_info.dart` | نام، نسخه، نشانی‌ها و ایمیل پشتیبانی |
 | `app/lib/state/` | `AppController`، تنظیمات و `InheritedNotifier` |
 | `app/lib/services/weather_api.dart` | Open-Meteo، wttr.in، Geocoding، Nominatim و کش |
+| `app/lib/services/native_bridge.dart` | همگام‌سازی ویجت، اعلان و مجوز اعلان با کد اندروید |
 | `app/lib/services/occasions_api.dart` | دریافت مناسبت‌های هر ماه از `holidayapi.ir` |
 | `app/lib/services/occasions_repository.dart` | ادغام مناسبت‌های API با کاتالوگ محلی و کش ماهانه |
 | `app/lib/services/links.dart` | بازکردن پیوندها و ایمیل |
@@ -60,7 +64,7 @@ A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR
 | `app/lib/l10n/strings.dart` | رشته‌های فارسی/انگلیسی |
 | `app/lib/theme/` | پالت رنگ و تم روشن/تیره |
 | `app/lib/utils/` | تاریخ جلالی، فرمت اعداد/واحدها، کدهای WMO و ماه |
-| `app/android_overrides/` | مانیفست، آیکون‌ها، اسپلش و منابع اندروید |
+| `app/android_overrides/` | مانیفست، آیکون‌ها، اسپلش، ویجت، اعلان‌ها و منابع اندروید |
 | `app/tool/configure_android.py` | اعمال min/target SDK و امضای انتشار روی پروژه ساخته‌شده |
 | `branding/` | مولد لوگو و دارایی‌های برند |
 | `store/` | گرافیک و متن فروشگاه |
@@ -69,6 +73,7 @@ A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR
 داده‌ها از این سرویس‌ها دریافت می‌شوند:
 
 - پیش‌بینی Open-Meteo: `https://api.open-meteo.com/v1/forecast`
+- آرشیو تاریخی Open-Meteo: `https://archive-api.open-meteo.com/v1/archive`
 - پیش‌بینی wttr.in (۳ روزه): `https://wttr.in/{lat},{lon}?format=j1`
 - کیفیت هوا: `https://air-quality-api.open-meteo.com/v1/air-quality`
 - جست‌وجوی شهر: `https://geocoding-api.open-meteo.com/v1/search`
@@ -134,9 +139,9 @@ storeFile=../release.jks
 
 1. پروژه اندروید را با Flutter scaffold می‌کند.
 2. منابع سفارشی، آیکون‌ها و اسپلش را جایگذاری می‌کند.
-3. `minSdk 23` و `targetSdk 35` را تنظیم و امضای انتشار را فعال می‌کند.
-4. `flutter analyze` و APKهای split-per-ABI را می‌سازد.
-5. امضا و targetSdk را بررسی و artifactها را آپلود می‌کند.
+3. `minSdk 24` و `targetSdk 35` را تنظیم و امضای انتشار را فعال می‌کند.
+4. `flutter analyze` و `flutter test` را اجرا می‌کند.
+5. APKهای split-per-ABI را می‌سازد، امضا و targetSdk را بررسی و artifactها را آپلود می‌کند.
 6. برای تگ‌ها، Release گیت‌هاب را با APKها و `SHA256SUMS.txt` منتشر می‌کند.
 
 ## 🏪 انتشار در بازار و مایکت | Store Publishing
@@ -149,7 +154,7 @@ storeFile=../release.jks
 - سیاست حریم خصوصی: <https://rmombeni.github.io/weather-dashboard-fa/privacy.html>
 - پشتیبانی: <info@timit.ir>
 - حداقل اندروید: ۷.۰ (API 24) — هدف: API 35
-- مجوزها: اینترنت + موقعیت تقریبی (اختیاری)
+- مجوزها: اینترنت + موقعیت تقریبی، اعلان و ویجت (اختیاری)
 - بدون تبلیغات، بدون خرید درون‌برنامه‌ای، بدون حساب کاربری
 
 ## 🌐 نسخه وب قدیمی | Legacy Web Version
