@@ -113,6 +113,57 @@ class _SettingsSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   _SettingsSection(
+                    icon: Icons.palette_outlined,
+                    title: s.t('settingsAppearance'),
+                  ),
+                  const SizedBox(height: 8),
+                  GlassCard(
+                    blur: 0,
+                    shadow: false,
+                    radius: 22,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Column(
+                      children: [
+                        _ToggleTile(
+                          icon: Icons.auto_awesome_rounded,
+                          title: s.t('materialYou'),
+                          subtitle: s.t('materialYouHint'),
+                          value: settings.materialYou,
+                          onChanged: controller.setMaterialYou,
+                        ),
+                        Divider(height: 1, color: p.line, indent: 52),
+                        _ToggleTile(
+                          icon: Icons.wb_twilight_rounded,
+                          title: s.t('followSun'),
+                          subtitle: s.t('followSunHint'),
+                          value: settings.followSun,
+                          onChanged: controller.setFollowSun,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _SettingsSection(
+                    icon: Icons.notifications_active_outlined,
+                    title: s.t('notifications'),
+                    subtitle: s.t('notificationsHint'),
+                  ),
+                  const SizedBox(height: 8),
+                  GlassCard(
+                    blur: 0,
+                    shadow: false,
+                    radius: 22,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: _ToggleTile(
+                      icon: Icons.notifications_rounded,
+                      title: s.t('notifications'),
+                      subtitle: s.t('notificationsHint'),
+                      value: settings.notifications,
+                      onChanged: controller.setNotifications,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _SettingsSection(
                     icon: Icons.cloud_queue_rounded,
                     title: s.t('weatherSource'),
                     subtitle: s.t('weatherSourceHint'),
@@ -405,6 +456,60 @@ class _SourceChip extends StatelessWidget {
         text,
         style: Theme.of(context).textTheme.labelSmall
             ?.copyWith(color: p.ink2, fontSize: 9),
+      ),
+    );
+  }
+}
+
+class _ToggleTile extends StatelessWidget {
+  const _ToggleTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.colors;
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => onChanged(!value),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 10, 6, 10),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: p.accent),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: p.ink3, height: 1.4),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Switch.adaptive(value: value, onChanged: onChanged),
+          ],
+        ),
       ),
     );
   }

@@ -43,9 +43,10 @@ class WeatherApi {
   final http.Client _client;
   final StorageService? _storage;
   final Map<String, _CacheEntry> _cache = {};
+  final Map<String, _CacheEntry> _climateCache = {};
 
   static const Map<String, String> _headers = {
-    'User-Agent': 'HavaShenasi/2.3 (+https://github.com/rmombeni/weather-dashboard-fa; info@timit.ir)',
+    'User-Agent': 'HavaShenasi/2.4 (+https://github.com/rmombeni/weather-dashboard-fa; info@timit.ir)',
     'Accept': 'application/json',
   };
 
@@ -74,6 +75,97 @@ class WeatherApi {
     _put(key, fetched.bundle);
     unawaited(_persist(key, fetched));
     return fetched.bundle;
+  }
+
+  Future<ClimateComparison?> fetchClimate(
+    GeoLocation location,
+    List<DateTime> forecastDays, {
+    bool force = false,
+  }) async {
+    if (forecastDays.isEmpty) return null;
+    final first = forecastDays.first;
+    final last = forecastDays.last;
+    final key =
+        'climate:${location.id}:${first.year}-${first.month}-${first.day}:${last.month}-${last.day}';
+    final cached = _climateCache[key];
+    if (!force &&
+        cached != null &&
+        DateTime.now().difference(cached.createdAt) <
+            const Duration(hours: 6)) {
+      return cached.value as ClimateComparison?;
+    }
+
+    const years = 5;
+    final requests = <Future<Map<String, dynamic>>>[];
+    for (var offset = 1; offset <= years; offset++) {
+      final year = first.year - offset;
+      final startDate = _dateForYear(first, year);
+      final endDate = _dateForYear(last, year);
+      if (startDate == null || endDate == null) continue;
+      final end = endDate.isBefore(startDate) ? startDate : endDate;
+      requests.add(
+        _getJson(
+          _archiveUri(location, startDate, end),
+          timeout: const Duration(seconds: 18),
+        ).catchError((_) => <String, dynamic>{}),
+      );
+    }
+    if (requests.isEmpty) return null;
+    final results = await Future.wait(requests);
+
+    var maxSum = 0.0;
+    var minSum = 0.0;
+    var precipSum = 0.0;
+    var maxCount = 0;
+    var minCount = 0;
+    var precipCount = 0;
+
+    for (final json in results) {
+      final daily = json['daily'];
+      if (daily is! Map) continue;
+      final map = Map<String, dynamic>.from(daily);
+      for (final value in (map['temperature_2m_max'] as List?) ?? const []) {
+        final number = _asDouble(value);
+        if (number != null) {
+          maxSum += number;
+          maxCount++;
+        }
+      }
+      for (final value in (map['temperature_2m_min'] as List?) ?? const []) {
+        final number = _asDouble(value);
+        if (number != null) {
+          minSum += number;
+          minCount++;
+        }
+      }
+      for (final value in (map['precipitation_sum'] as List?) ?? const []) {
+        final number = _asDouble(value);
+        if (number != null) {
+          precipSum += number;
+          precipCount++;
+        }
+      }
+    }
+
+    if (maxCount == 0 && minCount == 0 && precipCount == 0) {
+      return null;
+    }
+    final comparison = ClimateComparison(
+      years: years,
+      days: forecastDays.length,
+      normalMaxC: maxCount == 0 ? null : maxSum / maxCount,
+      normalMinC: minCount == 0 ? null : minSum / minCount,
+      normalPrecipMm: precipCount == 0 ? null : precipSum / precipCount,
+    );
+    _climateCache[key] = _CacheEntry(comparison, DateTime.now());
+    if (_climateCache.length > 24) {
+      final entries = _climateCache.entries.toList()
+        ..sort((a, b) => a.value.createdAt.compareTo(b.value.createdAt));
+      for (final entry in entries.take(_climateCache.length - 24)) {
+        _climateCache.remove(entry.key);
+      }
+    }
+    return comparison;
   }
 
   Future<_FetchedWeather> _fetchWithFallback(
@@ -397,7 +489,10 @@ class WeatherApi {
     return location;
   }
 
-  void clearCache() => _cache.clear();
+  void clearCache() {
+    _cache.clear();
+    _climateCache.clear();
+  }
 
   void dispose() => _client.close();
 
@@ -508,6 +603,20 @@ class WeatherApi {
           'models': source.model!,
       });
 
+  Uri _archiveUri(GeoLocation location, DateTime start, DateTime end) =>
+      Uri.https('archive-api.open-meteo.com', '/v1/archive', {
+        'latitude': location.latitude.toString(),
+        'longitude': location.longitude.toString(),
+        'start_date': _dateParam(start),
+        'end_date': _dateParam(end),
+        'daily': [
+          'temperature_2m_max',
+          'temperature_2m_min',
+          'precipitation_sum',
+        ].join(','),
+        'timezone': 'auto',
+      });
+
   Uri _wttrUri(GeoLocation location) => Uri.https(
     'wttr.in',
     '/${location.latitude.toStringAsFixed(4)},${location.longitude.toStringAsFixed(4)}',
@@ -568,6 +677,26 @@ class WeatherApi {
     final json = await _getJson(uri, timeout: const Duration(seconds: 12));
     if (json['error'] != null) throw ApiException('notFound');
     return json;
+  }
+
+  DateTime? _dateForYear(DateTime source, int year) {
+    if (source.month == 2 && source.day == 29) {
+      final leap = DateTime(year, 2, 29);
+      if (leap.month != 2) return null;
+      return leap;
+    }
+    return DateTime(year, source.month, source.day);
+  }
+
+  String _dateParam(DateTime date) {
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '${date.year}-$month-$day';
+  }
+
+  double? _asDouble(dynamic value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '');
   }
 
   Future<Map<String, dynamic>> _getJson(

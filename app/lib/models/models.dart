@@ -428,6 +428,25 @@ class DailyWeather {
   WeatherCodeInfo get info => weatherInfo(weatherCode);
 }
 
+class ClimateComparison {
+  const ClimateComparison({
+    required this.years,
+    required this.days,
+    this.normalMaxC,
+    this.normalMinC,
+    this.normalPrecipMm,
+  });
+
+  final int years;
+  final int days;
+  final double? normalMaxC;
+  final double? normalMinC;
+  final double? normalPrecipMm;
+
+  bool get hasData =>
+      normalMaxC != null || normalMinC != null || normalPrecipMm != null;
+}
+
 class AirQualityHour {
   const AirQualityHour({required this.time, this.pm25, this.pm10, this.aqi});
 

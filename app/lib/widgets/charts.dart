@@ -443,3 +443,228 @@ class _SunArcPainter extends CustomPainter {
       oldDelegate.sunset != sunset ||
       oldDelegate.palette != palette;
 }
+
+class WeeklyTrendChart extends StatelessWidget {
+  const WeeklyTrendChart({
+    super.key,
+    required this.days,
+    required this.fmt,
+    required this.fa,
+    this.height = 190,
+  });
+
+  final List<DailyWeather> days;
+  final Fmt fmt;
+  final bool fa;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.colors;
+    final points = days.where((d) => d.tempMaxC != null).toList();
+    if (points.length < 2) {
+      return SizedBox(
+        height: height,
+        child: Center(
+          child: Text('—', style: TextStyle(color: p.ink3)),
+        ),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = math.max(constraints.maxWidth, points.length * 58.0);
+        return InteractiveViewer(
+          constrained: false,
+          minScale: 1,
+          maxScale: 3,
+          panAxis: PanAxis.horizontal,
+          boundaryMargin: const EdgeInsets.symmetric(horizontal: 18),
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: CustomPaint(
+              painter: _WeeklyPainter(
+                days: points,
+                fmt: fmt,
+                fa: fa,
+                palette: p,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _WeeklyPainter extends CustomPainter {
+  _WeeklyPainter({
+    required this.days,
+    required this.fmt,
+    required this.fa,
+    required this.palette,
+  });
+
+  final List<DailyWeather> days;
+  final Fmt fmt;
+  final bool fa;
+  final AppPalette palette;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const left = 26.0;
+    const right = 10.0;
+    const top = 22.0;
+    const bottom = 28.0;
+    final chartWidth = math.max(1.0, size.width - left - right);
+    final chartHeight = math.max(1.0, size.height - top - bottom);
+    final values = <double>[
+      for (final day in days) ...[
+        if (day.tempMaxC != null) day.tempMaxC!,
+        if (day.tempMinC != null) day.tempMinC!,
+      ],
+    ];
+    var min = values.reduce(math.min);
+    var max = values.reduce(math.max);
+    if ((max - min).abs() < 1) {
+      max += 1;
+      min -= 1;
+    }
+    final range = max - min;
+    final slot = chartWidth / days.length;
+
+    final gridPaint = Paint()
+      ..color = palette.line
+      ..strokeWidth = 1;
+    for (var i = 0; i <= 2; i++) {
+      final y = top + chartHeight * i / 2;
+      canvas.drawLine(
+        Offset(left, y),
+        Offset(size.width - right, y),
+        gridPaint,
+      );
+    }
+
+    Offset pointFor(double value, int index) {
+      final x = left + slot * index + slot / 2;
+      final y = top + chartHeight * (1 - (value - min) / range);
+      return Offset(x, y);
+    }
+
+    final maxPoints = <Offset?>[
+      for (var i = 0; i < days.length; i++)
+        days[i].tempMaxC == null ? null : pointFor(days[i].tempMaxC!, i),
+    ];
+    final minPoints = <Offset?>[
+      for (var i = 0; i < days.length; i++)
+        days[i].tempMinC == null ? null : pointFor(days[i].tempMinC!, i),
+    ];
+
+    final maxPath = _smoothPath(maxPoints);
+    final minPath = _smoothPath(minPoints);
+    if (maxPath == null || minPath == null) return;
+
+    final band = Path.from(maxPath);
+    final minReversed = minPoints.whereType<Offset>().toList().reversed;
+    band.lineTo(minReversed.first.dx, minReversed.first.dy);
+    for (final point in minReversed.skip(1)) {
+      band.lineTo(point.dx, point.dy);
+    }
+    band.close();
+
+    canvas.drawPath(
+      band,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [palette.accent.withAlpha(52), palette.accent.withAlpha(8)],
+        ).createShader(Rect.fromLTWH(left, top, chartWidth, chartHeight)),
+    );
+    canvas.drawPath(
+      maxPath,
+      Paint()
+        ..color = palette.accent
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(
+      minPath,
+      Paint()
+        ..color = palette.rain
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    for (final point in maxPoints.whereType<Offset>()) {
+      canvas.drawCircle(point, 3.8, Paint()..color = palette.surface);
+      canvas.drawCircle(point, 2.4, Paint()..color = palette.accent);
+    }
+    for (final point in minPoints.whereType<Offset>()) {
+      canvas.drawCircle(point, 3.4, Paint()..color = palette.surface);
+      canvas.drawCircle(point, 2.1, Paint()..color = palette.rain);
+    }
+
+    final labelStyle = TextStyle(
+      color: palette.ink3,
+      fontSize: 9.5,
+      fontFamily: 'Vazirmatn',
+      fontWeight: FontWeight.w600,
+    );
+    for (var i = 0; i < days.length; i++) {
+      final x = left + slot * i + slot / 2;
+      final label = TextPainter(
+        text: TextSpan(
+          text: formatDateShort(days[i].date, fa: fa),
+          style: labelStyle,
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      label.paint(
+        canvas,
+        Offset(
+          (x - label.width / 2).clamp(0, size.width - label.width),
+          size.height - bottom + 8,
+        ),
+      );
+    }
+
+    final maxLabel = TextPainter(
+      text: TextSpan(text: fmt.temp(max, withUnit: false), style: labelStyle),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    maxLabel.paint(canvas, const Offset(2, top - 13));
+    final minLabel = TextPainter(
+      text: TextSpan(text: fmt.temp(min, withUnit: false), style: labelStyle),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    minLabel.paint(canvas, Offset(2, top + chartHeight - minLabel.height + 2));
+  }
+
+  Path? _smoothPath(List<Offset?> points) {
+    final visible = <Offset>[];
+    for (final point in points) {
+      if (point != null) visible.add(point);
+    }
+    if (visible.length < 2) return null;
+    final path = Path()..moveTo(visible.first.dx, visible.first.dy);
+    for (var i = 0; i < visible.length - 1; i++) {
+      final p0 = visible[i];
+      final p1 = visible[i + 1];
+      final midX = (p0.dx + p1.dx) / 2;
+      path.cubicTo(midX, p0.dy, midX, p1.dy, p1.dx, p1.dy);
+    }
+    return path;
+  }
+
+  @override
+  bool shouldRepaint(_WeeklyPainter oldDelegate) =>
+      oldDelegate.days != days ||
+      oldDelegate.palette != palette ||
+      oldDelegate.fmt.fa != fmt.fa ||
+      oldDelegate.fmt.metric != fmt.metric;
+}

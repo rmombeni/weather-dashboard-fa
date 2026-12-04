@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../models/models.dart';
 import '../models/weather_source.dart';
+import '../services/native_bridge.dart';
 import '../services/occasions_repository.dart';
 import '../services/storage_service.dart';
 import '../services/weather_api.dart';
@@ -33,6 +34,7 @@ class AppController extends ChangeNotifier {
   Settings settings = const Settings();
   GeoLocation? location;
   WeatherBundle? data;
+  ClimateComparison? climate;
   List<GeoLocation> saved = [];
   List<GeoLocation> searchResults = [];
   List<GeoLocation> recentSearches = [];
@@ -44,18 +46,42 @@ class AppController extends ChangeNotifier {
   bool refreshing = false;
   bool searching = false;
   bool locating = false;
+  bool climateLoading = false;
   AppFailure? failure;
   AppFailure? searchFailure;
+  AppFailure? climateFailure;
 
   int _requestId = 0;
   int _searchId = 0;
   int _sourceVersion = 0;
+  int _climateRequestId = 0;
+  Timer? _sunTimer;
 
   bool get fa => settings.fa;
 
   bool get metric => settings.metric;
 
   WeatherSourceInfo get source => settings.source;
+
+  ThemeMode get effectiveThemeMode {
+    if (!settings.followSun) return settings.themeMode;
+    final bundle = data;
+    if (bundle == null) return settings.themeMode;
+    final now = _cityNow(bundle);
+    var isDay = bundle.current.isDay;
+    for (final day in bundle.daily) {
+      final sunrise = day.sunrise;
+      final sunset = day.sunset;
+      if (sunrise == null || sunset == null) continue;
+      if (now.year == day.date.year &&
+          now.month == day.date.month &&
+          now.day == day.date.day) {
+        isDay = !now.isBefore(sunrise) && now.isBefore(sunset);
+        break;
+      }
+    }
+    return isDay ? ThemeMode.light : ThemeMode.dark;
+  }
 
   Future<void> init() async {
     settings = storage.loadSettings();
@@ -87,6 +113,8 @@ class AppController extends ChangeNotifier {
     if (loc != null) {
       data = api.cachedWeather(loc, settings.source);
     }
+    _scheduleSunTimer();
+    unawaited(_syncNative());
   }
 
   Future<void> refresh({bool force = false}) async {
@@ -114,6 +142,9 @@ class AppController extends ChangeNotifier {
       failure = null;
       notifyListeners();
       _updateSummaryFromBundle(bundle);
+      _scheduleSunTimer();
+      unawaited(_loadClimate(bundle));
+      unawaited(_syncNative());
     } on ApiException catch (error) {
       if (requestId != _requestId) return;
       loading = false;
@@ -136,6 +167,10 @@ class AppController extends ChangeNotifier {
   }) async {
     location = newLocation;
     data = api.cachedWeather(newLocation, settings.source);
+    climate = null;
+    climateFailure = null;
+    climateLoading = false;
+    _climateRequestId++;
     failure = null;
     loading = data == null;
     notifyListeners();
@@ -356,6 +391,7 @@ class AppController extends ChangeNotifier {
     settings = settings.copyWith(language: code);
     await storage.saveSettings(settings);
     notifyListeners();
+    unawaited(_syncNative());
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
@@ -370,6 +406,39 @@ class AppController extends ChangeNotifier {
     settings = settings.copyWith(units: units);
     await storage.saveSettings(settings);
     notifyListeners();
+    unawaited(_syncNative());
+  }
+
+  Future<void> setMaterialYou(bool enabled) async {
+    if (settings.materialYou == enabled) return;
+    settings = settings.copyWith(materialYou: enabled);
+    await storage.saveSettings(settings);
+    notifyListeners();
+  }
+
+  Future<void> setFollowSun(bool enabled) async {
+    if (settings.followSun == enabled) return;
+    settings = settings.copyWith(followSun: enabled);
+    await storage.saveSettings(settings);
+    _scheduleSunTimer();
+    notifyListeners();
+  }
+
+  Future<void> setNotifications(bool enabled) async {
+    if (settings.notifications == enabled) return;
+    if (enabled) {
+      final granted = await NativeBridge.requestNotificationPermission();
+      if (!granted) {
+        settings = settings.copyWith(notifications: false);
+        await storage.saveSettings(settings);
+        notifyListeners();
+        return;
+      }
+    }
+    settings = settings.copyWith(notifications: enabled);
+    await storage.saveSettings(settings);
+    notifyListeners();
+    unawaited(_syncNative());
   }
 
   Future<void> toggleTheme(bool isDark) =>
@@ -383,6 +452,10 @@ class AppController extends ChangeNotifier {
     _sourceVersion++;
     final loc = location;
     data = loc == null ? null : api.cachedWeather(loc, settings.source);
+    climate = null;
+    climateFailure = null;
+    climateLoading = false;
+    _climateRequestId++;
     failure = null;
     loading = data == null;
     refreshing = false;
@@ -397,11 +470,83 @@ class AppController extends ChangeNotifier {
     api.clearCache();
     await storage.clearWeatherSnapshots();
     _sourceVersion++;
+    climate = null;
+    climateFailure = null;
+    climateLoading = false;
+    _climateRequestId++;
     summaries.clear();
     summaryLoading.clear();
     notifyListeners();
     await refresh(force: true);
     unawaited(ensureSummaries(force: true));
+  }
+
+  Future<void> _syncNative() async {
+    await NativeBridge.sync(bundle: data, settings: settings);
+  }
+
+  Future<void> _loadClimate(WeatherBundle bundle) async {
+    final requestId = ++_climateRequestId;
+    climateLoading = true;
+    climateFailure = null;
+    notifyListeners();
+    try {
+      final comparison = await api.fetchClimate(
+        bundle.location,
+        bundle.daily.take(7).map((day) => day.date).toList(),
+      );
+      if (requestId != _climateRequestId) return;
+      climate = comparison;
+      climateFailure = comparison == null
+          ? const AppFailure('climateUnavailable')
+          : null;
+    } catch (_) {
+      if (requestId != _climateRequestId) return;
+      climate = null;
+      climateFailure = const AppFailure('climateUnavailable');
+    } finally {
+      if (requestId == _climateRequestId) {
+        climateLoading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  DateTime _cityNow(WeatherBundle bundle) {
+    final shifted = DateTime.now().toUtc().add(
+      Duration(seconds: bundle.utcOffsetSeconds),
+    );
+    return DateTime(
+      shifted.year,
+      shifted.month,
+      shifted.day,
+      shifted.hour,
+      shifted.minute,
+      shifted.second,
+    );
+  }
+
+  void _scheduleSunTimer() {
+    _sunTimer?.cancel();
+    _sunTimer = null;
+    if (!settings.followSun) return;
+    final bundle = data;
+    if (bundle == null) return;
+    final now = _cityNow(bundle);
+    DateTime? next;
+    for (final day in bundle.daily) {
+      for (final event in [day.sunrise, day.sunset]) {
+        if (event == null || !event.isAfter(now)) continue;
+        if (next == null || event.isBefore(next)) next = event;
+      }
+    }
+    if (next == null) return;
+    final delay = next.difference(now);
+    if (delay.isNegative) return;
+    _sunTimer = Timer(delay + const Duration(seconds: 1), () {
+      notifyListeners();
+      _scheduleSunTimer();
+    });
   }
 
   void _updateSummaryFromBundle(WeatherBundle bundle) {
@@ -430,6 +575,7 @@ class AppController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _sunTimer?.cancel();
     api.dispose();
     super.dispose();
   }

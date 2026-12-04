@@ -64,6 +64,20 @@ def main() -> None:
         "targetSdk = 35",
     )
 
+    if "androidx.core:core-ktx" not in source:
+        if "dependencies {" in source:
+            source = source.replace(
+                "dependencies {",
+                "dependencies {\n    implementation(\"androidx.core:core-ktx:1.13.1\")",
+                1,
+            )
+        else:
+            source += (
+                "\ndependencies {\n"
+                "    implementation(\"androidx.core:core-ktx:1.13.1\")\n"
+                "}\n"
+            )
+
     if "signingConfigs {" not in source:
         if "    buildTypes {" not in source:
             raise SystemExit("Could not find buildTypes in build.gradle.kts")

@@ -171,12 +171,75 @@ class AppPalette {
     buttonInk: Color(0xFFFFFFFF),
     skeleton: Color(0xFF211A3D),
   );
+
+  static AppPalette tinted(AppPalette base, Color seed) {
+    final accent = base.isDark ? Color.lerp(seed, Colors.white, 0.18)! : seed;
+    final accent2 = base.isDark
+        ? Color.lerp(seed, Colors.black, 0.28)!
+        : Color.lerp(seed, Colors.black, 0.18)!;
+    final accentSoft = accent.withAlpha(base.isDark ? 46 : 31);
+    final heroFrom = base.isDark
+        ? Color.lerp(accent, Colors.black, 0.52)!
+        : accent;
+    final heroTo = base.isDark
+        ? Color.lerp(accent, Colors.black, 0.74)!
+        : accent2;
+    return AppPalette(
+      isDark: base.isDark,
+      bg: base.bg,
+      bgTop: base.bgTop,
+      bgMid: base.bgMid,
+      bgBottom: base.bgBottom,
+      surface: base.surface,
+      surface2: base.surface2,
+      glass: base.glass,
+      glassStrong: base.glassStrong,
+      line: base.line,
+      lineStrong: base.lineStrong,
+      ink: base.ink,
+      ink2: base.ink2,
+      ink3: base.ink3,
+      accent: accent,
+      accent2: accent2,
+      accentSoft: accentSoft,
+      primary: base.primary,
+      primaryInk: base.primaryInk,
+      heroFrom: heroFrom,
+      heroTo: heroTo,
+      heroInk: base.heroInk,
+      heroMuted: base.heroMuted,
+      navBg: base.navBg,
+      navActive: accent,
+      sun: base.sun,
+      moon: base.moon,
+      rain: base.rain,
+      snow: base.snow,
+      cloud: base.cloud,
+      good: base.good,
+      warn: base.warn,
+      bad: base.bad,
+      shadow: base.shadow,
+      inputBg: base.inputBg,
+      inputBorder: base.inputBorder,
+      buttonFrom: accent,
+      buttonTo: accent2,
+      buttonInk: base.buttonInk,
+      skeleton: base.skeleton,
+    );
+  }
 }
 
 extension AppColorsX on BuildContext {
-  AppPalette get colors => Theme.of(this).brightness == Brightness.dark
-      ? AppPalette.dark
-      : AppPalette.light;
+  AppPalette get colors {
+    final theme = Theme.of(this);
+    final base = theme.brightness == Brightness.dark
+        ? AppPalette.dark
+        : AppPalette.light;
+    if (theme.colorScheme.primary != base.accent) {
+      return AppPalette.tinted(base, theme.colorScheme.primary);
+    }
+    return base;
+  }
 
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
 }
@@ -196,7 +259,7 @@ class AppGradients {
     end: Alignment.bottomRight,
     colors: p.isDark
         ? [p.heroFrom, p.heroTo]
-        : [p.heroFrom, p.heroTo, const Color(0xFF6A4DF0)],
+        : [p.heroFrom, p.heroTo, p.accent2],
     stops: p.isDark ? null : const [0.0, 0.6, 1.0],
   );
 
@@ -224,30 +287,46 @@ class AppGradients {
 }
 
 class AppTheme {
-  static ThemeData get light => _build(AppPalette.light);
-  static ThemeData get dark => _build(AppPalette.dark);
+  static ThemeData get light => lightFor(null);
+  static ThemeData get dark => darkFor(null);
 
-  static ThemeData _build(AppPalette p) {
+  static ThemeData lightFor(ColorScheme? dynamic) => _build(
+    dynamic == null
+        ? AppPalette.light
+        : AppPalette.tinted(AppPalette.light, dynamic.primary),
+    dynamic: dynamic,
+  );
+
+  static ThemeData darkFor(ColorScheme? dynamic) => _build(
+    dynamic == null
+        ? AppPalette.dark
+        : AppPalette.tinted(AppPalette.dark, dynamic.primary),
+    dynamic: dynamic,
+  );
+
+  static ThemeData _build(AppPalette p, {ColorScheme? dynamic}) {
     final brightness = p.isDark ? Brightness.dark : Brightness.light;
     final scheme =
-        ColorScheme.fromSeed(
-          seedColor: p.accent,
-          brightness: brightness,
-        ).copyWith(
-          primary: p.accent,
-          onPrimary: p.buttonInk,
-          secondary: p.accent2,
-          onSecondary: p.buttonInk,
-          tertiary: p.primary,
-          onTertiary: p.primaryInk,
-          surface: p.surface,
-          onSurface: p.ink,
-          surfaceContainerHighest: p.surface2,
-          outline: p.lineStrong,
-          error: p.bad,
-          onError: Colors.white,
-          shadow: p.shadow,
-        );
+        (dynamic ??
+                ColorScheme.fromSeed(
+                  seedColor: p.accent,
+                  brightness: brightness,
+                ))
+            .copyWith(
+              primary: p.accent,
+              onPrimary: p.buttonInk,
+              secondary: p.accent2,
+              onSecondary: p.buttonInk,
+              tertiary: p.primary,
+              onTertiary: p.primaryInk,
+              surface: p.surface,
+              onSurface: p.ink,
+              surfaceContainerHighest: p.surface2,
+              outline: p.lineStrong,
+              error: p.bad,
+              onError: Colors.white,
+              shadow: p.shadow,
+            );
 
     final base = ThemeData(
       brightness: brightness,

@@ -365,6 +365,66 @@ const Map<String, Map<String, String>> _strings = {
     'fa': 'واحد دما و اندازه‌ها',
   },
   'settingsData': {'en': 'Data', 'fa': 'داده‌ها'},
+  'settingsAppearance': {'en': 'Appearance', 'fa': 'ظاهر برنامه'},
+  'materialYou': {'en': 'Material You colors', 'fa': 'رنگ‌های Material You'},
+  'materialYouHint': {
+    'en': 'Use your wallpaper color on Android 12+',
+    'fa': 'استفاده از رنگ پس‌زمینه گوشی در اندروید ۱۲ به بالا',
+  },
+  'followSun': {
+    'en': 'Follow sunrise and sunset',
+    'fa': 'هماهنگ با طلوع و غروب',
+  },
+  'followSunHint': {
+    'en': 'Switch to light during the day and dark at night',
+    'fa': 'روزها روشن و شب‌ها تیره شود',
+  },
+  'notifications': {'en': 'Weather notifications', 'fa': 'اعلان آب‌وهوا'},
+  'notificationsHint': {
+    'en': 'Get a notification for important weather alerts',
+    'fa': 'برای هشدارهای مهم آب‌وهوا اعلان بگیرید',
+  },
+  'notificationsDenied': {
+    'en': 'Allow notifications in system settings to receive alerts.',
+    'fa': 'برای دریافت هشدارها، اجازه اعلان را در تنظیمات گوشی فعال کنید.',
+  },
+  'widgetTitle': {'en': 'Home screen widget', 'fa': 'ویجت صفحه اصلی'},
+  'widgetHint': {
+    'en': 'Add the HavaShenasi widget from your launcher',
+    'fa': 'ویجت هواشناسی را از صفحه اصلی گوشی اضافه کنید',
+  },
+  'widgetUpdated': {'en': 'Widget updated', 'fa': 'ویجت به‌روزرسانی شد'},
+  'climateTitle': {'en': 'Compared with history', 'fa': 'مقایسه با گذشته'},
+  'climateSubtitle': {
+    'en': 'Average for the next 7 days vs. the last {years} years',
+    'fa': 'میانگین ۷ روز آینده در مقایسه با {years} سال گذشته',
+  },
+  'climateWarmer': {
+    'en': '{value} warmer than normal',
+    'fa': '{value} گرم‌تر از معمول',
+  },
+  'climateCooler': {
+    'en': '{value} cooler than normal',
+    'fa': '{value} سردتر از معمول',
+  },
+  'climateNormal': {
+    'en': 'Close to the historical average',
+    'fa': 'نزدیک به میانگین تاریخی',
+  },
+  'climateHigh': {'en': 'Normal high', 'fa': 'بیشینه معمول'},
+  'climateLow': {'en': 'Normal low', 'fa': 'کمینه معمول'},
+  'climateRain': {'en': 'Normal rain', 'fa': 'بارش معمول'},
+  'climateUnavailable': {
+    'en': 'Historical comparison is unavailable right now.',
+    'fa': 'مقایسه تاریخی فعلاً در دسترس نیست.',
+  },
+  'climateYears': {'en': '{years} years of records', 'fa': 'آمار {years} سال'},
+  'weeklyTrend': {'en': '7-day trend', 'fa': 'روند ۷ روزه'},
+  'weeklyTrendHint': {
+    'en': 'Pinch to zoom and drag to explore',
+    'fa': 'برای بزرگ‌نمایی دو انگشت و برای جابه‌جایی بکشید',
+  },
+  'climateShort': {'en': 'vs. history', 'fa': 'نسبت به گذشته'},
   'settingsAbout': {'en': 'About', 'fa': 'درباره برنامه'},
   'settingsRefresh': {'en': 'Refresh now', 'fa': 'به‌روزرسانی همین حالا'},
   'settingsClearCache': {'en': 'Clear cache', 'fa': 'پاک کردن حافظه موقت'},

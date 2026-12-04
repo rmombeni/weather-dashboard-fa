@@ -10,12 +10,18 @@ class Settings {
     this.themeMode = ThemeMode.system,
     this.units = UnitSystem.metric,
     this.sourceId = 'open_meteo_best',
+    this.materialYou = true,
+    this.followSun = false,
+    this.notifications = false,
   });
 
   final String language;
   final ThemeMode themeMode;
   final UnitSystem units;
   final String sourceId;
+  final bool materialYou;
+  final bool followSun;
+  final bool notifications;
 
   bool get fa => language == 'fa';
 
@@ -28,11 +34,17 @@ class Settings {
     ThemeMode? themeMode,
     UnitSystem? units,
     String? sourceId,
+    bool? materialYou,
+    bool? followSun,
+    bool? notifications,
   }) => Settings(
     language: language ?? this.language,
     themeMode: themeMode ?? this.themeMode,
     units: units ?? this.units,
     sourceId: sourceId ?? this.sourceId,
+    materialYou: materialYou ?? this.materialYou,
+    followSun: followSun ?? this.followSun,
+    notifications: notifications ?? this.notifications,
   );
 
   @override
@@ -41,8 +53,19 @@ class Settings {
       other.language == language &&
       other.themeMode == themeMode &&
       other.units == units &&
-      other.sourceId == sourceId;
+      other.sourceId == sourceId &&
+      other.materialYou == materialYou &&
+      other.followSun == followSun &&
+      other.notifications == notifications;
 
   @override
-  int get hashCode => Object.hash(language, themeMode, units, sourceId);
+  int get hashCode => Object.hash(
+    language,
+    themeMode,
+    units,
+    sourceId,
+    materialYou,
+    followSun,
+    notifications,
+  );
 }

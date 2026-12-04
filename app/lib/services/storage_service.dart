@@ -20,6 +20,9 @@ class StorageService {
   static const _kLast = 'last.location';
   static const _kDefaultCity = 'default.location';
   static const _kSearchHistory = 'search.history';
+  static const _kMaterialYou = 'settings.materialYou';
+  static const _kFollowSun = 'settings.followSun';
+  static const _kNotifications = 'settings.notifications';
   static const _kOccasionsPrefix = 'occasions.';
   static const _kWeatherPrefix = 'cache.weather.';
 
@@ -41,6 +44,9 @@ class StorageService {
       themeMode: theme,
       units: units,
       sourceId: sourceId,
+      materialYou: _prefs.getBool(_kMaterialYou) ?? true,
+      followSun: _prefs.getBool(_kFollowSun) ?? false,
+      notifications: _prefs.getBool(_kNotifications) ?? false,
     );
   }
 
@@ -56,6 +62,9 @@ class StorageService {
       settings.units == UnitSystem.imperial ? 'imperial' : 'metric',
     );
     await _prefs.setString(_kSource, settings.sourceId);
+    await _prefs.setBool(_kMaterialYou, settings.materialYou);
+    await _prefs.setBool(_kFollowSun, settings.followSun);
+    await _prefs.setBool(_kNotifications, settings.notifications);
   }
 
   List<GeoLocation> loadSaved() {

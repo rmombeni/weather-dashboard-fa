@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:dynamic_color/dynamic_color.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -33,22 +35,27 @@ class WeatherApp extends StatelessWidget {
       child: AnimatedBuilder(
         animation: controller,
         builder: (context, _) {
-          return MaterialApp(
-            onGenerateTitle: (context) => context.s.t('appName'),
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: controller.settings.themeMode,
-            locale: Locale(controller.settings.language),
-            supportedLocales: const [Locale('fa'), Locale('en')],
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            home: skipSplash
-                ? const RootShell()
-                : _Bootstrap(controller: controller),
+          return DynamicColorBuilder(
+            builder: (lightDynamic, darkDynamic) {
+              final useDynamic = controller.settings.materialYou;
+              return MaterialApp(
+                onGenerateTitle: (context) => context.s.t('appName'),
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.lightFor(useDynamic ? lightDynamic : null),
+                darkTheme: AppTheme.darkFor(useDynamic ? darkDynamic : null),
+                themeMode: controller.effectiveThemeMode,
+                locale: Locale(controller.settings.language),
+                supportedLocales: const [Locale('fa'), Locale('en')],
+                localizationsDelegates: const [
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                home: skipSplash
+                    ? const RootShell()
+                    : _Bootstrap(controller: controller),
+              );
+            },
           );
         },
       ),

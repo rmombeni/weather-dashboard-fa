@@ -176,6 +176,8 @@ class _ForecastPageState extends State<ForecastPage> {
             _DayTrendCard(hours: hours, fmt: fmt, fa: fa),
           ],
           const SizedBox(height: 16),
+          _WeeklyTrendCard(days: days, fmt: fmt, fa: fa),
+          const SizedBox(height: 16),
           SunMoonCard(
             day: day,
             fa: fa,
@@ -711,6 +713,83 @@ class _DayTipsRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _WeeklyTrendCard extends StatelessWidget {
+  const _WeeklyTrendCard({
+    required this.days,
+    required this.fmt,
+    required this.fa,
+  });
+
+  final List<DailyWeather> days;
+  final Fmt fmt;
+  final bool fa;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    final p = context.colors;
+    return GlassCard(
+      blur: 0,
+      radius: 26,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            title: s.t('weeklyTrend'),
+            subtitle: s.t('weeklyTrendHint'),
+            dense: true,
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+            child: WeeklyTrendChart(days: days, fmt: fmt, fa: fa, height: 190),
+          ),
+          Divider(height: 1, color: p.line, indent: 14, endIndent: 14),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+            child: Row(
+              children: [
+                _LegendDot(color: p.accent, label: s.t('high')),
+                const SizedBox(width: 14),
+                _LegendDot(color: p.rain, label: s.t('low')),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.colors;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: p.ink3),
+        ),
+      ],
     );
   }
 }

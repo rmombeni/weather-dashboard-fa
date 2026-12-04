@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../utils/format_utils.dart';
 import '../utils/jalali.dart';
 import '../utils/weather_codes.dart';
+import '../widgets/climate.dart';
 import '../widgets/common.dart';
 import '../widgets/forecast_widgets.dart';
 import '../widgets/glass.dart';
@@ -230,6 +231,15 @@ class HomePage extends StatelessWidget {
             utcOffsetSeconds: data.utcOffsetSeconds,
           ),
           const SizedBox(height: 16),
+          ClimateComparisonCard(
+            bundle: data,
+            comparison: controller.climate,
+            fmt: fmt,
+            fa: fa,
+            loading: controller.climateLoading,
+          ),
+          if (controller.climate != null || controller.climateLoading)
+            const SizedBox(height: 16),
           OccasionsHomeSection(onOpenCalendar: onOpenOccasions),
           const SizedBox(height: 16),
           _HomeAirQuality(air: data.airQuality, fmt: fmt, fa: fa),
