@@ -17,6 +17,7 @@ import '../widgets/occasions.dart';
 import '../widgets/nowcast.dart';
 import '../widgets/sheets.dart';
 import '../widgets/weather_alerts.dart';
+import '../widgets/weather_share.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({
@@ -108,6 +109,13 @@ class HomePage extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _WeatherTipsRow(bundle: data, fmt: fmt),
+          const SizedBox(height: 16),
+          WeatherShareBar(
+            kind: WeatherShareKind.today,
+            bundle: data,
+            fmt: fmt,
+            fa: fa,
+          ),
           const SizedBox(height: 16),
           WeatherAlertsCard(bundle: data, fmt: fmt, fa: fa),
           NowcastCard(bundle: data, fmt: fmt, fa: fa),
@@ -212,7 +220,7 @@ class HomePage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           DailyForecastCard(
-            days: data.daily,
+            days: data.daily.take(7).toList(growable: false),
             fmt: fmt,
             fa: fa,
             onDayTap: (day) => showDayDetails(

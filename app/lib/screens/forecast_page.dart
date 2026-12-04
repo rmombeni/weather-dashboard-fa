@@ -15,6 +15,7 @@ import '../widgets/hero.dart';
 import '../widgets/metric_cards.dart';
 import '../widgets/sheets.dart';
 import '../widgets/weather_art.dart';
+import '../widgets/weather_share.dart';
 
 class ForecastPage extends StatefulWidget {
   const ForecastPage({super.key, required this.onOpenSettings});
@@ -70,7 +71,13 @@ class _ForecastPageState extends State<ForecastPage> {
       );
     }
 
-    final days = data.daily;
+    final todayDate = data.today?.date;
+    final upcoming = todayDate == null
+        ? data.daily
+        : data.daily
+              .where((d) => !_isSameDate(d.date, todayDate))
+              .toList(growable: false);
+    final days = upcoming.isEmpty ? data.daily : upcoming;
     final index = _index.clamp(0, days.length - 1);
     final day = days[index];
     final hours = data.hoursForDay(day);
@@ -123,7 +130,7 @@ class _ForecastPageState extends State<ForecastPage> {
                 itemBuilder: (context, i) {
                   return _DayChip(
                     day: days[i],
-                    index: i,
+                    todayDate: todayDate,
                     fa: fa,
                     fmt: fmt,
                     selected: i == index,
@@ -175,8 +182,6 @@ class _ForecastPageState extends State<ForecastPage> {
             const SizedBox(height: 16),
             _DayTrendCard(hours: hours, fmt: fmt, fa: fa),
           ],
-          const SizedBox(height: 16),
-          _WeeklyTrendCard(days: days, fmt: fmt, fa: fa),
           const SizedBox(height: 16),
           SunMoonCard(
             day: day,
@@ -294,11 +299,24 @@ class _ForecastPageState extends State<ForecastPage> {
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          _WeeklyTrendCard(days: days, fmt: fmt, fa: fa),
+          const SizedBox(height: 16),
+          WeatherShareBar(
+            kind: WeatherShareKind.weekly,
+            bundle: data,
+            days: days,
+            fmt: fmt,
+            fa: fa,
+          ),
         ],
       ),
     );
   }
 }
+
+bool _isSameDate(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
 
 class _ForecastHeader extends StatelessWidget {
   const _ForecastHeader({
@@ -408,7 +426,7 @@ class _ForecastHeader extends StatelessWidget {
 class _DayChip extends StatelessWidget {
   const _DayChip({
     required this.day,
-    required this.index,
+    required this.todayDate,
     required this.fa,
     required this.fmt,
     required this.selected,
@@ -416,7 +434,7 @@ class _DayChip extends StatelessWidget {
   });
 
   final DailyWeather day;
-  final int index;
+  final DateTime? todayDate;
   final bool fa;
   final Fmt fmt;
   final bool selected;
@@ -426,9 +444,12 @@ class _DayChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.colors;
     final s = context.s;
-    final label = index == 0
+    final tomorrow = todayDate == null
+        ? null
+        : DateTime(todayDate!.year, todayDate!.month, todayDate!.day + 1);
+    final label = todayDate != null && _isSameDate(day.date, todayDate!)
         ? s.t('today')
-        : index == 1
+        : tomorrow != null && _isSameDate(day.date, tomorrow)
         ? s.t('tomorrow')
         : weekdayShort(day.date, fa);
     final fg = selected ? p.buttonInk : p.ink;

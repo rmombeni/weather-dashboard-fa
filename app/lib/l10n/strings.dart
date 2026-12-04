@@ -421,8 +421,8 @@ const Map<String, Map<String, String>> _strings = {
   'climateYears': {'en': '{years} years of records', 'fa': 'آمار {years} سال'},
   'weeklyTrend': {'en': '7-day trend', 'fa': 'روند ۷ روزه'},
   'weeklyTrendHint': {
-    'en': 'Pinch to zoom and drag to explore',
-    'fa': 'برای بزرگ‌نمایی دو انگشت و برای جابه‌جایی بکشید',
+    'en': 'Highs and lows over the next 7 days',
+    'fa': 'بیشینه و کمینه دما در ۷ روز آینده',
   },
   'climateShort': {'en': 'vs. history', 'fa': 'نسبت به گذشته'},
   'settingsAbout': {'en': 'About', 'fa': 'درباره برنامه'},
@@ -646,6 +646,24 @@ const Map<String, Map<String, String>> _strings = {
   'copySummary': {'en': 'Copy summary', 'fa': 'کپی خلاصه'},
   'copied': {'en': 'Copied to clipboard', 'fa': 'در حافظه کپی شد'},
   'shareSummary': {'en': 'Share weather', 'fa': 'اشتراک‌گذاری آب‌وهوا'},
+  'shareTodayTitle': {
+    'en': 'Share today’s weather',
+    'fa': 'اشتراک‌گذاری وضعیت امروز',
+  },
+  'shareTodayHint': {
+    'en': 'Send a text summary or a ready-made image',
+    'fa': 'خلاصه متنی یا تصویر آماده را برای دیگران بفرستید',
+  },
+  'shareWeeklyTitle': {
+    'en': 'Share the 7-day forecast',
+    'fa': 'اشتراک‌گذاری پیش‌بینی ۷ روزه',
+  },
+  'shareWeeklyHint': {
+    'en': 'Send the week ahead as text or image',
+    'fa': 'خلاصه هفته آینده را متنی یا تصویری بفرستید',
+  },
+  'shareTextShort': {'en': 'Text', 'fa': 'متن'},
+  'shareImageShort': {'en': 'Image', 'fa': 'تصویر'},
   'weatherSummary': {
     'en': 'Weather in {city}: {temp}, {desc}.',
     'fa': 'آب‌وهوای {city}: {temp}، {desc}.',

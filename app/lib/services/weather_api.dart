@@ -572,7 +572,7 @@ class WeatherApi {
       'forecast_minutely_15': '8',
     },
     'timezone': 'auto',
-    'forecast_days': '7',
+    'forecast_days': '8',
     if (source.model != null && source.model != 'best_match')
       'models': source.model!,
     'temperature_unit': 'celsius',

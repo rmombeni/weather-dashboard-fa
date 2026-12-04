@@ -470,29 +470,17 @@ class WeeklyTrendChart extends StatelessWidget {
         ),
       );
     }
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = math.max(constraints.maxWidth, points.length * 58.0);
-        return InteractiveViewer(
-          constrained: false,
-          minScale: 1,
-          maxScale: 3,
-          panAxis: PanAxis.horizontal,
-          boundaryMargin: const EdgeInsets.symmetric(horizontal: 18),
-          child: SizedBox(
-            width: width,
-            height: height,
-            child: CustomPaint(
-              painter: _WeeklyPainter(
-                days: points,
-                fmt: fmt,
-                fa: fa,
-                palette: p,
-              ),
-            ),
-          ),
-        );
-      },
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: CustomPaint(
+        painter: _WeeklyPainter(
+          days: points,
+          fmt: fmt,
+          fa: fa,
+          palette: p,
+        ),
+      ),
     );
   }
 }
