@@ -1,7 +1,7 @@
 name: weather_dashboard_fa
 description: HavaShenasi — a bilingual Persian/English weather app with a modern glass UI, Jalali dates, selectable sources, 7-day forecasts and offline cache.
 publish_to: "none"
-version: 2.4.0+8
+version: 2.4.1+9
 
 environment:
   sdk: ">=3.3.0 <4.0.0"

@@ -10,7 +10,7 @@ A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR
 
 ## 📱 دانلود | Download
 
-آخرین نسخه: **2.4.0** — **[صفحه Releases](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)**
+آخرین نسخه: **2.4.1** — **[صفحه Releases](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)**
 
 | معماری | مناسب برای | فایل |
 |---|---|---|
