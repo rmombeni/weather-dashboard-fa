@@ -13,7 +13,9 @@ import '../widgets/glass.dart';
 import '../widgets/hero.dart';
 import '../widgets/metric_cards.dart';
 import '../widgets/occasions.dart';
+import '../widgets/nowcast.dart';
 import '../widgets/sheets.dart';
+import '../widgets/weather_alerts.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({
@@ -105,6 +107,9 @@ class HomePage extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _WeatherTipsRow(bundle: data, fmt: fmt),
+          const SizedBox(height: 16),
+          WeatherAlertsCard(bundle: data, fmt: fmt, fa: fa),
+          NowcastCard(bundle: data, fmt: fmt, fa: fa),
           const SizedBox(height: 16),
           HourlyForecastCard(
             hours: data.next24Hours,
@@ -218,7 +223,12 @@ class HomePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          SunMoonCard(day: today, fa: fa),
+          SunMoonCard(
+            day: today,
+            fa: fa,
+            location: data.location,
+            utcOffsetSeconds: data.utcOffsetSeconds,
+          ),
           const SizedBox(height: 16),
           OccasionsHomeSection(onOpenCalendar: onOpenOccasions),
           const SizedBox(height: 16),

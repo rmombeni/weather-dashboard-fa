@@ -520,6 +520,24 @@ class CitySummary {
   }
 }
 
+class MinutelyWeather {
+  const MinutelyWeather({
+    required this.time,
+    this.precipMm,
+    this.rainMm,
+    this.showersMm,
+    this.snowfallCm,
+  });
+
+  final DateTime time;
+  final double? precipMm;
+  final double? rainMm;
+  final double? showersMm;
+  final double? snowfallCm;
+
+  double get totalMm => precipMm ?? 0;
+}
+
 class WeatherBundle {
   const WeatherBundle({
     required this.location,
@@ -532,6 +550,7 @@ class WeatherBundle {
     required this.utcOffsetSeconds,
     this.airQuality,
     this.elevation,
+    this.minutely = const [],
   });
 
   final GeoLocation location;
@@ -544,6 +563,7 @@ class WeatherBundle {
   final int utcOffsetSeconds;
   final AirQuality? airQuality;
   final double? elevation;
+  final List<MinutelyWeather> minutely;
 
   DailyWeather? get today {
     if (daily.isEmpty) return null;
@@ -569,6 +589,15 @@ class WeatherBundle {
     final limit = start.add(const Duration(hours: 24));
     return hourly
         .where((h) => !h.time.isBefore(start) && h.time.isBefore(limit))
+        .toList();
+  }
+
+  List<MinutelyWeather> get next2Hours {
+    if (minutely.isEmpty) return const [];
+    final start = current.time;
+    final limit = start.add(const Duration(hours: 2));
+    return minutely
+        .where((m) => !m.time.isBefore(start) && m.time.isBefore(limit))
         .toList();
   }
 
@@ -621,6 +650,25 @@ class WeatherBundle {
           uvIndex: _arrDouble(hourlyMap['uv_index'], i),
           shortwaveRadiation: _arrDouble(hourlyMap['shortwave_radiation'], i),
           isDay: (_arrInt(hourlyMap['is_day'], i) ?? 1) == 1,
+        ),
+      );
+    }
+
+    final minutelyMap = json['minutely_15'] is Map
+        ? Map<String, dynamic>.from(json['minutely_15'] as Map)
+        : <String, dynamic>{};
+    final minutelyTimes = (minutelyMap['time'] as List?) ?? const [];
+    final minutely = <MinutelyWeather>[];
+    for (var i = 0; i < minutelyTimes.length; i++) {
+      final time = _arrDate(minutelyMap['time'], i);
+      if (time == null) continue;
+      minutely.add(
+        MinutelyWeather(
+          time: time,
+          precipMm: _arrDouble(minutelyMap['precipitation'], i),
+          rainMm: _arrDouble(minutelyMap['rain'], i),
+          showersMm: _arrDouble(minutelyMap['showers'], i),
+          snowfallCm: _arrDouble(minutelyMap['snowfall'], i),
         ),
       );
     }
@@ -711,6 +759,7 @@ class WeatherBundle {
       utcOffsetSeconds: _int(json['utc_offset_seconds']) ?? 0,
       elevation: _double(json['elevation']) ?? location.elevation,
       airQuality: airQuality,
+      minutely: minutely,
     );
   }
 

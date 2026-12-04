@@ -66,29 +66,58 @@ class WeatherApi {
     if (!force &&
         persisted != null &&
         DateTime.now().difference(persisted.fetchedAt) < _cacheTtl) {
-      _cache[key] = _CacheEntry(persisted, DateTime.now());
+      _put(key, persisted);
       return persisted;
     }
 
-    final fetched = switch (source.kind) {
-      WeatherSourceKind.openMeteo => await _fetchOpenMeteo(location, source),
-      WeatherSourceKind.wttr => await _fetchWttr(location),
-    };
-    _cache[key] = _CacheEntry(fetched.bundle, DateTime.now());
+    final fetched = await _fetchWithFallback(location, source);
+    _put(key, fetched.bundle);
     unawaited(_persist(key, fetched));
     return fetched.bundle;
   }
 
-  WeatherBundle? cachedWeather(
+  Future<_FetchedWeather> _fetchWithFallback(
     GeoLocation location,
     WeatherSourceInfo source,
-  ) {
+  ) async {
+    try {
+      return switch (source.kind) {
+        WeatherSourceKind.openMeteo => await _fetchOpenMeteo(location, source),
+        WeatherSourceKind.wttr => await _fetchWttr(location),
+      };
+    } catch (error) {
+      try {
+        if (source.kind == WeatherSourceKind.wttr) {
+          return await _fetchOpenMeteo(
+            location,
+            weatherSourceById('open_meteo_best'),
+          );
+        }
+        return await _fetchWttr(location);
+      } catch (_) {
+        throw error;
+      }
+    }
+  }
+
+  void _put(String key, dynamic value) {
+    _cache[key] = _CacheEntry(value, DateTime.now());
+    const limit = 80;
+    if (_cache.length <= limit) return;
+    final entries = _cache.entries.toList()
+      ..sort((a, b) => a.value.createdAt.compareTo(b.value.createdAt));
+    for (final entry in entries.take(_cache.length - limit)) {
+      _cache.remove(entry.key);
+    }
+  }
+
+  WeatherBundle? cachedWeather(GeoLocation location, WeatherSourceInfo source) {
     final key = 'weather:${source.id}:${location.id}';
     final cached = _cache[key];
     if (cached != null) return cached.value as WeatherBundle;
     final persisted = _loadPersisted(key, location);
     if (persisted != null) {
-      _cache[key] = _CacheEntry(persisted, DateTime.now());
+      _put(key, persisted);
     }
     return persisted;
   }
@@ -97,8 +126,25 @@ class WeatherApi {
     GeoLocation location,
     WeatherSourceInfo source,
   ) async {
+    try {
+      return await _fetchOpenMeteoInternal(
+        location,
+        source,
+        includeMinutely: true,
+      );
+    } on ApiException catch (error) {
+      if (error.statusCode != 400) rethrow;
+      return _fetchOpenMeteoInternal(location, source, includeMinutely: false);
+    }
+  }
+
+  Future<_FetchedWeather> _fetchOpenMeteoInternal(
+    GeoLocation location,
+    WeatherSourceInfo source, {
+    required bool includeMinutely,
+  }) async {
     final forecastFuture = _getJson(
-      _forecastUri(location, source),
+      _forecastUri(location, source, includeMinutely: includeMinutely),
       timeout: const Duration(seconds: 15),
     );
     final airFuture = _getJson(
@@ -220,7 +266,7 @@ class WeatherApi {
       final bundle = await fetchWeather(location, source: source, force: force);
       summary = CitySummary.fromBundle(bundle);
     }
-    _cache[key] = _CacheEntry(summary, DateTime.now());
+    _put(key, summary);
     return summary;
   }
 
@@ -253,7 +299,7 @@ class WeatherApi {
     }
 
     final merged = _mergeSearch(faResults, enResults);
-    _cache[key] = _CacheEntry(merged, DateTime.now());
+    _put(key, merged);
     return merged;
   }
 
@@ -347,7 +393,7 @@ class WeatherApi {
       latitude: latitude,
       longitude: longitude,
     );
-    _cache[key] = _CacheEntry(location, DateTime.now());
+    _put(key, location);
     return location;
   }
 
@@ -355,82 +401,89 @@ class WeatherApi {
 
   void dispose() => _client.close();
 
-  Uri _forecastUri(GeoLocation location, WeatherSourceInfo source) =>
-      Uri.https('api.open-meteo.com', '/v1/forecast', {
-        'latitude': location.latitude.toString(),
-        'longitude': location.longitude.toString(),
-        'current': [
-          'temperature_2m',
-          'relative_humidity_2m',
-          'apparent_temperature',
-          'is_day',
-          'precipitation',
-          'rain',
-          'showers',
-          'snowfall',
-          'weather_code',
-          'cloud_cover',
-          'pressure_msl',
-          'surface_pressure',
-          'wind_speed_10m',
-          'wind_direction_10m',
-          'wind_gusts_10m',
-        ].join(','),
-        'hourly': [
-          'temperature_2m',
-          'relative_humidity_2m',
-          'dew_point_2m',
-          'apparent_temperature',
-          'precipitation_probability',
-          'precipitation',
-          'rain',
-          'showers',
-          'snowfall',
-          'snow_depth',
-          'weather_code',
-          'pressure_msl',
-          'surface_pressure',
-          'cloud_cover',
-          'visibility',
-          'wind_speed_10m',
-          'wind_direction_10m',
-          'wind_gusts_10m',
-          'uv_index',
-          'is_day',
-          'shortwave_radiation',
-        ].join(','),
-        'daily': [
-          'weather_code',
-          'temperature_2m_max',
-          'temperature_2m_min',
-          'apparent_temperature_max',
-          'apparent_temperature_min',
-          'sunrise',
-          'sunset',
-          'daylight_duration',
-          'sunshine_duration',
-          'uv_index_max',
-          'uv_index_clear_sky_max',
-          'precipitation_sum',
-          'rain_sum',
-          'showers_sum',
-          'snowfall_sum',
-          'precipitation_hours',
-          'precipitation_probability_max',
-          'wind_speed_10m_max',
-          'wind_gusts_10m_max',
-          'wind_direction_10m_dominant',
-          'shortwave_radiation_sum',
-          'et0_fao_evapotranspiration',
-        ].join(','),
-        'timezone': 'auto',
-        'forecast_days': '7',
-        if (source.model != null && source.model != 'best_match')
-          'models': source.model!,
-        'temperature_unit': 'celsius',
-        'wind_speed_unit': 'kmh',
-        'precipitation_unit': 'mm',
-      });
+  Uri _forecastUri(
+    GeoLocation location,
+    WeatherSourceInfo source, {
+    bool includeMinutely = true,
+  }) => Uri.https('api.open-meteo.com', '/v1/forecast', {
+    'latitude': location.latitude.toString(),
+    'longitude': location.longitude.toString(),
+    'current': [
+      'temperature_2m',
+      'relative_humidity_2m',
+      'apparent_temperature',
+      'is_day',
+      'precipitation',
+      'rain',
+      'showers',
+      'snowfall',
+      'weather_code',
+      'cloud_cover',
+      'pressure_msl',
+      'surface_pressure',
+      'wind_speed_10m',
+      'wind_direction_10m',
+      'wind_gusts_10m',
+    ].join(','),
+    'hourly': [
+      'temperature_2m',
+      'relative_humidity_2m',
+      'dew_point_2m',
+      'apparent_temperature',
+      'precipitation_probability',
+      'precipitation',
+      'rain',
+      'showers',
+      'snowfall',
+      'snow_depth',
+      'weather_code',
+      'pressure_msl',
+      'surface_pressure',
+      'cloud_cover',
+      'visibility',
+      'wind_speed_10m',
+      'wind_direction_10m',
+      'wind_gusts_10m',
+      'uv_index',
+      'is_day',
+      'shortwave_radiation',
+    ].join(','),
+    'daily': [
+      'weather_code',
+      'temperature_2m_max',
+      'temperature_2m_min',
+      'apparent_temperature_max',
+      'apparent_temperature_min',
+      'sunrise',
+      'sunset',
+      'daylight_duration',
+      'sunshine_duration',
+      'uv_index_max',
+      'uv_index_clear_sky_max',
+      'precipitation_sum',
+      'rain_sum',
+      'showers_sum',
+      'snowfall_sum',
+      'precipitation_hours',
+      'precipitation_probability_max',
+      'wind_speed_10m_max',
+      'wind_gusts_10m_max',
+      'wind_direction_10m_dominant',
+      'shortwave_radiation_sum',
+      'et0_fao_evapotranspiration',
+    ].join(','),
+    if (includeMinutely) ...{
+      'minutely_15': ['precipitation', 'rain', 'showers', 'snowfall'].join(','),
+      'forecast_minutely_15': '8',
+    },
+    'timezone': 'auto',
+    'forecast_days': '7',
+    if (source.model != null && source.model != 'best_match')
+      'models': source.model!,
+    'temperature_unit': 'celsius',
+    'wind_speed_unit': 'kmh',
+    'precipitation_unit': 'mm',
+  });
 
   Uri _summaryUri(GeoLocation location, WeatherSourceInfo source) =>
       Uri.https('api.open-meteo.com', '/v1/forecast', {

@@ -18,8 +18,12 @@ class StorageService {
   static const _kSource = 'settings.source';
   static const _kSaved = 'saved.locations';
   static const _kLast = 'last.location';
+  static const _kDefaultCity = 'default.location';
+  static const _kSearchHistory = 'search.history';
   static const _kOccasionsPrefix = 'occasions.';
   static const _kWeatherPrefix = 'cache.weather.';
+
+  bool hasExplicitLanguage() => _prefs.containsKey(_kLanguage);
 
   Settings loadSettings() {
     final language = _prefs.getString(_kLanguage) == 'en' ? 'en' : 'fa';
@@ -96,6 +100,63 @@ class StorageService {
       await _prefs.remove(_kLast);
     } else {
       await _prefs.setString(_kLast, jsonEncode(location.toJson()));
+    }
+  }
+
+  String? loadDefaultCityId() {
+    final value = _prefs.getString(_kDefaultCity);
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  Future<void> saveDefaultCityId(String? id) async {
+    if (id == null || id.isEmpty) {
+      await _prefs.remove(_kDefaultCity);
+    } else {
+      await _prefs.setString(_kDefaultCity, id);
+    }
+  }
+
+  List<GeoLocation> loadSearchHistory() {
+    final raw = _prefs.getString(_kSearchHistory);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      final out = <GeoLocation>[];
+      for (final item in decoded) {
+        if (item is Map) {
+          out.add(GeoLocation.fromJson(Map<String, dynamic>.from(item)));
+        }
+      }
+      return out;
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveSearchHistory(List<GeoLocation> locations) async {
+    final raw = jsonEncode(locations.map((e) => e.toJson()).toList());
+    await _prefs.setString(_kSearchHistory, raw);
+  }
+
+  Future<void> pruneOccasions({int keep = 18}) async {
+    final keys = _prefs
+        .getKeys()
+        .where(
+          (key) => key.startsWith(_kOccasionsPrefix) && key.endsWith('.data'),
+        )
+        .toList();
+    if (keys.length <= keep) return;
+    int savedAt(String key) {
+      final base = key.substring(0, key.length - '.data'.length);
+      return _prefs.getInt('$base.savedAt') ?? 0;
+    }
+
+    keys.sort((a, b) => savedAt(a).compareTo(savedAt(b)));
+    for (final key in keys.take(keys.length - keep)) {
+      final base = key.substring(0, key.length - '.data'.length);
+      await _prefs.remove(key);
+      await _prefs.remove('$base.savedAt');
     }
   }
 

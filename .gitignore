@@ -21,3 +21,6 @@ app/build/
 *.jks
 *.keystore
 key.properties
+
+# Local release artifacts
+artifacts/

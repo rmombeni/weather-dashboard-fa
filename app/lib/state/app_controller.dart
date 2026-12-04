@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
@@ -34,6 +35,8 @@ class AppController extends ChangeNotifier {
   WeatherBundle? data;
   List<GeoLocation> saved = [];
   List<GeoLocation> searchResults = [];
+  List<GeoLocation> recentSearches = [];
+  String? defaultCityId;
   final Map<String, CitySummary> summaries = {};
   final Set<String> summaryLoading = {};
 
@@ -56,8 +59,30 @@ class AppController extends ChangeNotifier {
 
   Future<void> init() async {
     settings = storage.loadSettings();
+    if (!storage.hasExplicitLanguage()) {
+      final code = ui.PlatformDispatcher.instance.locale.languageCode;
+      settings = settings.copyWith(language: code == 'en' ? 'en' : 'fa');
+      await storage.saveSettings(settings);
+    }
     saved = storage.loadSaved();
-    location = storage.loadLastLocation() ?? GeoLocation.tehran;
+    recentSearches = storage.loadSearchHistory();
+    defaultCityId = storage.loadDefaultCityId();
+
+    GeoLocation? initial;
+    final preferred = defaultCityId;
+    if (preferred != null) {
+      for (final item in saved) {
+        if (item.id == preferred) {
+          initial = item;
+          break;
+        }
+      }
+    }
+    initial ??= storage.loadLastLocation();
+    location = initial ?? GeoLocation.tehran;
+
+    unawaited(storage.pruneOccasions());
+
     final loc = location;
     if (loc != null) {
       data = api.cachedWeather(loc, settings.source);
@@ -104,7 +129,11 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  Future<void> setLocation(GeoLocation newLocation, {bool save = true}) async {
+  Future<void> setLocation(
+    GeoLocation newLocation, {
+    bool save = true,
+    bool remember = false,
+  }) async {
     location = newLocation;
     data = api.cachedWeather(newLocation, settings.source);
     failure = null;
@@ -116,9 +145,55 @@ class AppController extends ChangeNotifier {
       saved = [...saved, newLocation];
       await storage.saveSaved(saved);
     }
+    if (remember) {
+      await _rememberSearch(newLocation);
+    }
     notifyListeners();
     await refresh();
     if (save) unawaited(loadSummary(newLocation));
+  }
+
+  Future<void> _rememberSearch(GeoLocation loc) async {
+    recentSearches = [
+      loc,
+      ...recentSearches.where((item) => item.id != loc.id),
+    ].take(8).toList();
+    await storage.saveSearchHistory(recentSearches);
+  }
+
+  Future<void> clearRecentSearches() async {
+    recentSearches = [];
+    await storage.saveSearchHistory(recentSearches);
+    notifyListeners();
+  }
+
+  Future<void> setDefaultCity(GeoLocation loc) async {
+    defaultCityId = loc.id;
+    await storage.saveDefaultCityId(loc.id);
+    final index = saved.indexWhere((item) => item.id == loc.id);
+    if (index > 0) {
+      final list = [...saved];
+      final item = list.removeAt(index);
+      list.insert(0, item);
+      saved = list;
+      await storage.saveSaved(saved);
+    }
+    notifyListeners();
+  }
+
+  Future<void> reorderSaved(int oldIndex, int newIndex) async {
+    if (oldIndex < 0 || oldIndex >= saved.length) return;
+    var target = newIndex;
+    if (target > oldIndex) target -= 1;
+    if (target < 0) target = 0;
+    if (target >= saved.length) target = saved.length - 1;
+    if (target == oldIndex) return;
+    final list = [...saved];
+    final item = list.removeAt(oldIndex);
+    list.insert(target, item);
+    saved = list;
+    await storage.saveSaved(saved);
+    notifyListeners();
   }
 
   Future<void> addSaved(GeoLocation loc) async {
@@ -132,6 +207,10 @@ class AppController extends ChangeNotifier {
   Future<void> removeSaved(GeoLocation loc) async {
     saved = saved.where((item) => item.id != loc.id).toList();
     summaries.remove(loc.id);
+    if (defaultCityId == loc.id) {
+      defaultCityId = null;
+      await storage.saveDefaultCityId(null);
+    }
     await storage.saveSaved(saved);
     notifyListeners();
   }

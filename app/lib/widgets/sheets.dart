@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../l10n/strings.dart';
 import '../models/models.dart';
+import '../services/links.dart';
+import '../services/weather_summary.dart';
 import '../theme/app_theme.dart';
 import '../utils/format_utils.dart';
 import '../utils/jalali.dart';
@@ -49,6 +51,7 @@ class _CurrentDetailsSheet extends StatelessWidget {
           title: bundle.location.name(fa),
           subtitle:
               '${formatDate(today?.date ?? current.time, fa: fa, withWeekday: true, withYear: true)} · ${bundle.timezoneAbbreviation}',
+          trailing: _WeatherActions(bundle: bundle, fmt: fmt, fa: fa),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -135,9 +138,19 @@ class _CurrentDetailsSheet extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              SunMoonCard(day: today, fa: fa),
+              SunMoonCard(
+                day: today,
+                fa: fa,
+                location: bundle.location,
+                utcOffsetSeconds: bundle.utcOffsetSeconds,
+              ),
               const SizedBox(height: 14),
-              AirQualityCard(air: air, fa: fa, fmt: fmt),
+              AirQualityCard(
+                air: air,
+                fa: fa,
+                fmt: fmt,
+                now: bundle.current.time,
+              ),
               const SizedBox(height: 14),
               _AllCurrentValues(bundle: bundle, fmt: fmt, fa: fa),
             ],
@@ -421,7 +434,12 @@ class _DayDetailsSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              SunMoonCard(day: day, fa: fa),
+              SunMoonCard(
+                day: day,
+                fa: fa,
+                location: bundle.location,
+                utcOffsetSeconds: bundle.utcOffsetSeconds,
+              ),
               const SizedBox(height: 14),
               if (hours.isNotEmpty) ...[
                 _SectionTitle(
@@ -880,6 +898,81 @@ class _SectionTitle extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+class _WeatherActions extends StatelessWidget {
+  const _WeatherActions({
+    required this.bundle,
+    required this.fmt,
+    required this.fa,
+  });
+
+  final WeatherBundle bundle;
+  final Fmt fmt;
+  final bool fa;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    final p = context.colors;
+    return PopupMenuButton<String>(
+      tooltip: s.t('moreDetails'),
+      icon: Icon(Icons.more_vert_rounded, color: p.ink2),
+      onSelected: (value) {
+        switch (value) {
+          case 'share':
+            shareWeatherSummary(context, bundle: bundle, fmt: fmt, fa: fa);
+          case 'copy':
+            copyWeatherSummary(context, bundle: bundle, fmt: fmt, fa: fa);
+          case 'map':
+            openMap(
+              context,
+              latitude: bundle.location.latitude,
+              longitude: bundle.location.longitude,
+            );
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 'share',
+          child: _MenuRow(
+            icon: Icons.ios_share_rounded,
+            label: s.t('shareSummary'),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'copy',
+          child: _MenuRow(
+            icon: Icons.copy_all_rounded,
+            label: s.t('copySummary'),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'map',
+          child: _MenuRow(icon: Icons.map_rounded, label: s.t('openMaps')),
+        ),
+      ],
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.colors;
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: p.ink2),
+        const SizedBox(width: 10),
+        Text(label),
       ],
     );
   }

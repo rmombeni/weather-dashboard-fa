@@ -648,4 +648,75 @@ const Map<String, Map<String, String>> _strings = {
   'exitConfirm': {'en': 'Exit', 'fa': 'خروج'},
   'previousMonth': {'en': 'Previous month', 'fa': 'ماه قبل'},
   'nextMonth': {'en': 'Next month', 'fa': 'ماه بعد'},
+  'recentSearches': {'en': 'Recent searches', 'fa': 'جست‌وجوهای اخیر'},
+  'clear': {'en': 'Clear', 'fa': 'پاک کردن'},
+  'reorderCity': {'en': 'Drag to reorder', 'fa': 'برای جابه‌جایی بکشید'},
+  'setAsDefault': {'en': 'Set as default city', 'fa': 'شهر پیش‌فرض'},
+  'defaultCitySet': {
+    'en': 'Default city updated',
+    'fa': 'شهر پیش‌فرض به‌روزرسانی شد',
+  },
+  'alertsTitle': {'en': 'Weather highlights', 'fa': 'هشدارهای هوا'},
+  'alertRain': {'en': 'Heavy rain likely', 'fa': 'احتمال بارش شدید'},
+  'alertRainBody': {
+    'en': 'Up to {value} mm of precipitation is expected. Take an umbrella.',
+    'fa': 'تا {value} میلی‌متر بارش پیش‌بینی می‌شود. چتر همراه داشته باشید.',
+  },
+  'alertWind': {'en': 'Strong winds', 'fa': 'باد شدید'},
+  'alertWindBody': {
+    'en': 'Gusts may reach {value}. Secure loose objects outdoors.',
+    'fa': 'وزش باد ممکن است به {value} برسد. اشیای بیرون را محکم کنید.',
+  },
+  'alertHeat': {'en': 'High heat', 'fa': 'گرمای شدید'},
+  'alertHeatBody': {
+    'en': 'The high may reach {value}. Drink water and avoid direct sun.',
+    'fa':
+        'دمای بیشینه به {value} می‌رسد. آب بنوشید و از آفتاب مستقیم دوری کنید.',
+  },
+  'alertCold': {'en': 'Frost risk', 'fa': 'خطر یخبندان'},
+  'alertColdBody': {
+    'en': 'The low may drop to {value}. Protect plants and pipes.',
+    'fa': 'دمای کمینه به {value} می‌رسد. از گیاهان و لوله‌ها محافظت کنید.',
+  },
+  'alertSnow': {'en': 'Snow expected', 'fa': 'بارش برف'},
+  'alertSnowBody': {
+    'en': 'About {value} of snow is forecast. Plan for slippery roads.',
+    'fa': 'حدود {value} برف پیش‌بینی می‌شود. برای جاده‌های لغزنده آماده باشید.',
+  },
+  'alertAir': {'en': 'Poor air quality', 'fa': 'کیفیت هوای نامناسب'},
+  'alertAirBody': {
+    'en': 'The air quality index is {value}. Limit long outdoor activity.',
+    'fa':
+        'شاخص کیفیت هوا {value} است. فعالیت طولانی در فضای باز را محدود کنید.',
+  },
+  'alertUv': {'en': 'Very high UV', 'fa': 'UV بسیار بالا'},
+  'alertUvBody': {
+    'en': 'UV index may reach {value}. Use sunscreen and shade.',
+    'fa': 'شاخص UV به {value} می‌رسد. از ضدآفتاب و سایه استفاده کنید.',
+  },
+  'nowcastTitle': {'en': 'Next 2 hours', 'fa': '۲ ساعت آینده'},
+  'nowcastDry': {
+    'en': 'No precipitation expected in the next two hours.',
+    'fa': 'بارشی در دو ساعت آینده پیش‌بینی نمی‌شود.',
+  },
+  'nowcastRaining': {
+    'en': 'Precipitation is happening now.',
+    'fa': 'همین حالا بارش در جریان است.',
+  },
+  'nowcastStarting': {
+    'en': 'Precipitation may start in {n} minutes.',
+    'fa': 'بارش ممکن است تا {n} دقیقه دیگر شروع شود.',
+  },
+  'nowcastEnding': {
+    'en': 'Precipitation may stop in {n} minutes.',
+    'fa': 'بارش ممکن است تا {n} دقیقه دیگر قطع شود.',
+  },
+  'minutesShort': {'en': '{n} min', 'fa': '{n} دقیقه'},
+  'hourlyAirQuality': {'en': 'Hourly air quality', 'fa': 'کیفیت هوای ساعتی'},
+  'civilTwilight': {'en': 'Civil twilight', 'fa': 'گرگ‌ومیش مدنی'},
+  'nauticalTwilight': {'en': 'Nautical twilight', 'fa': 'گرگ‌ومیش دریایی'},
+  'astronomicalTwilight': {
+    'en': 'Astronomical twilight',
+    'fa': 'گرگ‌ومیش نجومی',
+  },
 };

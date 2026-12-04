@@ -5,6 +5,7 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../utils/format_utils.dart';
 import '../utils/jalali.dart';
+import '../utils/sun.dart';
 import 'charts.dart';
 import 'glass.dart';
 import 'weather_art.dart';
@@ -485,16 +486,28 @@ class SunMoonCard extends StatelessWidget {
     required this.day,
     required this.fa,
     this.compact = false,
+    this.location,
+    this.utcOffsetSeconds = 0,
   });
 
   final DailyWeather? day;
   final bool fa;
   final bool compact;
+  final GeoLocation? location;
+  final int utcOffsetSeconds;
 
   @override
   Widget build(BuildContext context) {
     final s = context.s;
     final moon = day?.moon;
+    final sun = (day == null || location == null)
+        ? null
+        : computeSunTimes(
+            date: day!.date,
+            latitude: location!.latitude,
+            longitude: location!.longitude,
+            utcOffsetSeconds: utcOffsetSeconds,
+          );
     final moonValue = moon == null
         ? '—'
         : '${formatNumber((moon.illumination * 100).round(), fa: fa)}${fa ? '٪' : '%'} ${s.t('moon')}';
@@ -542,10 +555,46 @@ class SunMoonCard extends StatelessWidget {
               ),
             ],
           ),
+          if (sun != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _MiniStat(
+                    label: s.t('civilTwilight'),
+                    value: _twilight(sun.civilDawn, sun.civilDusk, fa),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _MiniStat(
+                    label: s.t('nauticalTwilight'),
+                    value: _twilight(sun.nauticalDawn, sun.nauticalDusk, fa),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _MiniStat(
+                    label: s.t('astronomicalTwilight'),
+                    value: _twilight(
+                      sun.astronomicalDawn,
+                      sun.astronomicalDusk,
+                      fa,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
+}
+
+String _twilight(DateTime? dawn, DateTime? dusk, bool fa) {
+  if (dawn == null || dusk == null) return '—';
+  return '${formatTime(dawn, fa: fa)} – ${formatTime(dusk, fa: fa)}';
 }
 
 class AirQualityCard extends StatelessWidget {
@@ -555,12 +604,14 @@ class AirQualityCard extends StatelessWidget {
     required this.fa,
     required this.fmt,
     this.compact = false,
+    this.now,
   });
 
   final AirQuality? air;
   final bool fa;
   final Fmt fmt;
   final bool compact;
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
@@ -701,8 +752,94 @@ class AirQualityCard extends StatelessWidget {
                   ),
                 ],
               ),
+            if ((air?.hours.isNotEmpty ?? false)) ...[
+              const SizedBox(height: 14),
+              Text(
+                s.t('hourlyAirQuality'),
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: p.ink3, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              _AqiHourStrip(hours: air!.hours, fa: fa, fmt: fmt, now: now),
+            ],
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _AqiHourStrip extends StatelessWidget {
+  const _AqiHourStrip({
+    required this.hours,
+    required this.fa,
+    required this.fmt,
+    this.now,
+  });
+
+  final List<AirQualityHour> hours;
+  final bool fa;
+  final Fmt fmt;
+  final DateTime? now;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.colors;
+    final start = now ?? DateTime.now();
+    final visible = hours
+        .where(
+          (h) => !h.time.isBefore(
+            DateTime(start.year, start.month, start.day, start.hour),
+          ),
+        )
+        .take(24)
+        .toList();
+    if (visible.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: 76,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: visible.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final hour = visible[index];
+          final value = hour.aqi;
+          final info = aqiInfo(value, fa);
+          final fraction = value == null
+              ? 0.08
+              : ((value / 150).clamp(0.08, 1.0)).toDouble();
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(
+                value == null ? '—' : fmt.n(value),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: p.ink2,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Container(
+                width: 14,
+                height: 34 * fraction,
+                decoration: BoxDecoration(
+                  gradient: AppGradients.aqi(
+                    p,
+                    info.level < 0 ? 0 : (info.level > 5 ? 5 : info.level),
+                  ),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                formatHour(hour.time, fa: fa),
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: p.ink3, fontSize: 8),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

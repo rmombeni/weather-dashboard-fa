@@ -153,7 +153,6 @@ class _CitiesPageState extends State<CitiesPage> {
     final s = context.s;
     final fa = controller.fa;
     final fmt = Fmt(fa: fa, metric: controller.metric);
-    final p = context.colors;
     final searching = _query.length >= 2;
 
     return RefreshIndicator(
@@ -203,6 +202,33 @@ class _CitiesPageState extends State<CitiesPage> {
               },
             )
           else ...[
+            if (controller.recentSearches.isNotEmpty) ...[
+              SectionHeader(
+                title: s.t('recentSearches'),
+                actionLabel: s.t('clear'),
+                onAction: () => controller.clearRecentSearches(),
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: controller.recentSearches
+                    .map(
+                      (loc) => ActionChip(
+                        avatar: const Icon(Icons.history_rounded, size: 16),
+                        label: Text(loc.name(fa)),
+                        onPressed: () {
+                          unawaited(
+                            controller.setLocation(loc, remember: true),
+                          );
+                          widget.onCitySelected();
+                        },
+                      ),
+                    )
+                    .toList(),
+              ),
+              const SizedBox(height: 20),
+            ],
             _CurrentLocationCard(
               controller: controller,
               fa: fa,
@@ -230,68 +256,11 @@ class _CitiesPageState extends State<CitiesPage> {
                 ),
               )
             else
-              ...controller.saved.map(
-                (loc) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Dismissible(
-                    key: ValueKey(loc.id),
-                    direction: DismissDirection.endToStart,
-                    background: Container(
-                      alignment: Alignment.centerRight,
-                      padding: const EdgeInsets.symmetric(horizontal: 22),
-                      decoration: BoxDecoration(
-                        color: p.bad.withAlpha(35),
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(color: p.bad.withAlpha(90)),
-                      ),
-                      child: Icon(Icons.delete_outline_rounded, color: p.bad),
-                    ),
-                    confirmDismiss: (_) => showDialog<bool>(
-                      context: context,
-                      builder: (dialogContext) => AlertDialog(
-                        title: Text(s.t('removeCityTitle')),
-                        content: Text(s.t('removeCityBody')),
-                        actions: [
-                          TextButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(false),
-                            child: Text(s.t('cancel')),
-                          ),
-                          FilledButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(true),
-                            child: Text(s.t('remove')),
-                          ),
-                        ],
-                      ),
-                    ),
-                    onDismissed: (_) async {
-                      await controller.removeSaved(loc);
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(s.t('removedFromSaved')),
-                          action: SnackBarAction(
-                            label: s.t('undo'),
-                            onPressed: () => controller.addSaved(loc),
-                          ),
-                        ),
-                      );
-                    },
-                    child: _SavedCityCard(
-                      location: loc,
-                      summary: controller.summaries[loc.id],
-                      loading: controller.isSummaryLoading(loc),
-                      fmt: fmt,
-                      fa: fa,
-                      selected: controller.location?.id == loc.id,
-                      onTap: () {
-                        unawaited(controller.setLocation(loc));
-                        widget.onCitySelected();
-                      },
-                    ),
-                  ),
-                ),
+              _SavedCitiesList(
+                controller: controller,
+                fmt: fmt,
+                fa: fa,
+                onSelected: widget.onCitySelected,
               ),
           ],
         ],
@@ -407,7 +376,7 @@ class _SearchResults extends StatelessWidget {
                 fa: fa,
                 saved: controller.saved.any((item) => item.id == loc.id),
                 onTap: () {
-                  unawaited(controller.setLocation(loc));
+                  unawaited(controller.setLocation(loc, remember: true));
                   onSelected();
                 },
               ),
@@ -716,6 +685,138 @@ class _SavedCityCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SavedCitiesList extends StatelessWidget {
+  const _SavedCitiesList({
+    required this.controller,
+    required this.fmt,
+    required this.fa,
+    required this.onSelected,
+  });
+
+  final AppController controller;
+  final Fmt fmt;
+  final bool fa;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    final p = context.colors;
+    return ReorderableListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      buildDefaultDragHandles: false,
+      itemCount: controller.saved.length,
+      onReorder: (oldIndex, newIndex) {
+        unawaited(controller.reorderSaved(oldIndex, newIndex));
+      },
+      itemBuilder: (context, index) {
+        final loc = controller.saved[index];
+        final isDefault = controller.defaultCityId == loc.id;
+        return Padding(
+          key: ValueKey('saved-${loc.id}'),
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Dismissible(
+                  key: ValueKey('dismiss-${loc.id}'),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.symmetric(horizontal: 22),
+                    decoration: BoxDecoration(
+                      color: p.bad.withAlpha(35),
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(color: p.bad.withAlpha(90)),
+                    ),
+                    child: Icon(Icons.delete_outline_rounded, color: p.bad),
+                  ),
+                  confirmDismiss: (_) => showDialog<bool>(
+                    context: context,
+                    builder: (dialogContext) => AlertDialog(
+                      title: Text(s.t('removeCityTitle')),
+                      content: Text(s.t('removeCityBody')),
+                      actions: [
+                        TextButton(
+                          onPressed: () =>
+                              Navigator.of(dialogContext).pop(false),
+                          child: Text(s.t('cancel')),
+                        ),
+                        FilledButton(
+                          onPressed: () =>
+                              Navigator.of(dialogContext).pop(true),
+                          child: Text(s.t('remove')),
+                        ),
+                      ],
+                    ),
+                  ),
+                  onDismissed: (_) async {
+                    await controller.removeSaved(loc);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(s.t('removedFromSaved')),
+                        action: SnackBarAction(
+                          label: s.t('undo'),
+                          onPressed: () => controller.addSaved(loc),
+                        ),
+                      ),
+                    );
+                  },
+                  child: _SavedCityCard(
+                    location: loc,
+                    summary: controller.summaries[loc.id],
+                    loading: controller.isSummaryLoading(loc),
+                    fmt: fmt,
+                    fa: fa,
+                    selected: controller.location?.id == loc.id,
+                    onTap: () {
+                      unawaited(controller.setLocation(loc));
+                      onSelected();
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: IconCircle(
+                      icon: Icons.drag_handle_rounded,
+                      size: 34,
+                      iconSize: 18,
+                      tooltip: s.t('reorderCity'),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  IconCircle(
+                    icon: isDefault
+                        ? Icons.star_rounded
+                        : Icons.star_border_rounded,
+                    size: 34,
+                    iconSize: 18,
+                    color: isDefault ? p.sun : null,
+                    tooltip: s.t('setAsDefault'),
+                    onTap: () {
+                      unawaited(controller.setDefaultCity(loc));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(s.t('defaultCitySet'))),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

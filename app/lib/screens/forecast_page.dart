@@ -176,7 +176,12 @@ class _ForecastPageState extends State<ForecastPage> {
             _DayTrendCard(hours: hours, fmt: fmt, fa: fa),
           ],
           const SizedBox(height: 16),
-          SunMoonCard(day: day, fa: fa),
+          SunMoonCard(
+            day: day,
+            fa: fa,
+            location: data.location,
+            utcOffsetSeconds: data.utcOffsetSeconds,
+          ),
           const SizedBox(height: 16),
           SectionHeader(
             title: s.t('moreDetails'),

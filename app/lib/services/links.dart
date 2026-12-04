@@ -22,3 +22,12 @@ Future<bool> openExternal(BuildContext context, String url) async {
 
 Future<bool> openEmail(BuildContext context, String address) =>
     openExternal(context, 'mailto:$address');
+
+Future<bool> openMap(
+  BuildContext context, {
+  required double latitude,
+  required double longitude,
+}) => openExternal(
+  context,
+  'https://www.google.com/maps/search/?api=1&query=$latitude,$longitude',
+);

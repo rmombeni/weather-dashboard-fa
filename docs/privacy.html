@@ -8,8 +8,20 @@
 <meta name="theme-color" content="#1b1236">
 <meta property="og:title" content="سیاست حریم خصوصی — هواشناسی">
 <meta property="og:description" content="بدون حساب کاربری، بدون تبلیغات و بدون ردیابی. جزئیات کامل داده‌ها، مجوزها و سرویس‌های شخص ثالث.">
-<meta property="og:image" content="og-image.png">
+<meta property="og:image" content="https://rmombeni.github.io/weather-dashboard-fa/og-image.png">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://rmombeni.github.io/weather-dashboard-fa/privacy.html">
+<meta property="og:site_name" content="HavaShenasi">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="سیاست حریم خصوصی — هواشناسی">
+<meta name="twitter:description" content="بدون حساب کاربری، بدون تبلیغات و بدون ردیابی. جزئیات کامل داده‌ها، مجوزها و سرویس‌های شخص ثالث.">
+<meta name="twitter:image" content="https://rmombeni.github.io/weather-dashboard-fa/og-image.png">
+<link rel="canonical" href="https://rmombeni.github.io/weather-dashboard-fa/privacy.html">
+<link rel="alternate" hreflang="fa" href="https://rmombeni.github.io/weather-dashboard-fa/privacy.html?lang=fa">
+<link rel="alternate" hreflang="en" href="https://rmombeni.github.io/weather-dashboard-fa/privacy.html?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://rmombeni.github.io/weather-dashboard-fa/privacy.html">
 <link rel="icon" type="image/png" href="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -498,8 +510,18 @@
     }
   };
 
+  function syncUrl(lang) {
+    try {
+      var url = new URL(window.location.href);
+      if (lang === 'en') url.searchParams.set('lang', 'en');
+      else url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    } catch (e) {}
+  }
+
   function apply(lang, persist) {
     if (lang !== 'fa' && lang !== 'en') lang = 'fa';
+    syncUrl(lang);
     root.lang = lang;
     root.dir = lang === 'fa' ? 'rtl' : 'ltr';
     document.querySelectorAll('[data-lang]').forEach(function (el) {
@@ -519,7 +541,11 @@
 
   var stored = null;
   try { stored = localStorage.getItem(key); } catch (e) {}
-  apply(stored === 'en' || stored === 'fa' ? stored : 'fa', false);
+  var query = null;
+  try { query = new URLSearchParams(window.location.search).get('lang'); } catch (e) {}
+  var initial = (query === 'en' || query === 'fa') ? query
+    : ((stored === 'en' || stored === 'fa') ? stored : 'fa');
+  apply(initial, query === 'en' || query === 'fa');
   button.addEventListener('click', function () {
     apply(root.lang === 'fa' ? 'en' : 'fa', true);
   });
