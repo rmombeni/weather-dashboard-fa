@@ -1,4 +1,4 @@
-package ir.timit.weather_dashboard_fa
+package weather.timit.ir
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -9,7 +9,7 @@ import android.os.SystemClock
 object AlertScheduler {
     const val PREFS = "hava_bridge"
     private const val REQUEST_CODE = 7301
-    private const val CHECK_ACTION = "ir.timit.weather_dashboard_fa.CHECK_ALERTS"
+    private const val CHECK_ACTION = "weather.timit.ir.CHECK_ALERTS"
     private const val FIRST_DELAY_MS = 10 * 60 * 1000L
     const val REPEAT_DELAY_MS = 3 * 60 * 60 * 1000L
 

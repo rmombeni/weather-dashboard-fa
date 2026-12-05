@@ -39,7 +39,7 @@ jobs:
 
       - name: Scaffold Android platform files
         run: |
-          flutter create --platforms=android --org ir.timit --project-name weather_dashboard_fa /tmp/gen
+          flutter create --platforms=android --org weather.timit --project-name ir /tmp/gen
           rm -rf app/android
           cp -R /tmp/gen/android app/android
           cp /tmp/gen/.metadata app/.metadata
@@ -82,20 +82,41 @@ jobs:
         working-directory: app
         run: flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols
 
+      - name: Build universal ARM APK (Bazaar)
+        working-directory: app
+        run: |
+          flutter build apk --release --target-platform android-arm,android-arm64 --obfuscate --split-debug-info=build/symbols
+          mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/HavaShenasi-universal-release.apk
+
       - name: Verify signing and store requirements
         run: |
           set -e
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           BUILD_TOOLS=$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)
           APK=app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          UNIVERSAL=app/build/app/outputs/flutter-apk/HavaShenasi-universal-release.apk
           echo "Using build-tools: $BUILD_TOOLS"
-          if [ -x "$BUILD_TOOLS/apksigner" ]; then
-            "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | head -20
-          fi
+          for FILE in "$APK" "$UNIVERSAL"; do
+            echo "--- $FILE ---"
+            if [ -x "$BUILD_TOOLS/apksigner" ]; then
+              "$BUILD_TOOLS/apksigner" verify --print-certs "$FILE" | head -20
+            fi
+            if [ -x "$BUILD_TOOLS/aapt" ]; then
+              "$BUILD_TOOLS/aapt" dump badging "$FILE" | grep -E "package:|sdkVersion|targetSdkVersion|application-label" | head -20
+            elif [ -x "$BUILD_TOOLS/aapt2" ]; then
+              "$BUILD_TOOLS/aapt2" dump badging "$FILE" | grep -E "package:|sdkVersion|targetSdkVersion|application-label" | head -20
+            fi
+          done
           if [ -x "$BUILD_TOOLS/aapt" ]; then
-            "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -E "package:|sdkVersion|targetSdkVersion|application-label" | head -20
-          elif [ -x "$BUILD_TOOLS/aapt2" ]; then
-            "$BUILD_TOOLS/aapt2" dump badging "$APK" | grep -E "package:|sdkVersion|targetSdkVersion|application-label" | head -20
+            BADGING=$("$BUILD_TOOLS/aapt" dump badging "$UNIVERSAL" | head -1)
+            echo "$BADGING"
+            echo "$BADGING" | grep -q "name='weather.timit.ir'" || { echo "::error::Unexpected package name"; exit 1; }
+            echo "$BADGING" | grep -q "versionName='3.0.0'" || { echo "::error::Unexpected version name"; exit 1; }
+          fi
+          SIZE=$(stat -c%s "$UNIVERSAL")
+          echo "Universal APK size: $SIZE bytes ($(du -h "$UNIVERSAL" | cut -f1))"
+          if [ "$SIZE" -gt 15728640 ]; then
+            echo "::warning::Universal APK is larger than 15 MiB."
           fi
 
       - name: Checksums

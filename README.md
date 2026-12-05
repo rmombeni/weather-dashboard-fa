@@ -10,7 +10,7 @@ A bilingual Persian/English Android weather app with a glassmorphism UI, RTL/LTR
 
 ## 📱 دانلود | Download
 
-آخرین نسخه: **2.4.1** — **[صفحه Releases](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)**
+آخرین نسخه: **3.0.0** — **[صفحه Releases](https://github.com/rmombeni/weather-dashboard-fa/releases/latest)**
 
 | معماری | مناسب برای | فایل |
 |---|---|---|
@@ -105,7 +105,7 @@ flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build
 پوشه `app/android/` عمداً در مخزن نگهداری نمی‌شود. برای ساخت محلی:
 
 ```bash
-flutter create --platforms=android --org ir.timit --project-name weather_dashboard_fa /tmp/gen
+flutter create --platforms=android --org weather.timit --project-name ir /tmp/gen
 cp -R /tmp/gen/android app/android
 cp /tmp/gen/.metadata app/.metadata
 cp -R app/android_overrides/. app/android/app/src/main/
@@ -149,7 +149,7 @@ storeFile=../release.jks
 متن کامل فارسی، دسته‌بندی، کلمات کلیدی، مجوزها و چک‌لیست در [`store/store-listing-fa.md`](store/store-listing-fa.md) آمده است.
 
 - نام: **هواشناسی**
-- بسته: `ir.timit.weather_dashboard_fa`
+- بسته: `weather.timit.ir`
 - دسته: آب و هوا
 - سیاست حریم خصوصی: <https://rmombeni.github.io/weather-dashboard-fa/privacy.html>
 - پشتیبانی: <info@timit.ir>

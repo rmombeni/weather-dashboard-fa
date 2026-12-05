@@ -1,4 +1,4 @@
-package ir.timit.weather_dashboard_fa
+package weather.timit.ir
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager

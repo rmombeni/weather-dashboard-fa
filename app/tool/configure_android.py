@@ -4,7 +4,9 @@
 The repository intentionally does not commit the generated `android/` folder.
 CI runs `flutter create` and then this script to add:
 
+* the final application id / namespace (`weather.timit.ir`)
 * a modern, store-compliant min/target SDK
+* compressed native libraries and resource shrinking for smaller APKs
 * a release signing config backed by `android/key.properties`
 * a safe fallback to the debug key for local builds
 
@@ -15,6 +17,7 @@ Run it from the repository root after scaffolding:
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -51,6 +54,17 @@ def main() -> None:
     if "import java.util.Properties" not in source:
         source = IMPORTS + source
 
+    source = re.sub(
+        r'namespace = "[^"]+"',
+        'namespace = "weather.timit.ir"',
+        source,
+    )
+    source = re.sub(
+        r'applicationId = "[^"]+"',
+        'applicationId = "weather.timit.ir"',
+        source,
+    )
+
     source = source.replace(
         "compileSdk = flutter.compileSdkVersion",
         "compileSdk = maxOf(flutter.compileSdkVersion, 35)",
@@ -78,6 +92,18 @@ def main() -> None:
                 "}\n"
             )
 
+    if "useLegacyPackaging" not in source:
+        source = source.replace(
+            "    buildTypes {",
+            "    packaging {\n"
+            "        jniLibs {\n"
+            "            useLegacyPackaging = true\n"
+            "        }\n"
+            "    }\n\n"
+            "    buildTypes {",
+            1,
+        )
+
     if "signingConfigs {" not in source:
         if "    buildTypes {" not in source:
             raise SystemExit("Could not find buildTypes in build.gradle.kts")
@@ -92,6 +118,15 @@ def main() -> None:
         'signingConfig = if (rootProject.file("key.properties").exists()) '
         'signingConfigs.getByName("release") else signingConfigs.getByName("debug")',
     )
+
+    if "isShrinkResources" not in source:
+        source = source.replace(
+            "signingConfig = if (rootProject.file(\"key.properties\").exists())",
+            "isMinifyEnabled = true\n"
+            "            isShrinkResources = true\n"
+            "            signingConfig = if (rootProject.file(\"key.properties\").exists())",
+            1,
+        )
 
     GRADLE.write_text(source, encoding="utf-8")
     print("configured", GRADLE.relative_to(ROOT))

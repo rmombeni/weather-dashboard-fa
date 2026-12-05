@@ -6,10 +6,10 @@
 
 | مورد | مقدار |
 |---|---|
-| فایل کی‌استور | `release.jks` (خارج از مخزن) |
-| Alias | `release` |
-| الگوریتم | RSA 2048 / JKS |
-| SHA-256 | `6B:4D:BE:04:70:A2:6C:21:DC:D8:81:FE:16:A1:39:CD:97:71:A3:9C:55:E4:9C:A2:59:98:FE:B8:6C:97:90:C8` |
+| فایل کی‌استور | `weather-timit-ir.jks` (خارج از مخزن) |
+| Alias | `weather_timit_ir` |
+| الگوریتم | RSA 4096 / PKCS12 |
+| SHA-256 | `77:3C:9B:F2:7C:6D:F9:41:A4:96:F4:8F:68:2B:E4:DC:1D:E9:86:4A:26:98:98:F8:2A:3B:E2:F3:F1:21:C0:E3` |
 
 > این کلید را در جای امن (حداقل دو نسخه پشتیبان، مثلاً یک نسخه آفلاین و یک نسخه در مدیر رمز) نگه دارید. گم شدن آن یعنی انتشار نسخه جدید در همان بسته غیرممکن می‌شود.
 
@@ -17,10 +17,10 @@
 
 ```bash
 keytool -genkeypair -v \
-  -keystore release.jks \
-  -alias release \
-  -keyalg RSA -keysize 2048 -validity 10000 \
-  -dname "CN=HavaShenasi, OU=Timit, O=Timit, L=Tehran, S=Tehran, C=IR"
+  -keystore weather-timit-ir.jks \
+  -alias weather_timit_ir \
+  -keyalg RSA -keysize 4096 -validity 10000 \
+  -dname "CN=HavaShenasi, OU=Mobile, O=Timit, L=Tehran, C=IR"
 ```
 
 رمز کی‌استور و رمز کلید را در جای امن ذخیره کنید. بهتر است هر دو یکی باشند تا تنظیمات ساده‌تر شود.
@@ -88,7 +88,7 @@ keytool -printcert -jarfile app/build/app/outputs/flutter-apk/app-arm64-v8a-rele
 
 ## ۵. قواعد مهم فروشگاه
 
-- **همان بسته** (`ir.timit.weather_dashboard_fa`) و **همان کلید** برای همه به‌روزرسانی‌ها.
+- **همان بسته** (`weather.timit.ir`) و **همان کلید** برای همه به‌روزرسانی‌ها.
 - `versionCode` باید در هر انتشار بزرگ‌تر شود (در `app/pubspec.yaml` بعد از `+`).
 - حداقل `targetSdk` برای مایکت ۳۴ و برای بازار ۳۲ است؛ این پروژه روی ۳۵ تنظیم شده.
 - پشتیبانی از ۶۴ بیت الزامی است؛ APK `arm64-v8a` را همیشه منتشر کنید.

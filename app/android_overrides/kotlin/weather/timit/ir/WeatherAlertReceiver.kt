@@ -1,4 +1,4 @@
-package ir.timit.weather_dashboard_fa
+package weather.timit.ir
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -56,7 +56,7 @@ class WeatherAlertReceiver : BroadcastReceiver() {
             connectTimeout = 15000
             readTimeout = 15000
             requestMethod = "GET"
-            setRequestProperty("User-Agent", "HavaShenasi/2.4")
+            setRequestProperty("User-Agent", "HavaShenasi/3.0")
             setRequestProperty("Accept", "application/json")
         }
         val body = try {
